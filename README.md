@@ -2,8 +2,7 @@
 
 A tip page for Indonesian creators, like Buy Me a Coffee or Ko-fi. Supporters pay by QRIS through your own Midtrans account, and the money settles straight to your bank. Open source (MIT) and self-hosted: you deploy your own copy to your own Cloudflare account. There is no platform fee.
 
-<!-- shortcut: REPO_URL is a placeholder until the public GitHub repo exists; replace it then. -->
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=REPO_URL)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/akabane-er/kirimkopi)
 
 ## Deploy
 
