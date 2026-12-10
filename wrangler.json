@@ -17,5 +17,17 @@
 			"/api/*",
 			"/img/*"
 		]
-	}
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kirimkopi",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "IMAGES"
+		}
+	]
 }
