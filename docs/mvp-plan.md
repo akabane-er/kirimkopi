@@ -115,7 +115,7 @@ One Cloudflare Worker, on the Workers Free plan.
 | Updates | The creator clicks **Sync fork** on GitHub, and Workers Builds redeploys and migrates. |
 | Domain | Sandbox can run on `*.workers.dev`. Production uses the creator's own domain, set as a Custom Domain on the Worker; HTTPS is automatic. Midtrans's merchant URL must be under 25 characters. |
 | Language | TypeScript throughout |
-| Tests | Vitest with `@cloudflare/vitest-pool-workers` for the API, with Midtrans mocked at `fetch`. Playwright smoke tests for the setup → tip → paid flow against `wrangler dev`. |
+| Tests | Vitest with `@cloudflare/vitest-plugin` for the API, with Midtrans mocked at `fetch`. Playwright smoke tests for the setup → tip → paid flow against `wrangler dev`. |
 | CI | GitHub Actions: typecheck, unit and integration tests, build |
 | License | MIT |
 
@@ -123,7 +123,7 @@ One Cloudflare Worker, on the Workers Free plan.
 
 | Name | Kind | What it is for |
 |---|---|---|
-| `KIRIMKOPI_SECRET` | secret, entered at deploy (32+ characters; the guide links a generator) | Proves ownership in setup step 1. Keys are derived from it with HKDF: one encrypts the stored Midtrans server key (AES-GCM), one signs session cookies, one hashes IPs. |
+| `KIRIMKOPI_SECRET` | secret, entered at deploy (32+ characters; the guide links a generator) | Proves ownership in setup step 1. Keys are derived from it with HKDF: one encrypts the stored Midtrans server key (AES-GCM), one signs session cookies, one hashes IPs, one peppers passwords. Changing it logs everyone out and needs the Midtrans keys and admin password set again. |
 | `DB` | D1 binding | All data |
 | `IMAGES` | KV binding | Avatar and cover |
 
@@ -135,7 +135,7 @@ Midtrans keys and the sandbox/production mode are entered in the wizard and stor
 CREATE TABLE admin (            -- at most one row
   id            INTEGER PRIMARY KEY CHECK (id = 1),
   email         TEXT NOT NULL,
-  password_hash TEXT NOT NULL,  -- PBKDF2-SHA256 via WebCrypto, with salt and iteration count stored
+  password_hash TEXT NOT NULL,  -- PBKDF2-SHA256 (30k) over HMAC(pepper, password), with salt and iteration count stored
   session_epoch INTEGER NOT NULL DEFAULT 0  -- bumped on password change to log out other sessions
 );
 
@@ -254,7 +254,7 @@ The Midtrans review can start as soon as M3 is deployed on the owner's domain. T
 |---|---|---|
 | Midtrans may reject an individual's tip-only page | No rule forbids it, and no page says it's accepted. The research verdict is "unclear, leaning yes". | The Ketentuan page and IDR tiers cover the review checklist. Send the owner's parked email to Midtrans support before applying for production. DOKU Personal is the documented fallback. |
 | A creator's other QRIS can swallow tips | Midtrans's one-QRIS-per-KTP rule reroutes **static** QRIS. Whether it affects **dynamic** Snap QRIS is unconfirmed. | Ask in the Midtrans email. The guide warns creators who already accept QRIS elsewhere. |
-| Login may exceed the Free-plan CPU limit | Workers Free allows 10 ms CPU per request ([limits](https://developers.cloudflare.com/workers/platform/limits/)), and PBKDF2 at a high iteration count can take longer | Measure in M1 and pick the iteration count from the measurement. If even a safe count doesn't fit, the guide recommends Workers Paid. |
+| Login may exceed the Free-plan CPU limit | Workers Free allows 10 ms CPU per request ([limits](https://developers.cloudflare.com/workers/platform/limits/)). Measured on Cloudflare (AKA-30): PBKDF2-SHA256 costs ~0.23 ms CPU per 1,000 iterations, so 100k (the workerd maximum) takes 21–24 ms. | **Decided:** 30,000 iterations (~7 ms), plus a pepper derived from `KIRIMKOPI_SECRET`, so a leaked D1 copy alone can't be cracked offline. The count is stored with each hash and can be raised later. |
 | Which key signs webhooks | The docs mention a separate "Signature Secret Key" for newer accounts | Check in sandbox, and add a field to the Midtrans form only if it's needed |
 | QRIS fee | BI set 0% MDR for payments ≤Rp100k from 1 Oct 2026, but Midtrans's pricing page still says 0.7% | Ask Midtrans. The guide says "0–0.7%". |
 | Deploy button secret prompt | Cloudflare's docs say secrets can be declared in `.dev.vars.example` and resources are provisioned automatically ([deploy buttons](https://developers.cloudflare.com/workers/platform/deploy-buttons/)), but they don't say outright that the setup page asks for each value | Try it in M0. If it doesn't ask, the guide adds a step to set the secret in the Cloudflare dashboard. |
