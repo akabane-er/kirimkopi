@@ -1,6 +1,35 @@
 {
 	"name": "kirimkopi",
 	"description": "Self-hosted tip page for Indonesian creators, paid by QRIS through Midtrans.",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "tsc -b && vite build",
+		"cf-typegen": "wrangler types",
+		"check": "tsc && vite build && wrangler deploy --dry-run",
+		"deploy": "npm run db:migrate && wrangler deploy",
+		"dev": "vite",
+		"lint": "eslint .",
+		"preview": "npm run build && vite preview",
+		"typecheck": "tsc -b",
+		"test": "vitest run",
+		"db:migrate": "wrangler d1 migrations apply DB --remote",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local"
+	},
+	"cloudflare": {
+		"bindings": {
+			"KIRIMKOPI_SECRET": {
+				"description": "At least 32 random characters. You type it once in setup step 1 to claim your page. Generate one with `openssl rand -base64 32` and keep a copy somewhere safe."
+			},
+			"DB": {
+				"description": "Stores your settings and tips."
+			},
+			"IMAGES": {
+				"description": "Stores your avatar and cover image."
+			}
+		}
+	},
 	"dependencies": {
 		"hono": "4.11.1",
 		"i18next": "^27.2.11",
@@ -29,20 +58,6 @@
 		"vitest": "^4.1.12",
 		"wrangler": "4.136.1"
 	},
-	"private": true,
-	"scripts": {
-		"build": "tsc -b && vite build",
-		"cf-typegen": "wrangler types",
-		"check": "tsc && vite build && wrangler deploy --dry-run",
-		"deploy": "wrangler deploy",
-		"dev": "vite",
-		"lint": "eslint .",
-		"preview": "npm run build && vite preview",
-		"typecheck": "tsc -b",
-		"test": "vitest run"
-	},
-	"type": "module",
-	"license": "MIT",
 	"allowScripts": {
 		"esbuild@0.28.2": true,
 		"esbuild@0.28.1": true,
