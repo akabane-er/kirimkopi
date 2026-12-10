@@ -5,9 +5,10 @@ Static HTML/CSS. Open any file directly in a browser; no build step and no netwo
 
 | File | Route | States (`?state=`) |
 |---|---|---|
-| `creator-page.html` | `/` | `default` (3 coffees picked) · `custom-amount` (Rp20.000) · `amount-error` (outside min/max) · `anonymous` · `submitting` · `submit-error` (502 from POST /api/tips) · **`not-accepting`** ("not accepting tips yet": Midtrans not set up, no form) · `page-loading` (skeleton) · `page-error` |
-| `payment-status.html` | `/tip/:orderId` | `pending` (QRIS / e-wallet steps, polling) · `loading` · `poll-error` · `pending-timeout` (after 30 min) · `paid` (thank you) · `paid-custom` · `failed` · `expired` · `not-found` |
-| `public.css` | – | Page styles for both screens (`pp-*` creator page, `ps-*` payment status). Role tokens only. |
+| `creator-page.html` | `/` | `default` (3 coffees picked) · `custom-amount` (Rp20.000) · `amount-error` (outside min/max) · `anonymous` · `submitting` · `submit-error` (502 from POST /api/tips) · **`not-accepting`** ("not accepting tips yet": Midtrans not set up, or Production with empty contact fields; no form) · `sandbox` ("Mode sandbox" badge) · `page-loading` (skeleton) · `page-error`. Footer: Ketentuan link and the "Dibuat dengan kirimkopi" credit. |
+| `payment-status.html` | `/tip/:orderId` | `pending` (QRIS steps, polling) · `loading` · `poll-error` · `pending-timeout` (after 30 min) · `paid` ("Terima kasih, Dewi!") · `paid-custom` (custom amount, anonymous: "Terima kasih!") · `failed` · `expired` · `not-found` |
+| `ketentuan.html` | `/ketentuan` | `default`. Terms generated in ID and EN from the creator's contact fields (legal name, email, WhatsApp, city). |
+| `public.css` | – | Page styles for all three screens (`pp-*` creator page, `ps-*` payment status). Role tokens only. |
 | `review.html` | – | Review tool: one screen and state at 375 px and 1280 px, light and dark, side by side. |
 | `review.js` | – | Review tool: `?state=` switching and the small black "Pratinjau desain" bar. Not part of the design. |
 
@@ -28,7 +29,9 @@ Indonesian is the copy in the markup; English is in the attributes.
 ## Copy and data rules shown
 
 - "kreator" / "creator", never "streamer".
-- Rp is always formatted `id-ID` (`Rp15.000`), in both languages.
+- Rp is always formatted `id-ID` (`Rp5.000`), in both languages.
+- Tips are "dukungan", "traktir" or "tip", never "donasi".
+- The default price is Rp5.000 per coffee; a custom amount is Rp5.000–Rp10.000.000.
 - Anonymous → the name is not stored.
 - The status page shows only what `GET /api/tips/:orderId` returns. The browser never decides the status.
 
@@ -39,6 +42,6 @@ the `--kk-bp-*` values written out (640 / 768 / 1024 px), because CSS custom pro
 
 ## Assumptions
 
-- The thank-you copy says "3 kopi darimu…" without the supporter's name: `GET /api/tips/:orderId` returns
-  `{orderId, status, amount, coffees}` and no name (open decision O1 in `design-notes.md`).
+- The thank-you heading names the supporter ("Terima kasih, Dewi!"): `GET /api/tips/:orderId` returns
+  `{orderId, status, amount, coffees, name}`, with `name` null for anonymous tips, which get "Terima kasih!" (O1 in `design-notes.md`).
 - The 1/3/5 tiles show at most 3 cup icons; the number under them is the real count.

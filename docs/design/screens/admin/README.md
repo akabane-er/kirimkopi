@@ -22,7 +22,7 @@ Scripts: `../../accent.js`, `../../theme.js` (shared), `admin.js` (preview behav
 | File | Route | States (`?state=`) |
 |---|---|---|
 | `../setup/setup-wizard.html` | – | index of the wizard files |
-| `../setup/step-1-admin.html` | `/setup` step 1 | default, invalid, token-error, rate-limited, submitting |
+| `../setup/step-1-admin.html` | `/setup` step 1 | default, invalid, secret-error, rate-limited, submitting |
 | `../setup/step-2-midtrans.html` | `/setup` step 2 | default, invalid, testing, test-ok, test-unauthorized, test-unreachable, production-sandbox-key, skip-confirm |
 | `../setup/step-3-profile.html` | `/setup` step 3 | default, invalid, upload-error, accent-warning, finishing |
 | `../setup/step-4-done.html` | finish → `/admin` | default, midtrans-skipped |
@@ -59,13 +59,16 @@ modal, toast, skeleton, empty-state, toggle, segmented, tabs, progress, alert) c
 ## Assumptions
 
 - Wizard validation copy: password ≥ 10 chars, display name must not stay "Creator" (409 `profile_incomplete`),
-  price per coffee Rp1.000–Rp1.000.000, https-only social links. The setup token is shown masked with a reveal button
-  and the exact `docker compose logs app` command to find it.
+  price per coffee Rp5.000–Rp1.000.000, https-only social links. Step 1 asks for the `KIRIMKOPI_SECRET` set at deploy,
+  masked with a reveal button. A forgotten password is reset by deleting the admin row in the D1 console and running setup again.
 - Rate-limit copy shows minutes left from `retryAfterSeconds`; login shows remaining attempts before the lock
   (5 failures / 15 min). If the API doesn't return attempts left, drop that sentence.
 - Step 2 "Save & continue" is disabled after a failed test, and "Skip for now" asks for confirmation.
   The admin Midtrans card reuses the step-2 form instead of a second design.
 - Dashboard "this month" card shows the change vs last month in percent (from `thisMonth` / `lastMonth`).
 - The admin language follows the same ID/EN switch as the public pages; admin EN copy is provided for every screen.
+- Page settings add a "Kontak & ketentuan" section (legal name, email, WhatsApp, city) for the Ketentuan page,
+  and a switch for the "Dibuat dengan kirimkopi" footer credit (on by default).
+- Midtrans takes QRIS only, so step 2 and the integrations card show one fixed "QRIS" line instead of a method picker.
 - Preset accent swatches (Kayu Manis, Gula Aren, Pandan, Laut, Talas, Rosela) are product data shown in the picker,
   not design tokens; the default is the token default `#b4532a`.

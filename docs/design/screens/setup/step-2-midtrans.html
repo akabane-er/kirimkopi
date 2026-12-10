@@ -54,7 +54,7 @@
   <header>
     <p class="step-count"><span data-en="Step 2 of 3">Langkah 2 dari 3</span></p>
     <h1><span data-en="Connect your Midtrans account">Hubungkan akun Midtrans-mu</span></h1>
-    <p><span data-en="Supporters pay with QRIS or an e-wallet through Midtrans. The money goes straight to your own merchant account; KirimKopi never holds it.">Pendukung membayar lewat QRIS atau e-wallet di Midtrans. Uangnya langsung masuk ke akun merchant milikmu; KirimKopi tidak pernah memegang uang.</span></p>
+    <p><span data-en="Supporters pay with QRIS through Midtrans. The money goes straight to your own merchant account; KirimKopi never holds it.">Pendukung membayar lewat QRIS di Midtrans. Uangnya langsung masuk ke akun merchant milikmu; KirimKopi tidak pernah memegang uang.</span></p>
   </header>
 
   <div class="alert alert-danger" role="alert" data-only="invalid"><svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
@@ -94,21 +94,15 @@
     <div class="alert-body"><p class="alert-title"><span data-en="Sandbox key used in Production mode">Key Sandbox dipakai di mode Produksi</span></p>
       <p><span data-en="Keys that start with &quot;SB-&quot; only work in Sandbox. Real payments will fail. Switch to Sandbox, or paste your Production keys.">Key yang diawali "SB-" hanya bekerja di Sandbox. Pembayaran sungguhan akan gagal. Ganti ke Sandbox, atau tempel key Produksi.</span></p></div></div>
 
-  <fieldset class="field">
-    <legend class="label"><span data-en="Payment methods">Metode pembayaran</span></legend>
-    <div class="check-grid">
-      <label class="check"><input type="checkbox" checked><span class="check-title">QRIS</span></label>
-      <label class="check"><input type="checkbox" checked><span class="check-title">GoPay</span></label>
-      <label class="check"><input type="checkbox" checked><span class="check-title">ShopeePay</span></label>
-      <label class="check"><input type="checkbox" checked><span class="check-title">DANA</span></label>
-      <label class="check"><input type="checkbox"><span class="check-title">OVO</span></label>
-    </div>
-    <p class="hint"><span data-en="Turn the same methods on in the Midtrans dashboard too.">Aktifkan juga metode yang sama di dashboard Midtrans.</span></p>
-  </fieldset>
+  <div class="field">
+    <span class="label"><span data-en="Payment method">Metode pembayaran</span></span>
+    <p>QRIS</p>
+    <p class="hint"><span data-en="Turn QRIS on in the Midtrans dashboard too. Supporters scan it with any banking or e-wallet app.">Aktifkan juga QRIS di dashboard Midtrans. Pendukung memindainya dengan aplikasi bank atau e-wallet apa saja.</span></p>
+  </div>
 
   <div class="field">
     <span class="label" id="wh-label"><span data-en="Payment notification URL (webhook)">URL notifikasi pembayaran (webhook)</span></span>
-    <div class="copy-field" aria-labelledby="wh-label"><code>https://kopi.example.com/api/payments/midtrans/notification</code>
+    <div class="copy-field" aria-labelledby="wh-label"><code>https://kopi.example.com/api/midtrans/notification</code>
       <button type="button" class="btn btn-ghost btn-sm" data-copy><svg class="icon-sm" aria-hidden="true"><use href="#kk-copy"/></svg><span><span data-en="Copy">Salin</span></span></button></div>
     <p class="hint"><span data-en="Paste it in Midtrans → Settings → Payment → Notification URL. Without it, tips never turn Paid.">Tempel di Midtrans → Settings → Payment → Notification URL. Tanpa ini status tip tidak akan berubah menjadi Dibayar.</span></p>
   </div>
@@ -132,7 +126,7 @@
         <p><span data-en="Check the server key was copied in full and the mode matches: &quot;SB-&quot; keys for Sandbox, no &quot;SB-&quot; for Production.">Pastikan server key disalin utuh dan modenya cocok: key "SB-" untuk Sandbox, tanpa "SB-" untuk Produksi.</span></p></div></div>
     <div class="alert alert-warning" role="alert" data-only="test-unreachable" style="margin-top:var(--kk-space-3)"><svg class="icon" aria-hidden="true"><use href="#kk-wifi"/></svg>
       <div class="alert-body"><p class="alert-title"><span data-en="Couldn&#x27;t reach Midtrans">Tidak bisa menghubungi Midtrans</span></p>
-        <p><span data-en="The KirimKopi server got no answer. Check the server&#x27;s internet connection or firewall, then test again. Your keys may be fine.">Server KirimKopi tidak mendapat jawaban. Periksa koneksi internet atau firewall server, lalu uji lagi. Key-mu belum tentu salah.</span></p>
+        <p><span data-en="Midtrans didn&#x27;t answer. It may be down for a moment; test again in a minute. Your keys may be fine.">Midtrans tidak menjawab. Mungkin sedang gangguan sebentar; uji lagi dalam semenit. Key-mu belum tentu salah.</span></p>
         <div class="alert-actions"><button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Test again">Uji lagi</span></button></div></div></div>
   </div>
 

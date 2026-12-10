@@ -25,8 +25,9 @@ All paths are relative to `screens/`. Each file lists its states in `data-states
 
 | File | Route | States |
 |---|---|---|
-| `creator-page.html` | `/` | default (3 coffees picked) · custom-amount (Rp20.000) · amount-error · anonymous · submitting · submit-error (502) · **not-accepting** ("not accepting tips yet", Midtrans not set up, no form) · page-loading (skeleton) · page-error |
-| `payment-status.html` | `/tip/:orderId` | pending (QRIS / e-wallet steps, polling) · loading · poll-error · pending-timeout (after 30 min, "Cek lagi") · paid (thank you) · paid-custom · failed · expired · not-found |
+| `creator-page.html` | `/` | default (3 coffees picked) · custom-amount (Rp20.000) · amount-error · anonymous · submitting · submit-error (502) · **not-accepting** ("not accepting tips yet": Midtrans not set up, or Production with empty contact fields; no form) · sandbox ("Mode sandbox" badge) · page-loading (skeleton) · page-error. Footer: Ketentuan link and the "Dibuat dengan kirimkopi" credit (off switch in page settings). |
+| `payment-status.html` | `/tip/:orderId` | pending (QRIS steps, polling) · loading · poll-error · pending-timeout (after 30 min, "Cek lagi") · paid ("Terima kasih, Dewi!") · paid-custom (custom amount, anonymous: "Terima kasih!") · failed · expired · not-found |
+| `ketentuan.html` | `/ketentuan` | default. Terms generated from the contact fields in page settings. |
 | `review.html`, `review.js` | – | Review tools only: one state at 375 px and 1280 px, light and dark, side by side. |
 
 ### Setup wizard: `setup/`, styles `tokens.css → base.css → ../admin/admin.css`
@@ -34,7 +35,7 @@ All paths are relative to `screens/`. Each file lists its states in `data-states
 | File | Route | States |
 |---|---|---|
 | `setup-wizard.html` | – | index of the four steps |
-| `step-1-admin.html` | `/setup` step 1 | default · invalid · token-error · rate-limited · submitting |
+| `step-1-admin.html` | `/setup` step 1 | default · invalid · secret-error · rate-limited · submitting |
 | `step-2-midtrans.html` | `/setup` step 2 | default · invalid · testing · test-ok · test-unauthorized · test-unreachable · production-sandbox-key · skip-confirm |
 | `step-3-profile.html` | `/setup` step 3 | default · invalid · upload-error · accent-warning · finishing |
 | `step-4-done.html` | finish → `/admin` | default · midtrans-skipped |
@@ -172,7 +173,7 @@ These are props-level contracts, not code. The visual reference is the matching 
 | `ItemList` row | `avatar`, `title`, `meta`, `aside`, `message` | Recent tips on the dashboard. |
 | `FilterBar` + `FilterChips` | `status`, `dateRange`, `query`, `onClear` | One row from 768 px. |
 | `ExportDialog` | `range`, `state`: idle · exporting | CSV export. |
-| `CopyField` | `value`, `masked?`, `onReveal`, `onCopy` | Copied state + toast. Used for the Midtrans notification URL and the setup command. |
+| `CopyField` | `value`, `masked?`, `onReveal`, `onCopy` | Copied state + toast. Used for the Midtrans notification URL. |
 | `SecretField` | `saved: boolean`, `onReveal?` | Write-only. When a value is stored, the empty field shows the placeholder "•••••••• (tersimpan)" / "(saved)". Leaving it empty keeps the stored value. |
 | `IntegrationCard` | `kind` midtrans; `status`; `onTest`, `onSave`, `onDisconnect` | Status badge, test result, disconnect confirm. |
 | `AccentPicker` | `value`, `presets` (6, from `tokens.json` → `accent.presets`), `onChange` | Swatches + colour input + hex field, light and dark previews, contrast badges, warning box. Uses `kkAccent()`. |
@@ -201,7 +202,7 @@ These are props-level contracts, not code. The visual reference is the matching 
   | anonymous | Anonim | Anonymous |
 
   Never use "donasi", and never call the user "streamer".
-- **Formats.** Rupiah is `Rp15.000` (id-ID grouping, no space) in both languages. Dates are in Asia/Jakarta through `Intl`: "5 Nov 2026, 19.05 WIB" (id) / "5 Nov 2026, 19:05 WIB" (en).
+- **Formats.** Rupiah is `Rp5.000` or `Rp1.230.000` (id-ID grouping, no space) in both languages. Dates are in Asia/Jakarta through `Intl`: "5 Nov 2026, 19.05 WIB" (id) / "5 Nov 2026, 19:05 WIB" (en).
 - **Expansion.** EN strings are often longer than ID. The screens were checked at 360/375 px with `?lang=en` and nothing overflowed. Buttons wrap rather than truncate.
 
 ---
@@ -241,7 +242,7 @@ None of these blocks implementation; the design works either way. The default st
 
 | # | Issue | Default in the design |
 |---|---|---|
-| O1 | Should the thank-you page name the supporter? That needs `name` (null when anonymous) in `GET /api/tips/:orderId`, which returns `{orderId, status, amount, coffees}`. | No name: "Terima kasih!" + "Tip darimu untuk <kreator> sudah dibayar." |
+| O1 | Should the thank-you page name the supporter? | **Decided (MVP plan):** yes. `GET /api/tips/:orderId` returns `{orderId, status, amount, coffees, name}`, with `name` null for anonymous tips. Named: "Terima kasih, Dewi!"; anonymous: "Terima kasih!". |
 | O2 | Default accent `#b4532a` plus 6 presets. Any hex is still allowed. | As drawn. |
 | O3 | Not verified: Safari and Firefox rendering. All checks ran in headless Chromium. | Check before release. |
 
@@ -249,9 +250,9 @@ None of these blocks implementation; the design works either way. The default st
 
 ## 10. Assumptions in the screens
 
-- **Creator page:** the thank-you copy says "3 kopi darimu…" without the supporter's name (O1). Tiles show at most 3 cup icons; the number under them is the real count. A custom amount deselects the options, and submit is disabled while the amount is out of range. Anonymous means the name is not stored.
+- **Creator page:** the thank-you heading names the supporter, or says "Terima kasih!" for anonymous tips (O1). The default price is Rp5.000 per coffee. Tiles show at most 3 cup icons; the number under them is the real count. A custom amount deselects the options, and submit is disabled while the amount is out of range. Anonymous means the name is not stored.
 - **Payment status:** shows only what `GET /api/tips/:orderId` returns; the browser never decides the status. There is no "re-open payment" button, because the Snap token isn't kept.
-- **Setup and admin:** see `screens/admin/README.md`. In short: validation copy (password ≥ 10 chars, price per coffee Rp1.000–Rp1.000.000, https-only social links); rate-limit copy built from `retryAfterSeconds`; after a failed Midtrans test, Save is disabled; the dashboard shows the month-on-month change; the admin language follows the same ID/EN switch.
+- **Setup and admin:** see `screens/admin/README.md`. In short: validation copy (password ≥ 10 chars, price per coffee Rp5.000–Rp1.000.000, https-only social links); rate-limit copy built from `retryAfterSeconds`; after a failed Midtrans test, Save is disabled; the dashboard shows the month-on-month change; the admin language follows the same ID/EN switch.
 - **Emoji** in supporter messages are user content; the UI copy uses none.
 
 ---
@@ -267,7 +268,7 @@ The details and file hashes are in `licences.md`.
 | System monospace (code) | the user's own system fonts | – | not distributed |
 | Logo mark, wordmark treatment, 67 UI icons (`icons.svg`), empty-state art, bean cover pattern, payment hero cups | drawn for this project | MIT (the project's licence) | Yes |
 | Social glyphs (`kk-s-*`) | our own simplified drawings, not the official logos; the brand names are only link labels | MIT | Yes |
-| Payment methods (QRIS, GoPay, ShopeePay, DANA, OVO) | named in text only, no logos | – | – |
+| Payment method (QRIS) | named in text only, no logo | – | – |
 
 Fonts are self-hosted (CSP `font-src 'self'`). There is no CDN, no stock photo and no third-party illustration. There are no Buy Me a Coffee assets: no logo, no cup illustration, no script wordmark and no `#FFDD00`. If the app adds an icon library, it must be MIT or ISC (for example Lucide, ISC) and be listed in `licences.md`.
 

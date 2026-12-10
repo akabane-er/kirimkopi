@@ -154,14 +154,14 @@
       <h2 class="section-title" id="s-tips"><span data-en="Coffees &amp; tip limits">Kopi & batas tip</span></h2>
       <div class="field">
   <label class="label" for="ppc"><span data-en="Price per coffee">Harga per kopi</span></label>
-  <div class="input-affix" data-hide-on="invalid"><span class="affix">Rp</span><input class="input num" id="ppc" type="text" inputmode="numeric" value="15.000" data-price-input aria-describedby="ppc-hint"></div>
-  <div class="input-affix" aria-invalid="true" data-only="invalid"><span class="affix">Rp</span><input class="input num" id="ppc-bad" type="text" inputmode="numeric" value="500" aria-invalid="true" aria-describedby="ppc-err"></div>
-  <p class="field-error" id="ppc-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Price per coffee must be between Rp1.000 and Rp1.000.000.">Harga per kopi minimal Rp1.000 dan maksimal Rp1.000.000.</span></span></p>
+  <div class="input-affix" data-hide-on="invalid"><span class="affix">Rp</span><input class="input num" id="ppc" type="text" inputmode="numeric" value="5.000" data-price-input aria-describedby="ppc-hint"></div>
+  <div class="input-affix" aria-invalid="true" data-only="invalid"><span class="affix">Rp</span><input class="input num" id="ppc-bad" type="text" inputmode="numeric" value="1.000" aria-invalid="true" aria-describedby="ppc-err"></div>
+  <p class="field-error" id="ppc-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Price per coffee must be between Rp5.000 and Rp1.000.000.">Harga per kopi minimal Rp5.000 dan maksimal Rp1.000.000.</span></span></p>
   <p class="hint" id="ppc-hint"><span data-en="Supporters pick 1, 3 or 5 coffees, or type another amount.">Pendukung memilih 1, 3 atau 5 kopi, atau mengetik jumlah lain.</span></p>
   <div class="price-preview" aria-live="polite">
-    <div><span data-en="1 coffee">1 kopi</span><strong data-price-x="1">Rp15.000</strong></div>
-    <div><span data-en="3 coffees">3 kopi</span><strong data-price-x="3">Rp45.000</strong></div>
-    <div><span data-en="5 coffees">5 kopi</span><strong data-price-x="5">Rp75.000</strong></div>
+    <div><span data-en="1 coffee">1 kopi</span><strong data-price-x="1">Rp5.000</strong></div>
+    <div><span data-en="3 coffees">3 kopi</span><strong data-price-x="3">Rp15.000</strong></div>
+    <div><span data-en="5 coffees">5 kopi</span><strong data-price-x="5">Rp25.000</strong></div>
   </div>
 </div>
 <fieldset class="field">
@@ -184,12 +184,36 @@
           <div class="input-affix" aria-invalid="true" data-only="invalid"><span class="affix">Rp</span><input class="input num" id="max-bad" type="text" inputmode="numeric" value="2.000" aria-invalid="true" aria-describedby="max-err"></div>
           <p class="field-error" id="max-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="The maximum must be at least the minimum (Rp5.000).">Maksimum harus sama atau lebih besar dari minimum (Rp5.000).</span></span></p>
         </div>
-        <p class="hint span-2"><span data-en="Anything from Rp1.000 to Rp10.000.000 (the QRIS limit). Also applies to the 1, 3 or 5 coffee totals.">Boleh antara Rp1.000 dan Rp10.000.000 (batas QRIS). Berlaku juga untuk total 1, 3 atau 5 kopi.</span></p>
+        <p class="hint span-2"><span data-en="Anything from Rp5.000 to Rp10.000.000 (the QRIS limit). Also applies to the 1, 3 or 5 coffee totals.">Boleh antara Rp5.000 dan Rp10.000.000 (batas QRIS). Berlaku juga untuk total 1, 3 atau 5 kopi.</span></p>
         <div class="field">
           <label class="label" for="msglen"><span data-en="Maximum message length">Panjang pesan maksimal</span></label>
           <div class="input-affix"><input class="input num" id="msglen" type="text" inputmode="numeric" value="200"><span class="affix"><span data-en="characters">karakter</span></span></div>
         </div>
       </div>
+    </section>
+
+    <section class="card card-lg stack-lg" aria-labelledby="s-contact">
+      <h2 class="section-title" id="s-contact"><span data-en="Contact &amp; terms">Kontak & ketentuan</span></h2>
+      <p class="hint"><span data-en="Shown on your Ketentuan (terms) page, which Midtrans checks during review. In Production mode your page doesn&#x27;t accept tips until all four are filled.">Tampil di halaman Ketentuan, yang diperiksa Midtrans saat review. Di mode Produksi, halamanmu belum menerima tip sampai keempatnya terisi.</span></p>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label class="label" for="legal"><span data-en="Legal name (as on your KTP)">Nama sesuai KTP</span></label>
+          <input class="input" id="legal" type="text" autocomplete="name" value="Sekar Ayu Pramesti">
+        </div>
+        <div class="field">
+          <label class="label" for="c-email"><span data-en="Contact email">Email kontak</span></label>
+          <input class="input" id="c-email" type="email" autocomplete="email" value="halo@sekarayu.example">
+        </div>
+        <div class="field">
+          <label class="label" for="wa"><span data-en="WhatsApp">WhatsApp</span></label>
+          <input class="input num" id="wa" type="tel" autocomplete="tel" value="+62 812-3456-7890">
+        </div>
+        <div class="field">
+          <label class="label" for="city"><span data-en="City">Kota</span></label>
+          <input class="input" id="city" type="text" value="Yogyakarta">
+        </div>
+      </div>
+      <p class="hint"><a href="../public/ketentuan.html"><span data-en="Preview the Ketentuan page">Lihat halaman Ketentuan</span></a></p>
     </section>
 
   </div>
@@ -256,6 +280,7 @@
   </div>
 </div>
 
+      <label class="toggle"><span><span class="check-title"><span data-en="Show &quot;Made with kirimkopi&quot;">Tampilkan "Dibuat dengan kirimkopi"</span></span><span class="check-desc"><span data-en="A small footer link to the open-source project.">Tautan kecil di kaki halaman ke proyek open source-nya.</span></span></span><input type="checkbox" role="switch" checked></label>
     </section>
   </aside>
 </form>

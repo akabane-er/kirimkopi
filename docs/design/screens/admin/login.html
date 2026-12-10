@@ -46,7 +46,7 @@
   <button type="submit" class="btn btn-primary btn-lg btn-block" data-hide-on="submitting rate-limited"><span data-en="Log in">Masuk</span></button>
   <button type="button" class="btn btn-primary btn-lg btn-block" disabled data-only="rate-limited"><span data-en="Log in">Masuk</span></button>
   <button type="button" class="btn btn-primary btn-lg btn-block" aria-busy="true" disabled data-only="submitting"><span class="spinner" aria-hidden="true"></span><span data-en="Logging in…">Masuk…</span></button>
-  <p class="hint"><span data-en="Forgot your password? Run &lt;code&gt;docker compose exec app kirimkopi admin:reset-password&lt;/code&gt; on the server.">Lupa kata sandi? Jalankan <code>docker compose exec app kirimkopi admin:reset-password</code> di server.</span></p>
+  <p class="hint"><span data-en="Forgot your password? Run &lt;code&gt;DELETE FROM admin;&lt;/code&gt; in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET.">Lupa kata sandi? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu.</span></p>
 </form>
 </main></div>
 </body>

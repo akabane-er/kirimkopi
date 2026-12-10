@@ -99,18 +99,18 @@
   <!-- Midtrans -->
   <section class="card int-card" aria-labelledby="i-midtrans">
     <div class="int-head"><span class="int-icon"><svg class="icon" aria-hidden="true"><use href="#kk-key"/></svg></span>
-      <div class="int-title"><h2 id="i-midtrans">Midtrans</h2><p><span data-en="QRIS and e-wallet payments. Money goes straight to your merchant account.">Pembayaran QRIS dan e-wallet. Uang masuk langsung ke akun merchant-mu.</span></p></div>
+      <div class="int-title"><h2 id="i-midtrans">Midtrans</h2><p><span data-en="QRIS payments. Money goes straight to your merchant account.">Pembayaran QRIS. Uang masuk langsung ke akun merchant-mu.</span></p></div>
       <span class="badge badge-success badge-dot" data-hide-on="midtrans-missing"><span data-en="Connected">Terhubung</span></span><span class="badge badge-danger badge-dot" data-only="midtrans-missing"><span data-en="Not connected">Belum terhubung</span></span></div>
     <div class="alert alert-warning" data-only="midtrans-missing"><svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg><div class="alert-body"><p class="alert-title"><span data-en="Your page isn&#x27;t accepting tips yet">Halamanmu belum menerima tip</span></p><p><span data-en="Supporters see &quot;Not accepting tips yet&quot; until you save your Midtrans keys.">Pendukung melihat "Belum menerima tip" sampai kamu menyimpan key Midtrans.</span></p></div></div>
     <dl class="kv" data-hide-on="midtrans-missing">
       <dt><span data-en="Mode">Mode</span></dt><dd><span class="badge badge-info"><svg class="icon-sm" aria-hidden="true"><use href="#kk-flag"/></svg>Sandbox</span></dd>
       <dt>Client key</dt><dd><code>SB-Mid-client-••••7Qx2</code></dd>
-      <dt><span data-en="Methods">Metode</span></dt><dd class="small">QRIS, GoPay, ShopeePay, DANA</dd>
+      <dt><span data-en="Method">Metode</span></dt><dd class="small">QRIS</dd>
       <dt><span data-en="Last tested">Terakhir diuji</span></dt><dd class="small"><span data-en="6 Nov 2026, 10:12 WIB">6 Nov 2026, 10.12 WIB</span></dd>
     </dl>
     <div class="field">
       <span class="label" id="wh-l"><span data-en="Notification URL (webhook)">URL notifikasi (webhook)</span></span>
-      <div class="copy-field" aria-labelledby="wh-l"><code>https://kopi.example.com/api/payments/midtrans/notification</code><button type="button" class="btn btn-ghost btn-sm" data-copy><svg class="icon-sm" aria-hidden="true"><use href="#kk-copy"/></svg><span><span data-en="Copy">Salin</span></span></button></div>
+      <div class="copy-field" aria-labelledby="wh-l"><code>https://kopi.example.com/api/midtrans/notification</code><button type="button" class="btn btn-ghost btn-sm" data-copy><svg class="icon-sm" aria-hidden="true"><use href="#kk-copy"/></svg><span><span data-en="Copy">Salin</span></span></button></div>
       <p class="hint"><span data-en="Paste it in Midtrans → Settings → Payment → Notification URL.">Tempel di Midtrans → Settings → Payment → Notification URL.</span></p>
     </div>
     <div class="form-actions">
@@ -120,7 +120,7 @@
       <span class="spacer"></span>
       <button type="button" class="btn btn-danger-ghost btn-sm" data-open-dialog="disconnect" data-hide-on="midtrans-missing"><span data-en="Disconnect">Putuskan</span></button>
     </div>
-    <p class="hint"><span data-en="The key form reuses setup step 2 (mode, server key, client key, methods, test).">Form key memakai komponen yang sama dengan langkah 2 penyiapan (mode, server key, client key, metode, uji koneksi).</span></p>
+    <p class="hint"><span data-en="The key form reuses setup step 2 (mode, server key, client key, test).">Form key memakai komponen yang sama dengan langkah 2 penyiapan (mode, server key, client key, uji koneksi).</span></p>
   </section>
 
 </div>

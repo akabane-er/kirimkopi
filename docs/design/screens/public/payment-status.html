@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status tip · Sekar Ayu · KirimKopi</title>
 <!-- Screen: payment status "/tip/:orderId". The status comes ONLY from GET /api/tips/:orderId
-     ({orderId, status, amount, coffees}), polled every 3 s for up to 30 min. The browser never decides the status.
+     ({orderId, status, amount, coffees, name}; name is null for anonymous tips), polled every 3 s for up to 30 min. The browser never decides the status.
      Review params: ?state= &theme= &lang= &accent= (see README.md). -->
 <link rel="stylesheet" href="../../tokens.css">
 <link rel="stylesheet" href="../../base.css">
@@ -58,10 +58,8 @@
       <h1 data-en="Waiting for your payment…">Menunggu pembayaranmu…</h1>
       <p class="ps-lead" data-en="Your coffee is being brewed. Finish paying in the Midtrans window or in your app.">Kopimu sedang diseduh. Selesaikan pembayaran di jendela Midtrans atau di aplikasimu.</p>
       <ol class="ps-steps">
-        <li><span data-en="<strong>QRIS:</strong> scan the code with any banking or e-wallet app.">
-          <strong>QRIS:</strong> pindai kodenya dengan aplikasi bank atau e-wallet apa saja.</span></li>
-        <li><span data-en="<strong>GoPay, ShopeePay, DANA or OVO:</strong> confirm the payment in the app that opened.">
-          <strong>GoPay, ShopeePay, DANA, atau OVO:</strong> konfirmasi pembayaran di aplikasi yang terbuka.</span></li>
+        <li><span data-en="Scan the QRIS code with any banking or e-wallet app.">Pindai kode QRIS dengan aplikasi bank atau e-wallet apa saja.</span></li>
+        <li><span data-en="Confirm the payment in that app.">Konfirmasi pembayaran di aplikasi itu.</span></li>
         <li><span data-en="Come back here. This page updates on its own, no need to refresh.">Kembali ke sini. Halaman ini diperbarui otomatis, tidak perlu di-refresh.</span></li>
       </ol>
       <p class="ps-poll" data-unless="poll-error"><span class="spinner" aria-hidden="true"></span><span data-en="Checking the payment status…">Mengecek status pembayaran…</span></p>
@@ -84,7 +82,9 @@
     <!-- ===== PAID (thank you) ===== -->
     <div class="ps-sparkles" data-when="paid paid-custom">
       <div class="ps-hero ps-hero-paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z" fill="currentColor" fill-opacity=".18"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21.5h15"/><path d="M10 8.2S7.2 6.6 7.2 4.6A1.6 1.6 0 0 1 10 3.6a1.6 1.6 0 0 1 2.8 1c0 2-2.8 3.6-2.8 3.6Z" fill="currentColor"/></svg></div>
-      <h1 data-en="Thank you!">Terima kasih!</h1>
+      <!-- named from the response's name; anonymous tips (name null) get the plain "Terima kasih!" (paid-custom shows that variant) -->
+      <h1 data-when="paid" data-en="Thank you, Dewi!">Terima kasih, Dewi!</h1>
+      <h1 data-when="paid-custom" data-en="Thank you!">Terima kasih!</h1>
       <p class="ps-lead" data-when="paid" data-en="Your 3 coffees reached Sekar.">3 kopi darimu sudah sampai ke Sekar.</p>
       <p class="ps-lead" data-when="paid-custom" data-en="Your Rp20.000 reached Sekar.">Rp20.000 darimu sudah sampai ke Sekar.</p>
     </div>
@@ -93,7 +93,7 @@
     <div data-when="failed">
       <div class="ps-hero ps-hero-failed"><svg aria-hidden="true"><use href="#kk-x-circle"/></svg></div>
       <h1 data-en="Payment failed">Pembayaran gagal</h1>
-      <p class="ps-lead" data-en="The payment was declined or cancelled, and no money was taken. You can try again, with another method if you like.">Pembayaran ditolak atau dibatalkan, dan tidak ada uang yang terpotong. Kamu bisa coba lagi, boleh dengan metode lain.</p>
+      <p class="ps-lead" data-en="The payment was declined or cancelled, and no money was taken. You can try again.">Pembayaran ditolak atau dibatalkan, dan tidak ada uang yang terpotong. Kamu bisa coba lagi.</p>
     </div>
 
     <!-- ===== EXPIRED ===== -->
@@ -113,7 +113,7 @@
     <!-- ===== Summary ===== -->
     <dl class="ps-summary" data-unless="not-found loading">
       <dt data-en="Coffees">Kopi</dt><dd data-unless="paid-custom" data-en="3 coffees">3 kopi</dd><dd data-when="paid-custom">–</dd>
-      <dt data-en="Amount">Jumlah</dt><dd data-unless="paid-custom">Rp45.000</dd><dd data-when="paid-custom">Rp20.000</dd>
+      <dt data-en="Amount">Jumlah</dt><dd data-unless="paid-custom">Rp15.000</dd><dd data-when="paid-custom">Rp20.000</dd>
       <dt data-en="Status">Status</dt>
       <dd>
         <span class="badge badge-warning badge-dot" data-when="pending poll-error pending-timeout" data-en="Waiting">Menunggu</span>
@@ -121,7 +121,7 @@
         <span class="badge badge-danger badge-dot" data-when="failed" data-en="Failed">Gagal</span>
         <span class="badge badge-outline" data-when="expired" data-en="Expired">Kedaluwarsa</span>
       </dd>
-      <dt data-en="Order ID">ID pesanan</dt><dd class="mono xs">kk-3f6c1a9e-58b2-4d1f-9c07-2e7d4b11a0c5</dd>
+      <dt data-en="Order ID">ID pesanan</dt><dd class="mono xs">kk-01JC8Z6Q4M7R2T9V3X5B8N1D6F</dd>
     </dl>
 
     <div class="ps-actions" data-unless="loading">
@@ -134,7 +134,7 @@
 </main>
 
 <footer class="pp-footer">
-  <a class="pp-powered" href="#"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span></a>
+  <a class="pp-powered" href="https://github.com/akabane-er/kirimkopi"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span></a>
 </footer>
 </body>
 </html>

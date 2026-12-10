@@ -28,7 +28,7 @@ No third-party icon library is used. If a later ticket wants one, it must be MIT
 
 - **No Buy Me a Coffee assets.** No logo, cup illustration, script wordmark, or brand yellow (`#FFDD00`). Our default accent is cinnamon `#b4532a` and the identity is brown/crema. The only idea we share is "count support in coffees", which is the product idea.
 - **No photos or stock illustrations.** Cover and avatar placeholders are CSS gradients and initials.
-- **No payment-method logos** (QRIS, GoPay, ShopeePay, DANA, OVO). The methods are named in text only, which avoids their brand-usage terms.
+- **No payment-method logo** (QRIS). The method is named in text only, which avoids its brand-usage terms.
 - **No web-font CDN** (Google Fonts and others): privacy, CSP and offline use.
 
 ## Code in this package

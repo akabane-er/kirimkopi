@@ -13,7 +13,7 @@
 <script src="../../theme.js"></script>
 <script src="review.js" defer></script>
 </head>
-<body data-states="default,custom-amount,amount-error,anonymous,submitting,submit-error,not-accepting,page-loading,page-error">
+<body data-states="default,custom-amount,amount-error,anonymous,submitting,submit-error,not-accepting,sandbox,page-loading,page-error">
 <!-- @icons:start -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- from ../../icons.svg (MIT, drawn for KirimKopi) -->
 <symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
@@ -89,7 +89,7 @@
 
     <!-- ===================== Tip box ===================== -->
     <section class="pp-area-tip" aria-labelledby="tip-title">
-      <!-- not accepting tips: tipping.acceptingTips = false (Midtrans not connected) -->
+      <!-- not accepting tips: tipping.acceptingTips = false (Midtrans not connected, or Production mode with empty contact fields) -->
       <div class="card card-lg pp-tipbox pp-closed" data-when="not-accepting">
         <div class="empty-state empty-state-compact">
           <div class="empty-art"><svg aria-hidden="true"><use href="#kk-clock"/></svg></div>
@@ -110,25 +110,27 @@
 
       <form id="tipform" class="card card-lg pp-tipbox stack" data-unless="not-accepting page-loading" novalidate>
         <div>
+          <!-- sandbox notice: shown while the Midtrans mode is sandbox (GET /api/page mode) -->
+          <p class="cluster" data-when="sandbox"><span class="badge badge-info badge-dot" data-en="Sandbox mode">Mode sandbox</span><span class="small muted" data-en="Test payments, no real money.">Pembayaran uji coba, bukan uang sungguhan.</span></p>
           <h2 id="tip-title" data-en="Send Sekar a coffee">Kirim kopi untuk Sekar</h2>
-          <p class="pp-price"><svg class="icon-sm" aria-hidden="true"><use href="#kk-cup"/></svg><span data-en="1 coffee = <strong>Rp15.000</strong>">1 kopi = <strong>Rp15.000</strong></span></p>
+          <p class="pp-price"><svg class="icon-sm" aria-hidden="true"><use href="#kk-cup"/></svg><span data-en="1 coffee = <strong>Rp5.000</strong>">1 kopi = <strong>Rp5.000</strong></span></p>
         </div>
 
         <fieldset class="pp-coffees">
           <legend class="sr-only" data-en="How many coffees?">Berapa kopi?</legend>
           <label class="pp-coffee">
             <input type="radio" name="coffees" value="1">
-            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>1</span> <span class="sr-only" data-en="coffee">kopi</span></span><span class="pp-coffee-p">Rp15.000</span></span>
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>1</span> <span class="sr-only" data-en="coffee">kopi</span></span><span class="pp-coffee-p">Rp5.000</span></span>
             <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
           </label>
           <label class="pp-coffee">
             <input type="radio" name="coffees" value="3" checked>
-            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>3</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp45.000</span></span>
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>3</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp15.000</span></span>
             <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
           </label>
           <label class="pp-coffee">
             <input type="radio" name="coffees" value="5">
-            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>5</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp75.000</span></span>
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>5</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp25.000</span></span>
             <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
           </label>
         </fieldset>
@@ -161,7 +163,7 @@
 
         <div class="pp-total" aria-live="polite">
           <span><span class="small muted" data-en="Total">Total</span><span class="pp-total-sub" id="tip-total-sub"></span></span>
-          <span class="pp-total-amt" id="tip-total">Rp45.000</span>
+          <span class="pp-total-amt" id="tip-total">Rp15.000</span>
         </div>
 
         <!-- submit error (POST /api/tips failed). Copy comes from errors.<code>; 502 payment_unavailable shown. -->
@@ -173,17 +175,19 @@
           </div>
         </div>
 
-        <button class="btn btn-primary btn-lg btn-block" type="submit" id="tip-submit" data-unless="submitting"><svg class="icon" aria-hidden="true"><use href="#kk-send"/></svg><span id="tip-submit-label">Kirim 3 kopi · Rp45.000</span></button>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="tip-submit" data-unless="submitting"><svg class="icon" aria-hidden="true"><use href="#kk-send"/></svg><span id="tip-submit-label">Kirim 3 kopi · Rp15.000</span></button>
         <button class="btn btn-primary btn-lg btn-block" type="button" data-when="submitting" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span><span data-en="Opening payment…">Membuka pembayaran…</span></button>
 
-        <p class="pp-secure"><svg class="icon-sm" aria-hidden="true"><use href="#kk-lock"/></svg><span data-en="Secure payment via Midtrans: QRIS, GoPay, ShopeePay, DANA or OVO. The money goes straight to Sekar's own Midtrans account.">Pembayaran aman lewat Midtrans: QRIS, GoPay, ShopeePay, DANA, atau OVO. Uang langsung masuk ke akun Midtrans milik Sekar.</span></p>
+        <p class="pp-secure"><svg class="icon-sm" aria-hidden="true"><use href="#kk-lock"/></svg><span data-en="Secure payment via Midtrans QRIS. The money goes straight to Sekar's own Midtrans account.">Pembayaran aman lewat QRIS Midtrans. Uang langsung masuk ke akun Midtrans milik Sekar.</span></p>
       </form>
     </section>
 
   </main>
 
-  <footer class="pp-footer" data-unless="page-loading">
-    <a class="pp-powered" href="#"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span><span data-en="· open source">· open source</span></a>
+  <footer class="pp-footer cluster" style="justify-content:center;gap:var(--kk-space-4)" data-unless="page-loading">
+    <a class="pp-powered" href="ketentuan.html"><span data-en="Terms">Ketentuan</span></a>
+    <!-- credit link: on by default, off switch in page settings -->
+    <a class="pp-powered" href="https://github.com/akabane-er/kirimkopi"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span><span data-en="· open source">· open source</span></a>
   </footer>
 </div>
 
@@ -192,7 +196,7 @@
 <script>
 (function () {
   "use strict";
-  const PRICE = 15000, MIN = 5000, MAX = 10000000, MSG_MAX = 200;   /* from /api/page tipping.* */
+  const PRICE = 5000,  MIN = 5000, MAX = 10000000, MSG_MAX = 200;   /* from /api/page tipping.* */
   const rp = (n) => "Rp" + n.toLocaleString("id-ID");                 /* id-ID in both languages */
   const $ = (s) => document.querySelector(s);
   const form = $("#tipform"), amount = $("#tip-amount"), wrap = $("#tip-amount-wrap"), err = $("#tip-amount-err");

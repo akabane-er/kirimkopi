@@ -6,7 +6,7 @@
 <title data-en="Step 1 · Admin account · KirimKopi setup">Langkah 1 · Akun admin · Penyiapan KirimKopi</title>
 <!--
   KirimKopi v1 design · Langkah 1 · Akun admin (Step 1 · Admin account)
-  Route: /setup (step 1) · States (?state=): default,invalid,token-error,rate-limited,submitting
+  Route: /setup (step 1) · States (?state=): default,invalid,secret-error,rate-limited,submitting
   Static design file.
   Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
 -->
@@ -18,14 +18,13 @@
 <script src="../../theme.js"></script>
 <script src="../admin/admin.js"></script>
 </head>
-<body data-states="default,invalid,token-error,rate-limited,submitting">
+<body data-states="default,invalid,secret-error,rate-limited,submitting">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
 <symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
 <symbol id="kk-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="kk-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
 <symbol id="kk-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="kk-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
 <symbol id="kk-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="kk-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
 <symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
@@ -57,29 +56,27 @@
     <svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
     <div class="alert-body"><p class="alert-title"><span data-en="Check the 4 highlighted fields">Periksa 4 isian yang ditandai</span></p></div>
   </div>
-  <div class="alert alert-danger" role="alert" data-only="token-error">
+  <div class="alert alert-danger" role="alert" data-only="secret-error">
     <svg class="icon" aria-hidden="true"><use href="#kk-x-circle"/></svg>
-    <div class="alert-body"><p class="alert-title"><span data-en="The setup token doesn&#x27;t match">Token penyiapan tidak cocok</span></p>
-      <p><span data-en="Copy the token from the server log again. It changes every time the app restarts before the admin account exists.">Salin ulang token dari log server. Token berubah setiap kali aplikasi dimulai ulang sebelum akun admin dibuat.</span></p></div>
+    <div class="alert-body"><p class="alert-title"><span data-en="The secret doesn&#x27;t match">Kunci rahasia tidak cocok</span></p>
+      <p><span data-en="Check for missing characters or extra spaces. Lost it? Set a new KIRIMKOPI_SECRET in the Cloudflare dashboard, then try again.">Periksa karakter yang hilang atau spasi berlebih. Lupa kuncinya? Atur KIRIMKOPI_SECRET baru di dasbor Cloudflare, lalu coba lagi.</span></p></div>
   </div>
   <div class="alert alert-warning" role="alert" data-only="rate-limited">
     <svg class="icon" aria-hidden="true"><use href="#kk-clock"/></svg>
     <div class="alert-body"><p class="alert-title"><span data-en="Too many attempts">Terlalu banyak percobaan</span></p>
-      <p><span data-en="Wait 14 minutes, then try again. This protects your new install from token guessing.">Tunggu 14 menit lalu coba lagi. Ini melindungi instalasi barumu dari tebakan token.</span></p></div>
+      <p><span data-en="Wait 14 minutes, then try again. This protects your new install from secret guessing.">Tunggu 14 menit lalu coba lagi. Ini melindungi instalasi barumu dari tebakan kunci rahasia.</span></p></div>
   </div>
 
   <div class="field">
-    <label class="label" for="token"><span data-en="Setup token">Token penyiapan</span></label>
+    <label class="label" for="secret"><span data-en="Setup secret">Kunci rahasia</span> <code>KIRIMKOPI_SECRET</code></label>
     <div class="input-reveal">
-      <input class="input mono" id="token" type="password" autocomplete="off" spellcheck="false" value="9f3c1a7be0d24c55a1e8b6f2d0c7a913"
-        aria-describedby="token-hint" data-hide-on="invalid">
-      <input class="input mono" id="token-bad" type="password" autocomplete="off" value="" aria-invalid="true" aria-describedby="token-err" data-only="invalid">
-      <button type="button" class="btn btn-ghost btn-icon" data-reveal aria-pressed="false" aria-label="Tampilkan token" data-en-label="Show token"><svg class="icon" aria-hidden="true"><use href="#kk-eye"/></svg></button>
+      <input class="input mono" id="secret" type="password" autocomplete="off" spellcheck="false" value="q7Vb2mX9kR4tLw8nZc1pHs6yDf3gJa0eUo5iTv2bNx8="
+        aria-describedby="secret-hint" data-hide-on="invalid">
+      <input class="input mono" id="secret-bad" type="password" autocomplete="off" value="" aria-invalid="true" aria-describedby="secret-err" data-only="invalid">
+      <button type="button" class="btn btn-ghost btn-icon" data-reveal aria-pressed="false" aria-label="Tampilkan kunci" data-en-label="Show secret"><svg class="icon" aria-hidden="true"><use href="#kk-eye"/></svg></button>
     </div>
-    <p class="field-error" id="token-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Enter the setup token from the server log.">Isi token penyiapan dari log server.</span></span></p>
-    <p class="hint" id="token-hint"><span data-en="The token is in the app log. Run this on your server:">Token ada di log aplikasi. Jalankan perintah ini di server:</span></p>
-    <div class="copy-field"><code>docker compose logs app | grep "setup token"</code>
-      <button type="button" class="btn btn-ghost btn-sm" data-copy aria-label="Salin perintah" data-en-label="Copy command"><svg class="icon-sm" aria-hidden="true"><use href="#kk-copy"/></svg></button></div>
+    <p class="field-error" id="secret-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Enter the KIRIMKOPI_SECRET you set when deploying.">Isi KIRIMKOPI_SECRET yang kamu atur saat deploy.</span></span></p>
+    <p class="hint" id="secret-hint" data-hide-on="invalid"><span data-en="The secret you set when deploying to Cloudflare. Cloudflare doesn&#x27;t show it again, so paste it from where you saved it.">Kunci yang kamu atur saat deploy ke Cloudflare. Cloudflare tidak menampilkannya lagi, jadi tempel dari tempat kamu menyimpannya.</span></p>
   </div>
 
   <div class="field">
@@ -111,7 +108,7 @@
 
   <div class="alert alert-info">
     <svg class="icon" aria-hidden="true"><use href="#kk-lock"/></svg>
-    <div class="alert-body"><p><span data-en="Forget it later? Reset it on the server with &lt;code&gt;docker compose exec app kirimkopi admin:reset-password&lt;/code&gt;. There is no email reset.">Lupa kata sandi nanti? Atur ulang dari server dengan <code>docker compose exec app kirimkopi admin:reset-password</code>. Tidak ada reset lewat email.</span></p></div>
+    <div class="alert-body"><p><span data-en="Forget it later? Run &lt;code&gt;DELETE FROM admin;&lt;/code&gt; in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET. Your page and tips stay. There is no email reset.">Lupa kata sandi nanti? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu. Halaman dan tip tetap aman. Tidak ada reset lewat email.</span></p></div>
   </div>
 
   <div class="wizard-nav">
@@ -125,6 +122,5 @@
 </main>
 <footer class="wizard-foot"><span data-en="KirimKopi is open-source software under the MIT licence. Your money goes straight to your own Midtrans account.">KirimKopi adalah perangkat lunak open source berlisensi MIT. Uangmu langsung masuk ke akun Midtrans milikmu sendiri.</span></footer>
 </div>
-<div class="toast-region" role="status" aria-live="polite"><div class="toast toast-success" id="toast-copied" hidden><svg class="icon" aria-hidden="true"><use href="#kk-check"/></svg><span data-en="Copied to clipboard">Disalin ke papan klip</span></div></div>
 </body>
 </html>
