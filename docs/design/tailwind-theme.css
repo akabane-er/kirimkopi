@@ -1,0 +1,164 @@
+/*
+ * KirimKopi v1 — Tailwind 4 theme mapping (apps/web/src/styles/app.css)
+ *
+ *   @import "tailwindcss";
+ *   @import "./tokens.css";           copy of design/kirimkopi-v1/tokens.css (light/dark + accent live there)
+ *   @import "./tailwind-theme.css";   this file
+ *   (base.css is the visual reference for components; the app rebuilds them with utilities,
+ *    but its @font-face rules and reset can be imported as-is.)
+ *
+ * `@theme inline` makes every utility reference the runtime CSS variable, so light/dark
+ * (prefers-color-scheme or data-theme on any element) and the creator accent (accent.js writes
+ * the computed values inline on <html>) switch without a rebuild.
+ *
+ * Utilities you get (role-named):
+ *   bg-bg bg-surface bg-surface-raised bg-surface-sunken  text-text text-muted  border-border border-strong
+ *   bg-accent text-on-accent hover:bg-accent-hover  text-accent-ink border-accent-ink  bg-accent-soft
+ *   bg-success-soft text-success … bg-danger-fill text-on-danger hover:bg-danger-hover
+ *   font-display font-sans font-mono  text-xs … text-5xl (with line heights)  font-heading (650) font-semibold …
+ *   p-4 gap-6 … (4 px grid)  px-gutter lg:px-gutter-lg  min-h-tap  max-w-page max-w-form max-w-dialog
+ *   rounded-md rounded-xl rounded-full  shadow-sm shadow-md shadow-lg shadow-focus inset-shadow-sm
+ *   ease-out ease-spring  duration-(--kk-duration-fast)  z-(--kk-z-dialog)   (Tailwind 4 has no theme
+ *   namespace for z-index or durations, so use the CSS-variable shorthand shown.)
+ */
+
+/* `dark:` utilities follow BOTH the manual toggle and the system preference (when no override). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *):not(:where([data-theme="light"], [data-theme="light"] *)) { @slot; }
+  }
+}
+/* Components should rarely need `dark:` — the tokens already switch by themselves. */
+
+@theme inline {
+  /* only role colours exist: Tailwind's default palette is removed */
+  --color-*: initial;
+
+  --color-bg: var(--kk-color-bg);
+  --color-surface: var(--kk-color-surface);
+  --color-surface-raised: var(--kk-color-surface-raised);
+  --color-surface-sunken: var(--kk-color-surface-sunken);
+  --color-border: var(--kk-color-border);
+  --color-strong: var(--kk-color-border-strong);          /* border-strong */
+  --color-border-strong: var(--kk-color-border-strong);   /* border-border-strong (alias, first-draft name) */
+  --color-text: var(--kk-color-text);
+  --color-muted: var(--kk-color-text-muted);              /* text-muted */
+  --color-text-inverse: var(--kk-color-text-inverse);
+  --color-inverse: var(--kk-color-inverse);
+  --color-focus: var(--kk-color-focus);
+  --color-scrim: var(--kk-color-scrim);
+  --color-skeleton: var(--kk-color-skeleton);
+  --color-skeleton-shine: var(--kk-color-skeleton-shine);
+  --color-knob: var(--kk-color-knob);
+
+  --color-accent: var(--kk-accent-fill);
+  --color-accent-hover: var(--kk-accent-hover);
+  --color-on-accent: var(--kk-accent-on);
+  --color-accent-ink: var(--kk-accent-ink);
+  --color-accent-soft: var(--kk-accent-soft);
+  --color-accent-soft-strong: var(--kk-accent-soft-strong);
+
+  --color-success: var(--kk-color-success);
+  --color-success-soft: var(--kk-color-success-soft);
+  --color-warning: var(--kk-color-warning);
+  --color-warning-soft: var(--kk-color-warning-soft);
+  --color-danger: var(--kk-color-danger);
+  --color-danger-soft: var(--kk-color-danger-soft);
+  --color-danger-fill: var(--kk-color-danger-fill);
+  --color-danger-hover: var(--kk-color-danger-hover);
+  --color-on-danger: var(--kk-color-on-danger);
+  --color-info: var(--kk-color-info);
+  --color-info-soft: var(--kk-color-info-soft);
+
+  --color-espresso: var(--kk-brand-espresso);
+  --color-crema: var(--kk-brand-crema);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+
+  /* type */
+  --font-display: var(--kk-font-display);
+  --font-sans: var(--kk-font-sans);
+  --font-mono: var(--kk-font-mono);
+  --text-xs: var(--kk-text-xs);     --text-xs--line-height: var(--kk-leading-xs);
+  --text-sm: var(--kk-text-sm);     --text-sm--line-height: var(--kk-leading-sm);
+  --text-base: var(--kk-text-base); --text-base--line-height: var(--kk-leading-base);
+  --text-lg: var(--kk-text-lg);     --text-lg--line-height: var(--kk-leading-lg);
+  --text-xl: var(--kk-text-xl);     --text-xl--line-height: var(--kk-leading-xl);
+  --text-2xl: var(--kk-text-2xl);   --text-2xl--line-height: var(--kk-leading-2xl);
+  --text-3xl: var(--kk-text-3xl);   --text-3xl--line-height: var(--kk-leading-3xl);
+  --text-4xl: var(--kk-text-4xl);   --text-4xl--line-height: var(--kk-leading-4xl);
+  --text-5xl: var(--kk-text-5xl);   --text-5xl--line-height: var(--kk-leading-5xl);
+  --font-weight-regular: var(--kk-weight-regular);
+  --font-weight-medium: var(--kk-weight-medium);
+  --font-weight-semibold: var(--kk-weight-semibold);
+  --font-weight-bold: var(--kk-weight-bold);
+  --font-weight-heading: var(--kk-weight-display);        /* font-heading (650); "display" would clash with font-display */
+  --tracking-tight: var(--kk-tracking-tight);
+  --tracking-normal: var(--kk-tracking-normal);
+  --tracking-wide: var(--kk-tracking-wide);
+  --tracking-caps: var(--kk-tracking-caps);
+
+  /* spacing: Tailwind's single multiplier = our 4 px grid (p-4 = 1rem, gap-6 = 1.5rem …) */
+  --spacing: 0.25rem;
+  --spacing-gutter: var(--kk-space-gutter);
+  --spacing-gutter-lg: var(--kk-space-gutter-lg);
+  --spacing-tap: var(--kk-tap-min);
+  --spacing-control-sm: var(--kk-control-sm);
+  --spacing-control-lg: var(--kk-control-lg);
+  --container-page: var(--kk-width-page);
+  --container-form: var(--kk-width-form);
+  --container-prose: var(--kk-width-prose);
+  --container-dialog: var(--kk-width-dialog);
+  --container-admin-nav: var(--kk-width-admin-nav);
+  --container-tipbox: var(--kk-width-tipbox);
+  --spacing-cover: var(--kk-height-cover);
+  --spacing-cover-md: var(--kk-height-cover-md);
+  --spacing-cover-lg: var(--kk-height-cover-lg);
+
+  /* radius */
+  --radius-xs: var(--kk-radius-xs);
+  --radius-sm: var(--kk-radius-sm);
+  --radius-md: var(--kk-radius-md);
+  --radius-lg: var(--kk-radius-lg);
+  --radius-xl: var(--kk-radius-xl);
+  --radius-2xl: var(--kk-radius-2xl);
+  --radius-full: var(--kk-radius-full);
+
+  /* shadows */
+  --shadow-*: initial;
+  --shadow-sm: var(--kk-shadow-sm);
+  --shadow-md: var(--kk-shadow-md);
+  --shadow-lg: var(--kk-shadow-lg);
+  --shadow-focus: var(--kk-shadow-focus);
+  --inset-shadow-*: initial;
+  --inset-shadow-sm: var(--kk-shadow-inset);
+
+  /* motion */
+  --ease-out: var(--kk-ease-out);
+  --ease-in-out: var(--kk-ease-in-out);
+  --ease-spring: var(--kk-ease-spring);
+  --default-transition-duration: var(--kk-duration-base);
+  --default-transition-timing-function: var(--kk-ease-out);
+  --animate-spin: kk-spin 800ms linear infinite;
+  --animate-shimmer: kk-shimmer var(--kk-duration-shimmer) ease-in-out infinite;
+
+  /* breakpoints (mobile-first; sm–xl = Tailwind defaults, kept explicit; xs added for the
+     "< 480 px: action buttons go full width" rule, use it as max-xs:) */
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+@keyframes kk-spin { to { transform: rotate(360deg); } }
+@keyframes kk-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Self-hosted fonts (CSP font-src 'self'). Ship the two woff2 files from design/kirimkopi-v1/fonts/
+   (or from @fontsource-variable/fraunces and @fontsource-variable/plus-jakarta-sans) in the bundle. */
+@font-face { font-family: "Fraunces"; src: url("./fonts/fraunces-latin-soft.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("./fonts/plus-jakarta-sans-latin-wght.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Setup · all steps · KirimKopi setup">Penyiapan · semua langkah · Penyiapan KirimKopi</title>
+<!--
+  KirimKopi v1 design · Penyiapan · semua langkah (Setup · all steps)
+  Route: /setup (index of the static wizard files) · States (?state=): default
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../admin/admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="../admin/admin.js"></script>
+</head>
+<body data-states="default">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+<symbol id="kk-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.1a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+</svg>
+<div class="wizard">
+<header class="wizard-top">
+  <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+  <div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div>
+  <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+</header>
+<main class="wizard-main" id="main">
+<section class="card card-lg wizard-card" aria-labelledby="ix-title">
+  <header>
+    <p class="step-count"><span data-en="Design files">Berkas desain</span></p>
+    <h1 id="ix-title"><span data-en="First-run setup wizard">Wizard penyiapan pertama</span></h1>
+    <p><span data-en="In the app the wizard is one /setup route with three steps. Each step has its own file; pick a state with the Preview bar or the ?state= parameter.">Wizard di aplikasi adalah satu rute /setup dengan tiga langkah. Setiap langkah ada di berkas sendiri; pilih status lewat bilah Pratinjau atau parameter ?state=.</span></p>
+  </header>
+  <ol class="checklist" role="list">
+    <li><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><a href="step-1-admin.html"><b><span data-en="1 · Admin account">1 · Akun admin</span></b></a><br><span class="muted">default · invalid · token-error · rate-limited · submitting</span></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#kk-key"/></svg><span><a href="step-2-midtrans.html"><b><span data-en="2 · Connect Midtrans">2 · Hubungkan Midtrans</span></b></a><br><span class="muted">default · invalid · testing · test-ok · test-unauthorized · test-unreachable · production-sandbox-key · skip-confirm</span></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><a href="step-3-profile.html"><b><span data-en="3 · Creator profile">3 · Profil kreator</span></b></a><br><span class="muted">default · invalid · upload-error · accent-warning · finishing</span></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#kk-check-circle"/></svg><span><a href="step-4-done.html"><b><span data-en="Done">Selesai</span></b></a><br><span class="muted">default · midtrans-skipped</span></span></li>
+  </ol>
+</section>
+</main>
+<footer class="wizard-foot"><span data-en="KirimKopi is open-source software under the MIT licence. Your money goes straight to your own Midtrans account.">KirimKopi adalah perangkat lunak open source berlisensi MIT. Uangmu langsung masuk ke akun Midtrans milikmu sendiri.</span></footer>
+</div>
+</body>
+</html>

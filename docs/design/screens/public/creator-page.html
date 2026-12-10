@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekar Ayu · KirimKopi</title>
+<!-- Screen: public creator page "/" (header, tip box, checkout).
+     Data: GET /api/page (profile, tipping). Review params: ?state= &theme= &lang= &accent= (see README.md). -->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="public.css">
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="review.js" defer></script>
+</head>
+<body data-states="default,custom-amount,amount-error,anonymous,submitting,submit-error,not-accepting,page-loading,page-error">
+<!-- @icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- from ../../icons.svg (MIT, drawn for KirimKopi) -->
+<symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+<symbol id="kk-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+<symbol id="kk-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+<symbol id="kk-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="kk-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="kk-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21h15"/></symbol>
+<symbol id="kk-cup-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" fill="currentColor"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></symbol>
+<symbol id="kk-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+<symbol id="kk-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+<symbol id="kk-s-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2v.1"/></symbol>
+<symbol id="kk-s-tiktok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5v10.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 4.5c.4 2.5 2.1 4.1 4.6 4.4"/></symbol>
+<symbol id="kk-s-website" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+<symbol id="kk-s-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7-4.6-2.7Z"/></symbol>
+<symbol id="kk-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.5 10.8l6.8 2.9 2.9 6.8 7.3-17Z"/><path d="m10.3 13.7 4-4"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="kk-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5v.1"/></symbol>
+</svg>
+<!-- @icons:end -->
+
+<!-- ===================== Page error: GET /api/page failed ===================== -->
+<main class="pp-fullpage" data-when="page-error">
+  <div class="pp-controls">
+    <div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id">ID</button><button type="button" data-kk-lang="en" lang="en">EN</button></div>
+    <button class="theme-toggle" type="button" data-kk-theme-toggle aria-label="Ganti mode terang/gelap" data-en-label="Switch light/dark mode"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+  </div>
+  <div class="empty-state empty-state-error" role="alert">
+    <div class="empty-art"><svg aria-hidden="true"><use href="#kk-wifi"/></svg></div>
+    <h1 class="h2" data-en="This page couldn't load">Halaman ini gagal dimuat</h1>
+    <p data-en="Check your internet connection, then try again.">Periksa koneksi internetmu, lalu coba lagi.</p>
+    <button class="btn btn-primary" type="button"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Try again">Coba lagi</span></button>
+  </div>
+</main>
+
+<div data-unless="page-error">
+  <!-- ===================== Cover ===================== -->
+  <header class="pp-cover">
+    <!-- real app: <img class="pp-cover-img" src="/uploads/….webp" alt=""> ; no upload = this gradient -->
+    <span class="skeleton" data-when="page-loading" aria-hidden="true"></span>
+    <div class="pp-controls">
+      <div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id">ID</button><button type="button" data-kk-lang="en" lang="en">EN</button></div>
+      <button class="theme-toggle" type="button" data-kk-theme-toggle aria-label="Ganti mode terang/gelap" data-en-label="Switch light/dark mode"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+    </div>
+  </header>
+
+  <main class="pp-page">
+    <!-- ===================== Profile ===================== -->
+    <section class="pp-area-profile pp-profile" aria-labelledby="creator-name">
+      <div data-unless="page-loading">
+        <!-- real app: <span class="avatar avatar-xl pp-avatar"><img src="/uploads/….webp" alt=""></span> -->
+        <span class="avatar avatar-xl pp-avatar" role="img" aria-label="Foto profil Sekar Ayu" data-en-label="Sekar Ayu's profile photo">SA</span>
+        <h1 id="creator-name" class="pp-name">Sekar Ayu</h1>
+        <p class="pp-bio">Ilustrator dan pembuat komik strip mingguan <em>Warung Kopi Kucing</em>. Setiap kopi darimu membantuku terus menggambar, membeli tinta, dan merilis satu strip baru setiap Jumat. Terima kasih banyak!</p>
+        <ul class="pp-socials" aria-label="Tautan sosial" data-en-label="Social links">
+          <li><a class="pp-social" href="#" rel="noopener me"><svg class="icon-sm" aria-hidden="true"><use href="#kk-s-instagram"/></svg>Instagram</a></li>
+          <li><a class="pp-social" href="#" rel="noopener me"><svg class="icon-sm" aria-hidden="true"><use href="#kk-s-youtube"/></svg>YouTube</a></li>
+          <li><a class="pp-social" href="#" rel="noopener me"><svg class="icon-sm" aria-hidden="true"><use href="#kk-s-tiktok"/></svg>TikTok</a></li>
+          <li><a class="pp-social" href="#" rel="noopener me"><svg class="icon-sm" aria-hidden="true"><use href="#kk-s-website"/></svg>sekarayu.example</a></li>
+        </ul>
+      </div>
+      <div data-when="page-loading" class="stack-sm" aria-busy="true" aria-label="Memuat halaman" data-en-label="Loading page">
+        <span class="skeleton skeleton-circle avatar avatar-xl" aria-hidden="true"></span>
+        <span class="skeleton skeleton-title" aria-hidden="true"></span>
+        <span class="skeleton skeleton-text" aria-hidden="true"></span>
+        <span class="skeleton skeleton-text" style="width:75%" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- ===================== Tip box ===================== -->
+    <section class="pp-area-tip" aria-labelledby="tip-title">
+      <!-- not accepting tips: tipping.acceptingTips = false (Midtrans not connected) -->
+      <div class="card card-lg pp-tipbox pp-closed" data-when="not-accepting">
+        <div class="empty-state empty-state-compact">
+          <div class="empty-art"><svg aria-hidden="true"><use href="#kk-clock"/></svg></div>
+          <h2 class="h3" data-en="Sekar isn't accepting tips yet">Sekar belum menerima tip</h2>
+          <p data-en="Payments on this page haven't been set up yet. Check back soon. Meanwhile, you can still visit Sekar's links above.">Pembayaran di halaman ini belum disiapkan. Coba lagi nanti ya. Sementara itu, kamu tetap bisa mampir ke tautan Sekar di atas.</p>
+        </div>
+      </div>
+
+      <!-- loading -->
+      <div class="card card-lg stack" data-when="page-loading" aria-hidden="true">
+        <span class="skeleton skeleton-title"></span>
+        <div class="pp-coffees"><span class="skeleton skeleton-block"></span><span class="skeleton skeleton-block"></span><span class="skeleton skeleton-block"></span></div>
+        <span class="skeleton" style="height:var(--kk-tap-min)"></span>
+        <span class="skeleton" style="height:var(--kk-tap-min)"></span>
+        <span class="skeleton skeleton-block"></span>
+        <span class="skeleton" style="height:var(--kk-control-lg);border-radius:var(--kk-radius-full)"></span>
+      </div>
+
+      <form id="tipform" class="card card-lg pp-tipbox stack" data-unless="not-accepting page-loading" novalidate>
+        <div>
+          <h2 id="tip-title" data-en="Send Sekar a coffee">Kirim kopi untuk Sekar</h2>
+          <p class="pp-price"><svg class="icon-sm" aria-hidden="true"><use href="#kk-cup"/></svg><span data-en="1 coffee = <strong>Rp15.000</strong>">1 kopi = <strong>Rp15.000</strong></span></p>
+        </div>
+
+        <fieldset class="pp-coffees">
+          <legend class="sr-only" data-en="How many coffees?">Berapa kopi?</legend>
+          <label class="pp-coffee">
+            <input type="radio" name="coffees" value="1">
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>1</span> <span class="sr-only" data-en="coffee">kopi</span></span><span class="pp-coffee-p">Rp15.000</span></span>
+            <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
+          </label>
+          <label class="pp-coffee">
+            <input type="radio" name="coffees" value="3" checked>
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>3</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp45.000</span></span>
+            <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
+          </label>
+          <label class="pp-coffee">
+            <input type="radio" name="coffees" value="5">
+            <span class="pp-coffee-tile"><span class="pp-cups" aria-hidden="true"><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg><svg class="icon-lg"><use href="#kk-cup-fill"/></svg></span><span class="pp-coffee-n"><span>5</span> <span class="sr-only" data-en="coffees">kopi</span></span><span class="pp-coffee-p">Rp75.000</span></span>
+            <span class="pp-check-badge" aria-hidden="true"><svg><use href="#kk-check"/></svg></span>
+          </label>
+        </fieldset>
+
+        <div class="pp-or" data-en="or">atau</div>
+
+        <div class="field">
+          <label class="label" for="tip-amount" data-en="Custom amount">Jumlah lain</label>
+          <div class="input-affix" id="tip-amount-wrap"><span class="affix">Rp</span><input id="tip-amount" class="input" inputmode="numeric" autocomplete="off" placeholder="mis. 20.000" data-en-placeholder="e.g. 20.000" aria-describedby="tip-amount-hint tip-amount-err"></div>
+          <p id="tip-amount-hint" class="hint" data-en="Min Rp5.000, max Rp10.000.000.">Min. Rp5.000, maks. Rp10.000.000.</p>
+          <p id="tip-amount-err" class="field-error" hidden><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span></span></p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="tip-name"><span data-en="Your name">Nama kamu</span> <span class="optional" data-en="(optional)">(opsional)</span></label>
+          <input id="tip-name" class="input" maxlength="30" autocomplete="nickname" value="Dewi" placeholder="mis. Dewi" data-en-placeholder="e.g. Dewi">
+          <label class="check">
+            <input type="checkbox" id="tip-anon">
+            <span><span class="check-title" data-en="Stay anonymous">Kirim sebagai anonim</span><span class="check-desc" data-en="Your name is not saved.">Namamu tidak disimpan.</span></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label class="label" for="tip-msg"><span data-en="Message">Pesan</span> <span class="optional" data-en="(optional)">(opsional)</span></label>
+            <span class="counter" id="tip-msg-count" aria-live="polite">45/200</span>
+          </div>
+          <textarea id="tip-msg" class="textarea" maxlength="200" placeholder="Tulis sesuatu untuk Sekar…" data-en-placeholder="Say something nice to Sekar…">Komik minggu ini lucu banget, semangat terus!</textarea>
+        </div>
+
+        <div class="pp-total" aria-live="polite">
+          <span><span class="small muted" data-en="Total">Total</span><span class="pp-total-sub" id="tip-total-sub"></span></span>
+          <span class="pp-total-amt" id="tip-total">Rp45.000</span>
+        </div>
+
+        <!-- submit error (POST /api/tips failed). Copy comes from errors.<code>; 502 payment_unavailable shown. -->
+        <div class="alert alert-danger" role="alert" data-when="submit-error">
+          <svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
+          <div class="alert-body">
+            <span class="alert-title" data-en="Payment couldn't be opened">Pembayaran tidak bisa dibuka</span>
+            <span data-en="The payment service isn't responding. No money was taken. Try again in a moment.">Layanan pembayaran sedang tidak merespons. Tidak ada uang yang terpotong. Coba lagi sebentar lagi.</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="tip-submit" data-unless="submitting"><svg class="icon" aria-hidden="true"><use href="#kk-send"/></svg><span id="tip-submit-label">Kirim 3 kopi · Rp45.000</span></button>
+        <button class="btn btn-primary btn-lg btn-block" type="button" data-when="submitting" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span><span data-en="Opening payment…">Membuka pembayaran…</span></button>
+
+        <p class="pp-secure"><svg class="icon-sm" aria-hidden="true"><use href="#kk-lock"/></svg><span data-en="Secure payment via Midtrans: QRIS, GoPay, ShopeePay, DANA or OVO. The money goes straight to Sekar's own Midtrans account.">Pembayaran aman lewat Midtrans: QRIS, GoPay, ShopeePay, DANA, atau OVO. Uang langsung masuk ke akun Midtrans milik Sekar.</span></p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="pp-footer" data-unless="page-loading">
+    <a class="pp-powered" href="#"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span><span data-en="· open source">· open source</span></a>
+  </footer>
+</div>
+
+<!-- Tip box behaviour (design demo; the app rebuilds it in React). Live total, Rp formatting, range check,
+     anonymous + message counter, and per-language labels. -->
+<script>
+(function () {
+  "use strict";
+  const PRICE = 15000, MIN = 5000, MAX = 10000000, MSG_MAX = 200;   /* from /api/page tipping.* */
+  const rp = (n) => "Rp" + n.toLocaleString("id-ID");                 /* id-ID in both languages */
+  const $ = (s) => document.querySelector(s);
+  const form = $("#tipform"), amount = $("#tip-amount"), wrap = $("#tip-amount-wrap"), err = $("#tip-amount-err");
+  const radios = Array.from(form.querySelectorAll('input[name="coffees"]'));
+  const name = $("#tip-name"), anon = $("#tip-anon"), msg = $("#tip-msg");
+  let touched = false;
+  const en = () => document.documentElement.lang === "en";
+  const T = {
+    send: (n, t) => en() ? `Send ${n} coffee${n === 1 ? "" : "s"} · ${t}` : `Kirim ${n} kopi · ${t}`,
+    sendAmount: (t) => en() ? `Send ${t}` : `Kirim ${t}`,
+    pick: () => en() ? "Pick a coffee amount" : "Pilih jumlah kopi",
+    coffees: (n) => en() ? `${n} coffee${n === 1 ? "" : "s"}` : `${n} kopi`,
+    range: () => en() ? `Enter an amount between ${rp(MIN)} and ${rp(MAX)}.` : `Masukkan jumlah antara ${rp(MIN)} dan ${rp(MAX)}.`,
+  };
+  const digits = () => parseInt(amount.value.replace(/\D/g, ""), 10) || 0;
+
+  function update() {
+    const raw = digits();
+    const r = radios.find((x) => x.checked);
+    let total = 0, label, sub = "", bad = false;
+    if (raw > 0) {
+      total = raw; bad = raw < MIN || raw > MAX;
+      label = T.sendAmount(rp(raw));
+      sub = "";
+    } else if (r) {
+      const n = +r.value; total = n * PRICE; label = T.send(n, rp(total)); sub = T.coffees(n);
+    } else { label = T.pick(); }
+    $("#tip-total").textContent = rp(total);
+    $("#tip-total-sub").textContent = sub;
+    $("#tip-submit-label").textContent = label;
+    const showErr = bad && touched;
+    err.hidden = !showErr; err.querySelector("span").textContent = showErr ? T.range() : "";
+    wrap.setAttribute("aria-invalid", String(showErr)); amount.setAttribute("aria-invalid", String(showErr));
+    $("#tip-submit").setAttribute("aria-disabled", String(total === 0 || bad));
+    name.disabled = anon.checked;
+    const c = $("#tip-msg-count"); c.textContent = msg.value.length + "/" + MSG_MAX; c.dataset.over = String(msg.value.length > MSG_MAX);
+  }
+  amount.addEventListener("input", () => {
+    const n = digits(); amount.value = n ? n.toLocaleString("id-ID") : "";
+    radios.forEach((x) => { x.checked = false; }); update();
+  });
+  amount.addEventListener("blur", () => { touched = digits() > 0; update(); });
+  radios.forEach((x) => x.addEventListener("change", () => { amount.value = ""; touched = false; update(); }));
+  [anon, msg].forEach((x) => x.addEventListener("input", update));
+  form.addEventListener("submit", (e) => { e.preventDefault(); touched = true; update(); });
+
+  /* static review states preset the form */
+  document.addEventListener("kk:state", (e) => {
+    const s = e.detail;
+    radios.forEach((x) => { x.checked = x.value === "3"; }); amount.value = ""; touched = false; anon.checked = false;
+    if (s.includes("custom-amount")) { radios.forEach((x) => { x.checked = false; }); amount.value = "20.000"; }
+    if (s.includes("amount-error")) { radios.forEach((x) => { x.checked = false; }); amount.value = "2.000"; touched = true; }
+    if (s.includes("anonymous")) anon.checked = true;
+    update();
+  });
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  update();
+})();
+</script>
+</body>
+</html>

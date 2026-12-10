@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KirimKopi — token & komponen dasar</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<script src="accent.js"></script>
+<script src="theme.js"></script>
+<style>
+  /* ---- style-guide chrome only (uses tokens; not part of base.css) ---- */
+  body { background: var(--kk-color-bg); }
+  .sg-top {
+    position: sticky; top: 0; z-index: var(--kk-z-sticky);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--kk-space-3);
+    padding: var(--kk-space-3) var(--kk-space-gutter);
+    background: color-mix(in oklab, var(--kk-color-bg) 92%, transparent); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--kk-color-border);
+  }
+  .sg-top .sg-title { font-family: var(--kk-font-sans); font-size: var(--kk-text-sm); font-weight: var(--kk-weight-semibold); color: var(--kk-color-text-muted); }
+  .sg-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kk-space-2); margin-left: auto; }
+  .sg-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--kk-space-2); font-size: var(--kk-text-xs); font-weight: var(--kk-weight-bold); color: var(--kk-color-text-muted); max-width: 100%; }
+  .sg-ctl .input { min-height: 2.25rem; width: 6.5rem; font-family: var(--kk-font-mono); font-size: var(--kk-text-sm); padding: 0 var(--kk-space-2); }
+  .sg-ctl input[type="color"] { width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--kk-color-border-strong); border-radius: 50%; background: none; cursor: pointer; }
+  .sg-ctl input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+  .sg-ctl input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .sg-swatches { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .sg-swatches button { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+  .sg-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--kk-color-bg), 0 0 0 4px var(--kk-color-text); }
+  .sg-intro { max-width: var(--kk-width-page); margin: 0 auto; padding: var(--kk-space-8) var(--kk-space-gutter) var(--kk-space-4); display: grid; gap: var(--kk-space-3); }
+  .sg-intro p { color: var(--kk-color-text-muted); max-width: var(--kk-width-prose); }
+  .sg-frames { display: grid; gap: var(--kk-space-6); padding: var(--kk-space-4) var(--kk-space-gutter) var(--kk-space-16); max-width: 100rem; margin: 0 auto; }
+  @media (min-width: 1200px) { .sg-frames[data-view="both"] { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .sg-frames[data-width="375"] { justify-content: center; }
+  .sg-frames[data-width="375"] .sg-frame { width: 375px; max-width: 100%; }
+  @media (min-width: 800px) { .sg-frames[data-width="375"][data-view="both"] { grid-template-columns: 375px 375px; } }
+  .sg-frames[data-view="light"] .sg-frame[data-theme="dark"], .sg-frames[data-view="dark"] .sg-frame[data-theme="light"] { display: none; }
+  .sg-frame { background: var(--kk-color-bg); color: var(--kk-color-text); border: 1px solid var(--kk-color-border); border-radius: var(--kk-radius-2xl); padding: var(--kk-space-5) var(--kk-space-4); min-width: 0; container-type: inline-size; }
+  @media (min-width: 640px) { .sg-frame { padding: var(--kk-space-6); } }
+  .sg-frame-label { display: flex; align-items: center; justify-content: space-between; gap: var(--kk-space-2); margin-bottom: var(--kk-space-4); }
+  .sg-section { display: grid; gap: var(--kk-space-4); padding: var(--kk-space-6) 0; border-top: 1px solid var(--kk-color-border); min-width: 0; }
+  .sg-section > * { min-width: 0; }
+  .sg-section:first-of-type { border-top: 0; padding-top: 0; }
+  .sg-section > h2 { font-size: var(--kk-text-xl); line-height: var(--kk-leading-xl); }
+  .sg-sub { font-family: var(--kk-font-sans); font-size: var(--kk-text-xs); font-weight: var(--kk-weight-bold); letter-spacing: var(--kk-tracking-caps); text-transform: uppercase; color: var(--kk-color-text-muted); margin-top: var(--kk-space-2); }
+  .sg-grid { display: grid; gap: var(--kk-space-3); grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); }
+  .sg-grid-2 { display: grid; gap: var(--kk-space-4); }
+  @container (min-width: 560px) { .sg-grid-2 { grid-template-columns: 1fr 1fr; } }
+  .sg-chip { display: grid; grid-template-rows: 3.25rem auto; border: 1px solid var(--kk-color-border); border-radius: var(--kk-radius-md); overflow: hidden; background: var(--kk-color-surface); font-size: var(--kk-text-xs); line-height: var(--kk-leading-xs); }
+  .sg-chip .sw { background: var(--v); border-bottom: 1px solid var(--kk-color-border); display: grid; place-items: center; font-weight: var(--kk-weight-bold); font-size: var(--kk-text-sm); }
+  .sg-chip .meta { padding: var(--kk-space-2); display: grid; gap: 2px; }
+  .sg-chip code { background: none; padding: 0; font-size: 0.6875rem; overflow-wrap: anywhere; }
+  .sg-chip .ratio { font-weight: var(--kk-weight-bold); }
+  .sg-chip .ratio[data-ok="false"] { color: var(--kk-color-danger); }
+  .sg-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--kk-space-1) var(--kk-space-3); padding: var(--kk-space-2) 0; border-bottom: 1px dashed var(--kk-color-border); min-width: 0; }
+  .sg-row > code { flex: none; width: 7rem; font-size: var(--kk-text-xs); color: var(--kk-color-text-muted); background: none; padding: 0; }
+  .sg-row > .sample { min-width: 0; overflow-wrap: anywhere; }
+  .sg-space { display: flex; align-items: center; gap: var(--kk-space-3); font-size: var(--kk-text-xs); }
+  .sg-space i { display: block; height: 0.75rem; background: var(--kk-accent-ink); border-radius: 2px; }
+  .sg-space code { width: 6.5rem; background: none; padding: 0; color: var(--kk-color-text-muted); }
+  .sg-box { height: 4rem; display: grid; place-items: center; background: var(--kk-color-surface); border: 1px solid var(--kk-color-border); font-size: var(--kk-text-xs); font-weight: var(--kk-weight-bold); color: var(--kk-color-text-muted); text-align: center; }
+  .sg-demo { display: flex; flex-wrap: wrap; gap: var(--kk-space-3); align-items: center; }
+  .sg-demo-col { display: grid; gap: var(--kk-space-3); }
+  .sg-note { font-size: var(--kk-text-xs); line-height: var(--kk-leading-xs); color: var(--kk-color-text-muted); }
+  /* forced states so hover / focus can be shown statically */
+  .btn.sg-hover { background: var(--btn-bg-hover); }
+  .sg-focus { outline: var(--kk-focus-width) solid var(--kk-color-focus) !important; outline-offset: 3px !important; }
+  .input.sg-focus-input, .textarea.sg-focus-input { border-color: var(--kk-color-focus); box-shadow: var(--kk-shadow-focus); }
+  .sg-toasts { position: static; padding: 0; justify-items: start; }
+  .sg-motion { width: 2.5rem; height: 2.5rem; border-radius: var(--kk-radius-md); background: var(--kk-accent-fill); }
+  .sg-frame:hover .sg-motion { transform: translateX(3rem); }
+  .sg-motion { transition: transform var(--kk-duration-slow) var(--kk-ease-spring); }
+  .sg-logo-tile { display: grid; place-items: center; gap: var(--kk-space-2); padding: var(--kk-space-5); border-radius: var(--kk-radius-lg); border: 1px solid var(--kk-color-border); background: var(--kk-color-surface); }
+  .sg-logo-tile.espresso { background: var(--kk-brand-espresso); color: var(--kk-brand-crema); border-color: var(--kk-brand-espresso); }
+  .sg-logo-tile.espresso .kk-logo { color: var(--kk-brand-crema); }
+  .sg-ct table { font-size: var(--kk-text-xs); }
+  .sg-ct td, .sg-ct th { padding: var(--kk-space-2); }
+  .sg-ct .dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; vertical-align: -0.15rem; margin-right: 4px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2); }
+  .sg-pass { color: var(--kk-color-success); font-weight: var(--kk-weight-bold); }
+  .sg-fail { color: var(--kk-color-danger); font-weight: var(--kk-weight-bold); }
+  .sg-global { max-width: var(--kk-width-page); margin: 0 auto; padding: 0 var(--kk-space-gutter) var(--kk-space-16); display: grid; gap: var(--kk-space-4); }
+</style>
+</head>
+<body>
+
+<!-- ========== Icon sprite (original drawings, MIT with the project; 24×24, stroke = currentColor) ========== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16"/><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-ink)" stroke="var(--kk-accent-ink)"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21h15"/></symbol>
+    <symbol id="i-cup-steam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 6.5c0-1.2 1-1.6 1-2.8M11.5 6.5c0-1.2 1-1.6 1-2.8"/><path d="M3 21.5h15"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5h-1A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="sg-top">
+  <a class="kk-logo" href="#top" aria-label="KirimKopi"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <span class="sg-title" data-en="Tokens &amp; base components">Token &amp; komponen dasar</span>
+  <div class="sg-controls">
+    <span class="sg-ctl"><span data-en="View">Tampilan</span>
+      <span class="segmented" role="group" aria-label="Tampilan" data-en-label="View" id="sg-view">
+        <button type="button" data-v="both" aria-pressed="true" data-en="Both">Keduanya</button>
+        <button type="button" data-v="light" aria-pressed="false" data-en="Light">Terang</button>
+        <button type="button" data-v="dark" aria-pressed="false" data-en="Dark">Gelap</button>
+      </span></span>
+    <span class="sg-ctl"><span data-en="Width">Lebar</span>
+      <span class="segmented" role="group" aria-label="Lebar" data-en-label="Width" id="sg-width">
+        <button type="button" data-w="full" aria-pressed="true" data-en="Full">Penuh</button>
+        <button type="button" data-w="375" aria-pressed="false">375</button>
+      </span></span>
+    <span class="sg-ctl"><span data-en="Accent">Aksen</span>
+      <span class="sg-swatches" id="sg-presets"></span>
+      <input type="color" id="sg-accent-color" aria-label="Pilih warna aksen" data-en-label="Pick accent colour" value="#b4532a">
+      <input class="input" id="sg-accent-hex" aria-label="Hex aksen" value="#b4532a" maxlength="7" spellcheck="false">
+    </span>
+    <div class="lang-switch" role="group" aria-label="Bahasa / Language">
+      <button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button>
+      <button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema halaman" data-en-label="Toggle page theme">
+      <svg class="when-light" aria-hidden="true"><use href="#i-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="sg-intro">
+    <p class="eyebrow" data-en="KirimKopi v1 · foundation">KirimKopi v1 · fondasi</p>
+    <h1 data-en="Warm, coffee-coloured, and readable in both modes">Hangat, warna kopi, dan tetap terbaca di dua mode</h1>
+    <p data-en="Every token and base component, shown in light and dark side by side. Change the accent above: everything that depends on the creator's colour updates, and the ratios are measured live in this browser. Widths: switch to 375 to see the phone layout.">Semua token dan komponen dasar, tampil di mode terang dan gelap berdampingan. Ganti warna aksen di atas: semua yang bergantung pada warna kreator ikut berubah, dan rasionya diukur langsung di browser ini. Pilih lebar 375 untuk melihat tampilan ponsel.</p>
+    <p class="small" id="sg-audit-summary" aria-live="polite"></p>
+  </section>
+
+  <div class="sg-frames" id="sg-frames" data-view="both" data-width="full">
+    <div class="sg-frame" data-theme="light"></div>
+    <div class="sg-frame" data-theme="dark"></div>
+  </div>
+
+  <section class="sg-global">
+    <h2 data-en="Accent contrast table (computed by accent.js)">Tabel kontras aksen (dihitung oleh accent.js)</h2>
+    <p class="muted small" data-en="Each row runs kkAccent() on a sample. on = text on the button fill; ink = accent used as text, measured against the worst page surface of that mode (bg, surface, raised, sunken, both accent tints). Pass = at least 4.5:1.">Tiap baris menjalankan kkAccent() pada contoh warna. on = teks di atas tombol; ink = aksen sebagai teks, diukur terhadap permukaan terburuk di mode itu (bg, surface, raised, sunken, dan dua tint aksen). Lulus = minimal 4.5:1.</p>
+    <div class="table-wrap sg-ct"><table class="table" id="sg-ct"></table></div>
+  </section>
+</main>
+
+<!-- ======================================================================
+     The kit: stamped once into the light frame and once into the dark frame.
+     ====================================================================== -->
+<template id="sg-kit">
+  <div class="sg-frame-label">
+    <span class="badge badge-outline" data-frame-name></span>
+    <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti mode bingkai ini" data-en-label="Toggle this frame's mode">
+      <svg class="when-light" aria-hidden="true"><use href="#i-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+
+  <!-- 1. Identity -->
+  <section class="sg-section">
+    <h2 data-en="1. Identity">1. Identitas</h2>
+    <div class="sg-grid-2">
+      <div class="sg-logo-tile">
+        <span class="kk-logo kk-logo-lg"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+        <span class="sg-note" data-en="Wordmark: Fraunces 700, SOFT 100. &quot;Kopi&quot; and the paper plane take the accent ink.">Wordmark: Fraunces 700, SOFT 100. "Kopi" dan pesawat kertas memakai accent ink.</span>
+      </div>
+      <div class="sg-logo-tile espresso">
+        <svg width="56" height="56" viewBox="0 0 24 24" aria-label="Logo KirimKopi" role="img" fill="none" stroke="#fbf5ee" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="#fbf5ee" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16"/><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="#dd784f" stroke="#dd784f"/></svg>
+        <span class="sg-note" style="color:#e8d6c4" data-en="Mark: a cup with a paper plane leaving it — &quot;send a coffee&quot;. Fixed brand colours on espresso.">Tanda: cangkir dengan pesawat kertas yang terbang darinya — "kirim kopi". Warna brand tetap di atas espresso.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Colour tokens -->
+  <section class="sg-section">
+    <h2 data-en="2. Colour roles">2. Peran warna</h2>
+    <p class="sg-note" data-en="Number = contrast of the paired colour (text on surfaces, the colour itself on surface for text roles). Red = below the target.">Angka = kontras pasangan warnanya (teks di atas permukaan; untuk peran teks, warna itu di atas surface). Merah = di bawah target.</p>
+    <p class="sg-sub" data-en="Surfaces &amp; text">Permukaan &amp; teks</p>
+    <div class="sg-grid" data-tokens="surfaces"></div>
+    <p class="sg-sub" data-en="Status">Status</p>
+    <div class="sg-grid" data-tokens="status"></div>
+    <p class="sg-sub" data-en="Creator accent (one input, derived roles)">Aksen kreator (satu input, peran turunan)</p>
+    <div class="sg-grid" data-tokens="accent"></div>
+  </section>
+
+  <!-- 3. Typography -->
+  <section class="sg-section">
+    <h2 data-en="3. Typography">3. Tipografi</h2>
+    <div>
+      <div class="sg-row"><code>5xl · 48/52</code><span class="sample display" style="font-size:var(--kk-text-5xl);line-height:var(--kk-leading-5xl)">Rp1.250.000</span></div>
+      <div class="sg-row"><code>4xl · 36/40</code><span class="sample display" style="font-size:var(--kk-text-4xl);line-height:var(--kk-leading-4xl)" data-en="Buy Dewi a coffee">Traktir Dewi kopi</span></div>
+      <div class="sg-row"><code>3xl · 30/36</code><span class="sample display" style="font-size:var(--kk-text-3xl);line-height:var(--kk-leading-3xl)" data-en="Thank you!">Makasih banyak!</span></div>
+      <div class="sg-row"><code>2xl · 24/32</code><span class="sample display" style="font-size:var(--kk-text-2xl);line-height:var(--kk-leading-2xl)" data-en="Tip history">Riwayat tip</span></div>
+      <div class="sg-row"><code>xl · 20/28</code><span class="sample display" style="font-size:var(--kk-text-xl);line-height:var(--kk-leading-xl)" data-en="New mic for the podcast">Mic baru untuk podcast</span></div>
+      <div class="sg-row"><code>lg · 18/28</code><span class="sample" style="font-size:var(--kk-text-lg);line-height:var(--kk-leading-lg)" data-en="Pick how many coffees">Pilih berapa kopi</span></div>
+      <div class="sg-row"><code>base · 16/24</code><span class="sample" data-en="Write a short message for the creator.">Tulis pesan singkat untuk kreator.</span></div>
+      <div class="sg-row"><code>sm · 14/20</code><span class="sample small muted" data-en="Payment via QRIS, GoPay, ShopeePay, DANA or OVO.">Bayar lewat QRIS, GoPay, ShopeePay, DANA, atau OVO.</span></div>
+      <div class="sg-row"><code>xs · 12/16</code><span class="sample eyebrow" data-en="Price per coffee">Harga per kopi</span></div>
+      <div class="sg-row"><code>mono · sm</code><span class="sample mono small">kk-3f2a9c1e-…</span></div>
+    </div>
+    <p class="sg-note" data-en="Display: Fraunces (headings, amounts). UI &amp; body: Plus Jakarta Sans 400/500/600/700. Amounts in tables use tabular numbers (.num).">Display: Fraunces (judul, nominal). UI &amp; isi: Plus Jakarta Sans 400/500/600/700. Nominal di tabel memakai angka tabular (.num).</p>
+  </section>
+
+  <!-- 4. Spacing, radius, shadow, z, motion -->
+  <section class="sg-section">
+    <h2 data-en="4. Spacing, radius, shadows, layers, motion">4. Jarak, radius, bayangan, lapisan, gerak</h2>
+    <p class="sg-sub" data-en="Spacing (4 px grid)">Jarak (grid 4 px)</p>
+    <div class="sg-demo-col" data-tokens="space"></div>
+    <p class="sg-sub">Radius</p>
+    <div class="sg-grid" data-tokens="radius"></div>
+    <p class="sg-sub" data-en="Shadows (warm in light, deeper in dark)">Bayangan (hangat di terang, lebih dalam di gelap)</p>
+    <div class="sg-grid" data-tokens="shadow"></div>
+    <p class="sg-sub" data-en="Z layers">Lapisan Z</p>
+    <div class="sg-demo-col" data-tokens="z"></div>
+    <p class="sg-sub" data-en="Motion (hover the frame; 0 ms with reduced motion)">Gerak (arahkan kursor ke bingkai; 0 ms bila reduced motion)</p>
+    <div class="sg-demo"><div class="sg-motion" aria-hidden="true"></div><span class="sg-note" data-tokens="motion"></span></div>
+  </section>
+
+  <!-- 5. Buttons -->
+  <section class="sg-section">
+    <h2 data-en="5. Buttons">5. Tombol</h2>
+    <div class="sg-demo">
+      <button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg><span data-en="Send 3 coffees">Kirim 3 kopi</span></button>
+      <button type="button" class="btn btn-secondary" data-en="Cancel">Batal</button>
+      <button type="button" class="btn btn-ghost" data-en="Skip for now">Lewati dulu</button>
+      <button type="button" class="btn btn-danger"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-en="Delete message">Hapus pesan</span></button>
+      <button type="button" class="btn btn-danger-ghost" data-en="Disconnect">Putuskan</button>
+    </div>
+    <p class="sg-sub" data-en="States: hover · focus · disabled · loading">Status: hover · fokus · nonaktif · memuat</p>
+    <div class="sg-demo">
+      <button type="button" class="btn btn-primary sg-hover">Hover</button>
+      <button type="button" class="btn btn-primary sg-focus" data-en="Focus">Fokus</button>
+      <button type="button" class="btn btn-primary" disabled data-en="Disabled">Nonaktif</button>
+      <button type="button" class="btn btn-primary" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span><span data-en="Processing…">Memproses…</span></button>
+      <button type="button" class="btn btn-secondary sg-hover">Hover</button>
+      <button type="button" class="btn btn-danger sg-hover">Hover</button>
+    </div>
+    <p class="sg-sub" data-en="Sizes: sm 36 · md 44 · lg 52 · icon · block">Ukuran: sm 36 · md 44 · lg 52 · ikon · penuh</p>
+    <div class="sg-demo">
+      <button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</button>
+      <button type="button" class="btn btn-secondary" data-en="Medium">Sedang</button>
+      <button type="button" class="btn btn-primary btn-lg" data-en="Send 5 coffees · Rp75.000">Kirim 5 kopi · Rp75.000</button>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Salin" data-en-label="Copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+    </div>
+    <button type="button" class="btn btn-primary btn-lg btn-block"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg><span data-en="Send 1 coffee · Rp15.000">Kirim 1 kopi · Rp15.000</span></button>
+  </section>
+
+  <!-- 6. Inputs -->
+  <section class="sg-section">
+    <h2 data-en="6. Inputs">6. Isian</h2>
+    <div class="sg-grid-2">
+      <div class="field">
+        <label class="label" for="f-name"><span data-en="Your name">Nama kamu</span> <span class="optional" data-en="(optional)">(opsional)</span></label>
+        <input class="input" id="f-name" placeholder="mis. Dewi" data-en-placeholder="e.g. Dewi" maxlength="30">
+        <span class="hint" data-en="Shown to the creator.">Ditampilkan ke kreator.</span>
+      </div>
+      <div class="field">
+        <label class="label" for="f-focus" data-en="Focused">Sedang fokus</label>
+        <input class="input sg-focus-input" id="f-focus" value="Dewi Lestari">
+      </div>
+      <div class="field">
+        <label class="label" for="f-amount" data-en="Another amount">Jumlah lain</label>
+        <div class="input-affix" aria-invalid="true">
+          <span class="affix">Rp</span>
+          <input class="input" id="f-amount" inputmode="numeric" value="2.000" aria-invalid="true" aria-describedby="f-amount-err">
+        </div>
+        <span class="field-error" id="f-amount-err"><svg class="icon-sm" aria-hidden="true"><use href="#i-alert"/></svg><span data-en="Minimum Rp5.000.">Minimal Rp5.000.</span></span>
+      </div>
+      <div class="field">
+        <label class="label" for="f-disabled" data-en="Webhook URL (read-only)">URL webhook (hanya baca)</label>
+        <input class="input mono" id="f-disabled" value="https://kopi.example.id/api/payments/midtrans/notification" readonly>
+      </div>
+      <div class="field">
+        <label class="label" for="f-select" data-en="Default language">Bahasa bawaan</label>
+        <select class="select" id="f-select"><option>Bahasa Indonesia</option><option>English</option></select>
+      </div>
+      <div class="field">
+        <label class="label" for="f-off" data-en="Disabled">Nonaktif</label>
+        <input class="input" id="f-off" value="Rp15.000" disabled>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <label class="label" for="f-msg"><span data-en="Message">Pesan</span> <span class="optional" data-en="(optional)">(opsional)</span></label>
+        <span class="counter" aria-live="polite">38/200</span>
+      </div>
+      <textarea class="textarea" id="f-msg" placeholder="Semangat terus!" data-en-placeholder="Keep it up!">Makasih kontennya, semangat terus ya! ☕</textarea>
+    </div>
+  </section>
+
+  <!-- 7. Checkbox, radio, toggle, segmented -->
+  <section class="sg-section">
+    <h2 data-en="7. Checkbox, radio, toggle">7. Kotak centang, radio, sakelar</h2>
+    <div class="sg-grid-2">
+      <div>
+        <label class="check"><input type="checkbox" checked><span><span class="check-title" data-en="Stay anonymous">Sembunyikan namaku</span><span class="check-desc" data-en="Your name is not saved.">Namamu tidak disimpan.</span></span></label>
+        <label class="check"><input type="checkbox"><span><span class="check-title" data-en="Keep message private">Jadikan pesan privat</span><span class="check-desc" data-en="Only the creator can read it.">Hanya kreator yang bisa membacanya.</span></span></label>
+        <label class="check"><input type="checkbox" disabled><span><span class="check-title" data-en="Disabled option">Opsi nonaktif</span></span></label>
+      </div>
+      <div>
+        <label class="check"><input type="radio" name="sg-r" checked><span class="check-title">Sandbox</span></label>
+        <label class="check"><input type="radio" name="sg-r"><span class="check-title" data-en="Production">Produksi</span></label>
+        <div class="segmented" role="group" aria-label="Lingkungan Midtrans">
+          <button type="button" aria-pressed="true">Sandbox</button><button type="button" aria-pressed="false" data-en="Production">Produksi</button>
+        </div>
+      </div>
+    </div>
+    <div class="sg-grid-2">
+      <label class="toggle"><span><span class="check-title" data-en="Accept tips">Terima tip</span><span class="check-desc" data-en="Your page shows the tip form.">Halamanmu menampilkan formulir tip.</span></span><input type="checkbox" role="switch" checked></label>
+      <label class="toggle"><span><span class="check-title" data-en="Sandbox mode">Mode sandbox</span><span class="check-desc" data-en="Off">Mati</span></span><input type="checkbox" role="switch"></label>
+      <label class="toggle"><span class="check-title" data-en="Disabled (on)">Nonaktif (nyala)</span><input type="checkbox" role="switch" checked disabled></label>
+      <label class="toggle"><span class="check-title" data-en="Focus">Fokus</span><input type="checkbox" role="switch" class="sg-focus"></label>
+    </div>
+  </section>
+
+  <!-- 8. Card & badge -->
+  <section class="sg-section">
+    <h2 data-en="8. Card &amp; badge">8. Kartu &amp; lencana</h2>
+    <div class="sg-grid-2">
+      <article class="card">
+        <div class="card-header"><h3 class="card-title" data-en="This month">Bulan ini</h3><span class="badge badge-success badge-dot">+18%</span></div>
+        <p class="display num" style="font-size:var(--kk-text-3xl);line-height:var(--kk-leading-3xl)">Rp1.245.000</p>
+        <p class="small muted" data-en="83 coffees from 41 supporters">83 kopi dari 41 pendukung</p>
+        <div class="card-footer"><button type="button" class="btn btn-ghost btn-sm" data-en="See all tips">Lihat semua tip</button></div>
+      </article>
+      <article class="card card-accent">
+        <h3 class="card-title" data-en="Accent card">Kartu aksen</h3>
+        <p class="small" data-en="Soft accent tint; body text stays in the normal text colour.">Tint aksen lembut; teks isi tetap memakai warna teks biasa.</p>
+      </article>
+      <article class="card card-sunken"><h3 class="card-title" data-en="Sunken">Cekung</h3><p class="small muted" data-en="Wells, previews.">Area sumur, pratinjau.</p></article>
+      <article class="card card-raised"><h3 class="card-title" data-en="Raised">Terangkat</h3><p class="small muted" data-en="Sticky tip box, menus.">Kotak tip yang menempel, menu.</p></article>
+    </div>
+    <div class="sg-demo">
+      <span class="badge badge-success badge-dot" data-en="Paid">Dibayar</span>
+      <span class="badge badge-warning badge-dot" data-en="Pending">Menunggu</span>
+      <span class="badge badge-danger badge-dot" data-en="Failed">Gagal</span>
+      <span class="badge badge-dot" data-en="Expired">Kedaluwarsa</span>
+      <span class="badge badge-danger" data-en="Flagged">Ditandai</span>
+      <span class="badge badge-info" data-en="Sandbox">Sandbox</span>
+      <span class="badge badge-accent"><svg class="icon-sm" aria-hidden="true"><use href="#i-cup"/></svg><span data-en="3 coffees">3 kopi</span></span>
+      <span class="badge badge-solid" data-en="New">Baru</span>
+      <span class="badge badge-outline"><svg class="icon-sm" aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Private">Privat</span></span>
+    </div>
+  </section>
+
+  <!-- 9. Progress -->
+  <section class="sg-section">
+    <h2 data-en="9. Progress bar">9. Bilah progres</h2>
+    <div class="stack-sm">
+      <div class="progress-meta"><strong data-en="New mic for the podcast">Mic baru untuk podcast</strong><span class="muted">62%</span></div>
+      <div class="progress" role="progressbar" aria-label="Mic baru untuk podcast" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" style="--value:62%"><span></span></div>
+      <div class="progress-meta small"><span class="num"><strong>Rp620.000</strong> <span class="muted" data-en="of Rp1.000.000">dari Rp1.000.000</span></span><span class="muted" data-en="12 days left">12 hari lagi</span></div>
+    </div>
+    <div class="stack-sm">
+      <div class="progress-meta"><strong data-en="Complete">Selesai</strong><span class="muted">112%</span></div>
+      <div class="progress" role="progressbar" aria-label="Selesai" aria-valuenow="112" aria-valuemin="0" aria-valuemax="100" data-complete="true" style="--value:112%"><span></span></div>
+      <p class="sg-note" data-en="Bar capped at 100%; text shows the real percent.">Bilah dibatasi 100%; teks menampilkan persen sebenarnya.</p>
+    </div>
+    <div class="sg-demo"><div class="progress progress-sm" style="--value:8%;flex:1" role="progressbar" aria-label="8%" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100"><span></span></div><span class="small muted">sm · 8%</span></div>
+  </section>
+
+  <!-- 10. Alert & toast -->
+  <section class="sg-section">
+    <h2 data-en="10. Alert &amp; toast">10. Peringatan &amp; toast</h2>
+    <div class="alert alert-info" role="status"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><div class="alert-body"><span class="alert-title" data-en="Sandbox mode">Mode sandbox</span><span data-en="Payments are simulated. Switch to production when you're ready.">Pembayaran masih simulasi. Ganti ke produksi kalau sudah siap.</span></div></div>
+    <div class="alert alert-success" role="status"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><div class="alert-body"><span class="alert-title" data-en="Midtrans connected">Midtrans tersambung</span><span data-en="Test transaction succeeded.">Transaksi uji berhasil.</span></div></div>
+    <div class="alert alert-warning" role="status"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div class="alert-body"><span class="alert-title" data-en="Not accepting tips yet">Belum menerima tip</span><span data-en="Connect Midtrans so supporters can pay.">Sambungkan Midtrans supaya pendukung bisa membayar.</span><div class="alert-actions"><button type="button" class="btn btn-secondary btn-sm" data-en="Connect Midtrans">Sambungkan Midtrans</button></div></div></div>
+    <div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-x-circle"/></svg><div class="alert-body"><span class="alert-title" data-en="Payment failed">Pembayaran gagal</span><span data-en="Nothing was charged. You can try again.">Tidak ada dana yang terpotong. Kamu bisa coba lagi.</span></div></div>
+    <div class="alert alert-accent"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg><div class="alert-body"><span data-en="Button colour was darkened automatically so the text stays readable.">Warna tombol digelapkan otomatis agar teks tetap terbaca.</span></div></div>
+    <div class="toast-region sg-toasts" role="status" aria-live="polite">
+      <div class="toast toast-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-en="Settings saved">Pengaturan disimpan</span><button type="button" class="toast-close" aria-label="Tutup" data-en-label="Close"><svg class="icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="toast toast-danger"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-en="Couldn't save. Try again.">Gagal menyimpan. Coba lagi.</span><button type="button" class="toast-close" aria-label="Tutup" data-en-label="Close"><svg class="icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    </div>
+  </section>
+
+  <!-- 11. Skeleton, empty, error -->
+  <section class="sg-section">
+    <h2 data-en="11. Skeleton, empty &amp; error">11. Skeleton, kosong &amp; galat</h2>
+    <div class="card" aria-busy="true" aria-label="Memuat riwayat tip" data-en-label="Loading tip history">
+      <div class="stack" aria-hidden="true">
+        <div class="cluster" style="flex-wrap:nowrap"><span class="skeleton skeleton-circle" style="width:2.5rem;height:2.5rem;flex:none"></span><div class="stack-sm" style="flex:1"><span class="skeleton skeleton-text" style="width:40%"></span><span class="skeleton skeleton-text" style="width:85%"></span></div></div>
+        <div class="cluster" style="flex-wrap:nowrap"><span class="skeleton skeleton-circle" style="width:2.5rem;height:2.5rem;flex:none"></span><div class="stack-sm" style="flex:1"><span class="skeleton skeleton-text" style="width:30%"></span><span class="skeleton skeleton-text" style="width:65%"></span></div></div>
+        <span class="skeleton skeleton-block"></span>
+      </div>
+    </div>
+    <div class="sg-grid-2">
+      <div class="card empty-state">
+        <div class="empty-art" aria-hidden="true"><svg><use href="#i-cup-steam"/></svg></div>
+        <h3 data-en="No support yet">Belum ada dukungan</h3>
+        <p data-en="Be the first to send a coffee.">Jadilah yang pertama mengirim kopi.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-en="Send a coffee">Kirim kopi</button>
+      </div>
+      <div class="card empty-state empty-state-error" role="alert">
+        <div class="empty-art" aria-hidden="true"><svg><use href="#i-alert"/></svg></div>
+        <h3 data-en="Couldn't load">Gagal memuat</h3>
+        <p data-en="Check your connection and try again.">Periksa koneksimu lalu coba lagi.</p>
+        <button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-en="Try again">Coba lagi</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Avatar -->
+  <section class="sg-section">
+    <h2 data-en="12. Avatar">12. Avatar</h2>
+    <div class="sg-demo">
+      <span class="avatar avatar-xl avatar-ring" aria-label="Dewi Lestari" role="img">DL</span>
+      <span class="avatar avatar-lg" aria-hidden="true">RA</span>
+      <span class="avatar" aria-hidden="true">BS</span>
+      <span class="avatar avatar-sm" aria-hidden="true">N</span>
+      <span class="avatar avatar-anon" aria-label="Anonim" role="img" data-en-label="Anonymous"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
+    </div>
+    <p class="sg-note" data-en="Uploaded image fills the circle (object-fit: cover); initials are the fallback.">Gambar unggahan mengisi lingkaran (object-fit: cover); inisial sebagai cadangan.</p>
+  </section>
+
+  <!-- 13. Tabs -->
+  <section class="sg-section">
+    <h2 data-en="13. Tabs">13. Tab</h2>
+    <div class="tabs" role="tablist" aria-label="Filter tip" data-en-label="Tip filter">
+      <button type="button" class="tab" role="tab" aria-selected="true" data-en="All">Semua</button>
+      <button type="button" class="tab" role="tab" aria-selected="false"><span data-en="Paid">Dibayar</span><span class="badge">41</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-en="Pending">Menunggu</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-en="Flagged">Ditandai</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-en="Expired">Kedaluwarsa</button>
+    </div>
+  </section>
+
+  <!-- 14. Table -->
+  <section class="sg-section">
+    <h2 data-en="14. Table (stacks below 768 px)">14. Tabel (bertumpuk di bawah 768 px)</h2>
+    <div class="table-wrap">
+      <table class="table table-stack">
+        <thead><tr><th data-en="Time">Waktu</th><th data-en="Supporter">Pendukung</th><th class="num" data-en="Coffees">Kopi</th><th class="num" data-en="Amount">Jumlah</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Waktu">5 Nov, 19.05</td><td data-label="Pendukung">Dewi</td><td class="num" data-label="Kopi">3</td><td class="num" data-label="Jumlah">Rp45.000</td><td data-label="Status"><span class="badge badge-success badge-dot" data-en="Paid">Dibayar</span></td></tr>
+          <tr><td data-label="Waktu">5 Nov, 18.40</td><td data-label="Pendukung"><span class="muted" data-en="Anonymous">Anonim</span></td><td class="num" data-label="Kopi">1</td><td class="num" data-label="Jumlah">Rp20.000</td><td data-label="Status"><span class="badge badge-warning badge-dot" data-en="Pending">Menunggu</span></td></tr>
+          <tr><td data-label="Waktu">4 Nov, 09.12</td><td data-label="Pendukung">Raka</td><td class="num" data-label="Kopi">5</td><td class="num" data-label="Jumlah">Rp75.000</td><td data-label="Status"><span class="badge badge-dot" data-en="Expired">Kedaluwarsa</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 15. Modal -->
+  <section class="sg-section">
+    <h2 data-en="15. Modal">15. Modal</h2>
+    <div class="card-sunken card" style="padding:var(--kk-space-6) var(--kk-space-3)">
+      <div class="modal modal-static" role="dialog" aria-modal="false" aria-labelledby="m-title">
+        <div class="modal-header"><h2 id="m-title" data-en="Delete this message?">Hapus pesan ini?</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Tutup" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="modal-body"><p data-en="The text is removed for good. The tip still counts in your totals.">Teks pesan dihapus permanen. Tipnya tetap dihitung di totalmu.</p></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-en="Cancel">Batal</button><button type="button" class="btn btn-danger" data-en="Delete message">Hapus pesan</button></div>
+      </div>
+    </div>
+    <div><button type="button" class="btn btn-secondary" data-open-modal data-en="Open real dialog">Buka dialog asli</button></div>
+    <dialog class="modal" aria-labelledby="m2-title">
+      <div class="modal-header"><h2 id="m2-title" data-en="Disconnect Midtrans?">Putuskan Midtrans?</h2></div>
+      <div class="modal-body"><p data-en="OBS sources using the old URL stop working until you paste the new one.">Sumber OBS yang memakai URL lama berhenti bekerja sampai kamu menempelkan URL baru.</p></div>
+      <form method="dialog" class="modal-footer"><button class="btn btn-secondary" value="cancel" data-en="Cancel">Batal</button><button class="btn btn-primary" value="ok" data-en="Regenerate">Buat ulang</button></form>
+    </dialog>
+  </section>
+
+  <!-- 16. Language switch & theme toggle -->
+  <section class="sg-section">
+    <h2 data-en="16. Language switch &amp; theme toggle">16. Pengalih bahasa &amp; tema</h2>
+    <div class="sg-demo">
+      <div class="lang-switch" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti mode bingkai ini" data-en-label="Toggle this frame's mode">
+        <svg class="when-light" aria-hidden="true"><use href="#i-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <div class="segmented" role="group" aria-label="Tema" data-en-label="Theme">
+        <button type="button" aria-pressed="false" data-en="System">Sistem</button><button type="button" aria-pressed="true" data-en="Light">Terang</button><button type="button" aria-pressed="false" data-en="Dark">Gelap</button>
+      </div>
+    </div>
+    <p class="sg-note" data-en="Public pages show the ID/EN switch and the moon/sun toggle in the header. The admin uses the three-way segmented control in its menu.">Halaman publik menampilkan pengalih ID/EN dan tombol bulan/matahari di header. Admin memakai kontrol tiga pilihan di menunya.</p>
+  </section>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const q = new URLSearchParams(location.search);
+  const PRESETS = [["Kayu Manis", "#b4532a"], ["Gula Aren", "#8a5a2b"], ["Pandan", "#2f7a4f"], ["Laut", "#2f5d8a"], ["Talas", "#6a4bb0"], ["Rosela", "#8f3b4f"]];
+  const STATIC = q.get("static") === "1";   /* ?static=1 → don't run accent.js; tests the CSS fallback */
+
+  /* ---------- token catalogues (pair = what the ratio is measured against) ---------- */
+  const T = {
+    surfaces: [
+      ["--kk-color-bg", "text"], ["--kk-color-surface", "text"], ["--kk-color-surface-raised", "text"], ["--kk-color-surface-sunken", "text"],
+      ["--kk-color-text", "surface", 4.5], ["--kk-color-text-muted", "sunken", 4.5], ["--kk-color-border", null], ["--kk-color-border-strong", "surface", 3],
+      ["--kk-color-inverse", "text-inverse"], ["--kk-color-skeleton", null], ["--kk-color-scrim", null],
+    ],
+    status: [
+      ["--kk-color-success", "success-soft", 4.5], ["--kk-color-success-soft", "success"], ["--kk-color-warning", "warning-soft", 4.5], ["--kk-color-warning-soft", "warning"],
+      ["--kk-color-danger", "danger-soft", 4.5], ["--kk-color-danger-soft", "danger"], ["--kk-color-danger-fill", "on-danger", 4.5], ["--kk-color-info", "info-soft", 4.5], ["--kk-color-info-soft", "info"],
+    ],
+    accent: [
+      ["--kk-accent", null], ["--kk-accent-fill", "on", 4.5], ["--kk-accent-hover", "on", 4.5], ["--kk-accent-on", "fill", 4.5],
+      ["--kk-accent-ink", "sunken", 4.5], ["--kk-accent-soft", "text", 4.5], ["--kk-accent-soft-strong", "text", 4.5],
+    ],
+  };
+  const PAIR_VAR = {
+    text: "--kk-color-text", surface: "--kk-color-surface", sunken: "--kk-color-surface-sunken", "text-inverse": "--kk-color-text-inverse",
+    "success-soft": "--kk-color-success-soft", success: "--kk-color-success", "warning-soft": "--kk-color-warning-soft", warning: "--kk-color-warning",
+    "danger-soft": "--kk-color-danger-soft", danger: "--kk-color-danger", "on-danger": "--kk-color-on-danger", "info-soft": "--kk-color-info-soft", info: "--kk-color-info",
+    on: "--kk-accent-on", fill: "--kk-accent-fill",
+  };
+
+  /* ---------- resolve any CSS colour (incl. color-mix / oklch(from …)) to sRGB hex via canvas ---------- */
+  const cv = document.createElement("canvas"); cv.width = cv.height = 1;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  function resolve(frame, varName) {
+    let p = frame.querySelector(":scope > .sg-probe");
+    if (!p) { p = document.createElement("i"); p.className = "sg-probe"; p.hidden = true; frame.prepend(p); }
+    p.style.backgroundColor = "var(" + varName + ")";
+    const css = getComputedStyle(p).backgroundColor;
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = css; cx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
+    return { hex: "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join(""), alpha: a / 255 };
+  }
+  const ratio = (a, b) => KKAccent.contrast(a, b);
+
+  /* ---------- stamp the kit into both frames ---------- */
+  const tpl = $("#sg-kit");
+  $$(".sg-frame").forEach((frame) => {
+    const mode = frame.dataset.theme;
+    frame.appendChild(tpl.content.cloneNode(true));
+    $$("[id]", frame).forEach((el) => { el.id += "-" + mode; });
+    $$("[for]", frame).forEach((el) => el.setAttribute("for", el.getAttribute("for") + "-" + mode));
+    $$("[aria-labelledby],[aria-describedby]", frame).forEach((el) => {
+      ["aria-labelledby", "aria-describedby"].forEach((k) => { if (el.hasAttribute(k)) el.setAttribute(k, el.getAttribute(k) + "-" + mode); });
+    });
+    $$("input[type=radio]", frame).forEach((el) => { el.name += "-" + mode; });
+    /* the frame's own theme toggle flips only that frame */
+    frame.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-kk-theme-toggle]");
+      if (t) { e.stopPropagation(); frame.dataset.theme = frame.dataset.theme === "dark" ? "light" : "dark"; render(); }
+      if (e.target.closest("[data-open-modal]")) $("dialog.modal", frame).showModal();
+      const seg = e.target.closest(".segmented button");
+      if (seg && !seg.closest("#sg-view, #sg-width")) $$("button", seg.parentElement).forEach((b) => b.setAttribute("aria-pressed", String(b === seg)));
+      const tab = e.target.closest(".tab");
+      if (tab) $$(".tab", tab.parentElement).forEach((b) => b.setAttribute("aria-selected", String(b === tab)));
+    });
+  });
+
+  /* ---------- token renderers ---------- */
+  function chip(frame, [name, pair, min]) {
+    const v = resolve(frame, name);
+    let ratioHtml = "";
+    if (pair && v.alpha === 1) {
+      const pv = resolve(frame, PAIR_VAR[pair]);
+      const r = ratio(v.hex, pv.hex);
+      const ok = min ? r >= min : true;
+      ratioHtml = `<span class="ratio" data-ok="${ok}">${r.toFixed(2)}:1 ${min ? "" : "· " + pair}</span>`;
+    }
+    const label = name.replace("--kk-", "");
+    const textOn = pair && ["text", "on", "text-inverse", "success", "warning", "danger", "info", "on-danger"].includes(pair) && !min ? `color:var(${PAIR_VAR[pair]})` : "";
+    const fillText = name === "--kk-accent-fill" || name === "--kk-accent-hover" ? "color:var(--kk-accent-on)" : name === "--kk-color-danger-fill" ? "color:var(--kk-color-on-danger)" : textOn;
+    return `<div class="sg-chip"><div class="sw" style="--v:var(${name});${fillText}">${fillText ? "Aa" : ""}</div><div class="meta"><code>${label}</code><code class="muted">${v.alpha < 1 ? "α " + v.alpha.toFixed(2) : v.hex}</code>${ratioHtml}</div></div>`;
+  }
+  function renderTokens(frame) {
+    ["surfaces", "status", "accent"].forEach((k) => { $(`[data-tokens="${k}"]`, frame).innerHTML = T[k].map((t) => chip(frame, t)).join(""); });
+    const cs = getComputedStyle(frame);
+    $('[data-tokens="space"]', frame).innerHTML = ["0-5", "1", "1-5", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20", "24"].map((s) => `<div class="sg-space"><code>space-${s}</code><i style="width:var(--kk-space-${s})"></i><span class="muted">${cs.getPropertyValue("--kk-space-" + s).trim()}</span></div>`).join("")
+      + ["gutter", "gutter-lg"].map((s) => `<div class="sg-space"><code>${s}</code><i style="width:var(--kk-space-${s})"></i><span class="muted">${cs.getPropertyValue("--kk-space-" + s).trim()}</span></div>`).join("")
+      + `<div class="sg-space"><code>tap-min</code><i style="width:var(--kk-tap-min)"></i><span class="muted">${cs.getPropertyValue("--kk-tap-min").trim()} (44 px)</span></div>`;
+    $('[data-tokens="radius"]', frame).innerHTML = ["xs", "sm", "md", "lg", "xl", "2xl", "full"].map((r) => `<div class="sg-box" style="border-radius:var(--kk-radius-${r})">radius-${r}<br>${cs.getPropertyValue("--kk-radius-" + r).trim()}</div>`).join("");
+    $('[data-tokens="shadow"]', frame).innerHTML = ["sm", "md", "lg", "focus", "inset"].map((s) => `<div class="sg-box" style="border-radius:var(--kk-radius-lg);box-shadow:var(--kk-shadow-${s})">shadow-${s}</div>`).join("");
+    $('[data-tokens="z"]', frame).innerHTML = ["base", "raised", "sticky", "dropdown", "drawer", "dialog", "toast", "tooltip"].map((z) => `<div class="sg-space"><code>z-${z}</code><span class="muted">${cs.getPropertyValue("--kk-z-" + z).trim()}</span></div>`).join("");
+    $('[data-tokens="motion"]', frame).textContent = ["instant", "fast", "base", "slow"].map((d) => d + " " + cs.getPropertyValue("--kk-duration-" + d).trim()).join(" · ") + " · ease-out / in-out / spring";
+    $("[data-frame-name]", frame).textContent = frame.dataset.theme === "dark" ? (document.documentElement.lang === "en" ? "Dark" : "Gelap") : (document.documentElement.lang === "en" ? "Light" : "Terang");
+  }
+
+  /* ---------- live audit: every text pair the primitives use, measured from real CSS ---------- */
+  const AUDIT = [
+    ["text / bg", "--kk-color-text", "--kk-color-bg", 4.5], ["text / surface", "--kk-color-text", "--kk-color-surface", 4.5],
+    ["text / raised", "--kk-color-text", "--kk-color-surface-raised", 4.5], ["text / sunken", "--kk-color-text", "--kk-color-surface-sunken", 4.5],
+    ["muted / bg", "--kk-color-text-muted", "--kk-color-bg", 4.5], ["muted / surface", "--kk-color-text-muted", "--kk-color-surface", 4.5],
+    ["muted / raised", "--kk-color-text-muted", "--kk-color-surface-raised", 4.5], ["muted / sunken", "--kk-color-text-muted", "--kk-color-surface-sunken", 4.5],
+    ["muted / accent-soft", "--kk-color-text-muted", "--kk-accent-soft", 4.5],
+    ["on / fill", "--kk-accent-on", "--kk-accent-fill", 4.5], ["on / hover", "--kk-accent-on", "--kk-accent-hover", 4.5],
+    ["ink / bg", "--kk-accent-ink", "--kk-color-bg", 4.5], ["ink / surface", "--kk-accent-ink", "--kk-color-surface", 4.5],
+    ["ink / raised", "--kk-accent-ink", "--kk-color-surface-raised", 4.5], ["ink / sunken", "--kk-accent-ink", "--kk-color-surface-sunken", 4.5],
+    ["ink / accent-soft", "--kk-accent-ink", "--kk-accent-soft", 4.5], ["ink / accent-soft-strong", "--kk-accent-ink", "--kk-accent-soft-strong", 4.5],
+    ["text / accent-soft", "--kk-color-text", "--kk-accent-soft", 4.5], ["text / accent-soft-strong", "--kk-color-text", "--kk-accent-soft-strong", 4.5],
+    ["success / soft", "--kk-color-success", "--kk-color-success-soft", 4.5], ["warning / soft", "--kk-color-warning", "--kk-color-warning-soft", 4.5],
+    ["danger / soft", "--kk-color-danger", "--kk-color-danger-soft", 4.5], ["info / soft", "--kk-color-info", "--kk-color-info-soft", 4.5],
+    ["danger / surface", "--kk-color-danger", "--kk-color-surface", 4.5],
+    ["on-danger / danger-fill", "--kk-color-on-danger", "--kk-color-danger-fill", 4.5], ["on-danger / danger-hover", "--kk-color-on-danger", "--kk-color-danger-hover", 4.5],
+    ["text-inverse / inverse", "--kk-color-text-inverse", "--kk-color-inverse", 4.5],
+    ["[3:1] border-strong / surface", "--kk-color-border-strong", "--kk-color-surface", 3], ["[3:1] border-strong / bg", "--kk-color-border-strong", "--kk-color-bg", 3],
+    ["[3:1] ink (progress, focus) / sunken", "--kk-accent-ink", "--kk-color-surface-sunken", 3],
+    ["[3:1] knob / toggle track (off)", "--kk-color-knob", "--kk-color-border-strong", 3],
+    ["[3:1] knob (on) / toggle track (on)", "--kk-accent-on", "--kk-accent-fill", 3],
+  ];
+  function audit() {
+    const out = [];
+    $$(".sg-frame").forEach((frame) => {
+      for (const [label, fg, bg, min] of AUDIT) {
+        const a = resolve(frame, fg), b = resolve(frame, bg);
+        const r = ratio(a.hex, b.hex);
+        out.push({ mode: frame.dataset.theme, label, fg: a.hex, bg: b.hex, ratio: +r.toFixed(2), min, pass: r >= min });
+      }
+    });
+    return out;
+  }
+  window.kkAudit = audit;
+
+  /* ---------- accent contrast table (global) ---------- */
+  function renderTable() {
+    const L = document.documentElement.lang === "en";
+    const rows = PRESETS.concat([["Abu tengah / mid grey", "#777777"], ["Cyan", "#00bcd4"], ["Putih / white", "#ffffff"], ["Merah murni / pure red", "#ff0000"]]);
+    const cur = $("#sg-accent-hex").value;
+    if (!rows.some((r) => r[1] === cur)) rows.unshift([L ? "Current" : "Saat ini", cur]);
+    const pf = (r) => `<span class="${r >= 4.5 ? "sg-pass" : "sg-fail"}">${r.toFixed(2)}</span>`;
+    $("#sg-ct").innerHTML = `<thead><tr><th>${L ? "Sample" : "Contoh"}</th><th>fill</th><th>on</th><th class="num">on/fill</th><th class="num">on/hover</th><th>ink ${L ? "light" : "terang"}</th><th class="num">min</th><th>ink ${L ? "dark" : "gelap"}</th><th class="num">min</th><th>status</th></tr></thead><tbody>`
+      + rows.map(([n, hex]) => { const a = KKAccent.kkAccent(hex); return `<tr><td><span class="dot" style="background:${hex}"></span>${n} <code>${hex}</code></td><td><span class="dot" style="background:${a.fill}"></span><code>${a.fill}</code></td><td><code>${a.on}</code></td><td class="num">${pf(a.ratios.onFill)}</td><td class="num">${pf(a.ratios.onHover)}</td><td><span class="dot" style="background:${a.ink.light}"></span><code>${a.ink.light}</code></td><td class="num">${pf(a.ratios.inkLight)}</td><td><span class="dot" style="background:${a.ink.dark}"></span><code>${a.ink.dark}</code></td><td class="num">${pf(a.ratios.inkDark)}</td><td>${a.status}${a.warnings.length ? "<br><span class='muted'>" + a.warnings.join(", ") + "</span>" : ""}</td></tr>`; }).join("") + "</tbody>";
+  }
+
+  function render() {
+    $$(".sg-frame").forEach(renderTokens);
+    renderTable();
+    const res = audit(), fails = res.filter((r) => !r.pass);
+    const L = document.documentElement.lang === "en";
+    $("#sg-audit-summary").innerHTML = fails.length
+      ? `<span class="sg-fail">${fails.length} ${L ? "pairs below target" : "pasangan di bawah target"}:</span> ` + fails.map((f) => `${f.mode} ${f.label} ${f.ratio}`).join("; ")
+      : `<span class="sg-pass">✓</span> ${L ? `All ${res.length} measured pairs pass (text ≥ 4.5:1, controls ≥ 3:1) in both modes` : `Semua ${res.length} pasangan yang diukur lulus (teks ≥ 4.5:1, kontrol ≥ 3:1) di dua mode`}${STATIC ? (L ? " — static CSS fallback (accent.js off)." : " — fallback CSS statis (accent.js mati).") : "."}`;
+  }
+
+  /* ---------- controls ---------- */
+  function setAccent(hex) {
+    hex = hex.toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(hex)) return;
+    $("#sg-accent-hex").value = hex; $("#sg-accent-color").value = hex;
+    if (STATIC) { document.documentElement.style.setProperty("--kk-accent", hex); }
+    else KKAccent.applyAccent(hex);
+    $$("#sg-presets button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === hex)));
+    render();
+  }
+  $("#sg-presets").innerHTML = PRESETS.map(([n, c]) => `<button type="button" style="--c:${c}" data-c="${c}" aria-label="${n}" title="${n} ${c}"></button>`).join("");
+  $("#sg-presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setAccent(b.dataset.c); });
+  $("#sg-accent-color").addEventListener("input", (e) => setAccent(e.target.value));
+  $("#sg-accent-hex").addEventListener("change", (e) => setAccent(e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value));
+  const frames = $("#sg-frames");
+  function seg(id, attr, val) { $$(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === val))); }
+  $("#sg-view").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; frames.dataset.view = b.dataset.v; seg("sg-view", "v", b.dataset.v); });
+  $("#sg-width").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; frames.dataset.width = b.dataset.w; seg("sg-width", "w", b.dataset.w); });
+  if (q.get("view")) { frames.dataset.view = q.get("view"); seg("sg-view", "v", q.get("view")); }
+  if (q.get("width")) { frames.dataset.width = q.get("width"); seg("sg-width", "w", q.get("width")); }
+  /* re-render labels when the language changes (theme.js swaps data-en copy) */
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-kk-lang]")) setTimeout(render, 0); });
+
+  setAccent(q.get("accent") || "#b4532a");
+  if (document.fonts) document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>

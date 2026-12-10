@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Creator page · KirimKopi admin">Halaman kreator · Admin KirimKopi</title>
+<!--
+  KirimKopi v1 design · Halaman kreator (Creator page)
+  Route: /admin/page · States (?state=): default,unsaved,invalid,accent-warning,upload-error,saving,saved,loading,error
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="admin.js"></script>
+</head>
+<body data-states="default,unsaved,invalid,accent-warning,upload-error,saving,saved,loading,error">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+<symbol id="kk-broadcast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2"/><path d="M8.5 8.8a4.5 4.5 0 0 0 0 6.4M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/></symbol>
+<symbol id="kk-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+<symbol id="kk-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+<symbol id="kk-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="kk-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="kk-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16.5 5.5 12 10 7.5M5.5 12H15"/></symbol>
+<symbol id="kk-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="kk-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5h-1A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.1a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></symbol>
+<symbol id="kk-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5V8M15 3.5V8M6.5 8h11v3a5.5 5.5 0 0 1-11 0V8Z"/><path d="M12 16.5v4"/></symbol>
+<symbol id="kk-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="kk-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+<symbol id="kk-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+<symbol id="kk-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.7 10.8 6.6-3.6M8.7 13.2l6.6 3.6"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="kk-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+<symbol id="kk-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/></symbol>
+<symbol id="kk-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="kk-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5v.1"/></symbol>
+<symbol id="kk-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="kk-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="admin">
+<header class="admin-topbar">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <a class="btn btn-ghost btn-icon" href="../public/creator-page.html" aria-label="Lihat halamanku" data-en-label="View my page"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg></a>
+  <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+</header>
+<nav class="admin-sidebar" aria-label="Menu admin" data-en-label="Admin menu">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</nav>
+<main class="admin-main" id="main">
+<div class="page-head">
+  <div><h1><span data-en="Creator page">Halaman kreator</span></h1>
+    <p><span data-en="The profile, colour, coffee price and language supporters see on your page.">Profil, warna, harga kopi dan bahasa yang dilihat pendukung di halamanmu.</span></p></div>
+  <a class="btn btn-secondary btn-sm" href="../public/creator-page.html"><svg class="icon-sm" aria-hidden="true"><use href="#kk-external"/></svg><span data-en="View my page">Lihat halamanku</span></a>
+</div>
+
+<div class="alert alert-danger" role="alert" data-only="invalid"><svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
+  <div class="alert-body"><p class="alert-title"><span data-en="Not saved: check the 5 highlighted fields">Belum disimpan: periksa 5 isian yang ditandai</span></p></div></div>
+
+<section class="card" data-only="error">
+  <div class="empty-state empty-state-error">
+    <div class="empty-art" aria-hidden="true"><svg><use href="#kk-wifi"/></svg></div>
+    <h3><span data-en="Couldn&#x27;t load settings">Pengaturan gagal dimuat</span></h3>
+    <p><span data-en="Your page still works as usual. Try again in a moment.">Halamanmu tetap tampil seperti biasa. Coba lagi sebentar lagi.</span></p>
+    <button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Try again">Coba lagi</span></button>
+  </div>
+</section>
+
+<div class="cols" aria-busy="true" data-only="loading">
+  <section class="card card-lg stack" aria-hidden="true">
+    <span class="skeleton skeleton-title"></span><span class="skeleton" style="height:2.75rem"></span><span class="skeleton skeleton-block"></span><span class="skeleton" style="height:7rem"></span>
+  </section>
+  <section class="card stack" aria-hidden="true"><span class="skeleton skeleton-title"></span><span class="skeleton" style="height:2.75rem;width:80%"></span><span class="skeleton skeleton-block"></span></section>
+</div>
+
+<form class="cols cols-aside-sticky" novalidate data-hide-on="loading error">
+  <div class="stack-lg">
+    <section class="card card-lg stack-lg" aria-labelledby="s-profile">
+      <h2 class="section-title" id="s-profile"><span data-en="Profile">Profil</span></h2>
+      <div class="field">
+  <div class="field-row"><label class="label" for="dn"><span data-en="Display name">Nama tampilan</span></label><span class="counter" data-hide-on="invalid">9/50</span><span class="counter" data-only="invalid">7/50</span></div>
+  <input class="input" id="dn" type="text" maxlength="50" value="Sekar Ayu" data-hide-on="invalid">
+  <input class="input" id="dn-bad" type="text" maxlength="50" value="Creator" aria-invalid="true" aria-describedby="dn-err" data-only="invalid">
+  <p class="field-error" id="dn-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Replace the default name &quot;Creator&quot; with your own.">Ganti nama bawaan "Creator" dengan namamu sendiri.</span></span></p>
+</div>
+<div class="field">
+  <div class="field-row"><label class="label" for="bio"><span data-en="Bio">Bio</span> <span class="optional"><span data-en="(optional)">(opsional)</span></span></label><span class="counter" data-hide-on="invalid">112/500</span><span class="counter" data-over="true" data-only="invalid">512/500</span></div>
+  <textarea class="textarea" id="bio" rows="3" data-hide-on="invalid">Ilustrator dan komikus dari Yogyakarta. Setiap kopi membantu satu halaman komik "Warung Bu Tini" terbit tiap Jumat.</textarea>
+  <textarea class="textarea" id="bio-bad" rows="3" aria-invalid="true" aria-describedby="bio-err" data-only="invalid">Ilustrator dan komikus dari Yogyakarta. Setiap kopi membantu satu halaman komik "Warung Bu Tini" terbit tiap Jumat. Aku mulai menggambar sejak SD dan sekarang membuat komik strip mingguan tentang warung kopi kecil di pinggir jalan Kaliurang, lengkap dengan pelanggan setianya: mahasiswa yang selalu berutang, ojol yang mampir istirahat, dan kucing oren bernama Kopi yang selalu tidur di atas toples gula. Terima kasih sudah mampir dan membaca!</textarea>
+  <p class="field-error" id="bio-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Bio can be at most 500 characters. Remove 12 more.">Bio maksimal 500 karakter. Hapus 12 karakter lagi.</span></span></p>
+</div>
+
+<div class="field">
+  <span class="label"><span data-en="Avatar &amp; cover image">Foto profil & sampul</span> <span class="optional"><span data-en="(optional)">(opsional)</span></span></span>
+  <div class="upload-cover" data-hide-on="upload-error"><button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-upload"/></svg><span data-en="Change cover">Ganti sampul</span></button></div>
+  <div class="upload-cover" data-empty="true" data-only="upload-error"><span class="cluster"><svg class="icon" aria-hidden="true"><use href="#kk-image"/></svg><span data-en="No cover yet">Belum ada sampul</span></span></div>
+  <div class="upload-avatar">
+    <span class="avatar avatar-lg avatar-ring">SA</span>
+    <div class="upload-meta">
+      <div class="cluster"><button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-upload"/></svg><span data-en="Upload photo">Unggah foto</span></button><button type="button" class="btn btn-ghost btn-sm" data-hide-on="upload-error"><span data-en="Remove">Hapus</span></button></div>
+      <p class="hint"><span data-en="JPEG, PNG or WebP, max 5 MB. Location data (EXIF) is removed automatically.">JPEG, PNG atau WebP, maks. 5 MB. Data lokasi (EXIF) dihapus otomatis.</span></p>
+    </div>
+  </div>
+  <div class="alert alert-danger" role="alert" data-only="upload-error"><svg class="icon" aria-hidden="true"><use href="#kk-x-circle"/></svg>
+    <div class="alert-body"><p class="alert-title"><span data-en="sampul-komik.gif couldn&#x27;t be uploaded">sampul-komik.gif tidak bisa diunggah</span></p>
+      <p><span data-en="GIF isn&#x27;t supported and the file is 7.2 MB. Use JPEG, PNG or WebP up to 5 MB.">Format GIF tidak didukung dan ukurannya 7,2 MB. Pakai JPEG, PNG atau WebP maksimal 5 MB.</span></p></div></div>
+</div>
+
+<fieldset class="field">
+  <legend class="label"><span data-en="Social links">Tautan sosial</span> <span class="optional"><span data-en="(max 8)">(maks. 8)</span></span></legend>
+  <div class="stack-sm">
+    <div class="link-row">
+      <select class="select" aria-label="Jenis tautan" data-en-label="Link type"><option selected>Instagram</option><option>YouTube</option><option>TikTok</option><option>X</option><option>Twitch</option><option>Threads</option><option>Facebook</option><option>GitHub</option><option data-en="Website">Situs web</option><option data-en="Other">Lainnya</option></select>
+      <input class="input" type="url" value="https://instagram.com/sekarayu" aria-label="URL Instagram">
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Hapus tautan" data-en-label="Remove link"><svg class="icon" aria-hidden="true"><use href="#kk-trash"/></svg></button>
+    </div>
+    <div class="link-row">
+      <select class="select" aria-label="Jenis tautan" data-en-label="Link type"><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>X</option><option>Twitch</option><option>Threads</option><option>Facebook</option><option>GitHub</option><option selected data-en="Website">Situs web</option><option data-en="Other">Lainnya</option></select>
+      <input class="input" type="url" value="https://warungbutini.example" aria-label="URL situs web" data-hide-on="invalid">
+      <input class="input" type="url" value="http://warungbutini.example" aria-invalid="true" aria-describedby="link-err" aria-label="URL situs web" data-only="invalid">
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Hapus tautan" data-en-label="Remove link"><svg class="icon" aria-hidden="true"><use href="#kk-trash"/></svg></button>
+    </div>
+    <p class="field-error" id="link-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Links must start with https://.">Tautan harus diawali https://.</span></span></p>
+    <button type="button" class="btn btn-ghost btn-sm" style="justify-self:start"><svg class="icon-sm" aria-hidden="true"><use href="#kk-plus"/></svg><span data-en="Add link">Tambah tautan</span></button>
+  </div>
+</fieldset>
+
+    </section>
+
+    <section class="card card-lg stack-lg" aria-labelledby="s-tips">
+      <h2 class="section-title" id="s-tips"><span data-en="Coffees &amp; tip limits">Kopi & batas tip</span></h2>
+      <div class="field">
+  <label class="label" for="ppc"><span data-en="Price per coffee">Harga per kopi</span></label>
+  <div class="input-affix" data-hide-on="invalid"><span class="affix">Rp</span><input class="input num" id="ppc" type="text" inputmode="numeric" value="15.000" data-price-input aria-describedby="ppc-hint"></div>
+  <div class="input-affix" aria-invalid="true" data-only="invalid"><span class="affix">Rp</span><input class="input num" id="ppc-bad" type="text" inputmode="numeric" value="500" aria-invalid="true" aria-describedby="ppc-err"></div>
+  <p class="field-error" id="ppc-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Price per coffee must be between Rp1.000 and Rp1.000.000.">Harga per kopi minimal Rp1.000 dan maksimal Rp1.000.000.</span></span></p>
+  <p class="hint" id="ppc-hint"><span data-en="Supporters pick 1, 3 or 5 coffees, or type another amount.">Pendukung memilih 1, 3 atau 5 kopi, atau mengetik jumlah lain.</span></p>
+  <div class="price-preview" aria-live="polite">
+    <div><span data-en="1 coffee">1 kopi</span><strong data-price-x="1">Rp15.000</strong></div>
+    <div><span data-en="3 coffees">3 kopi</span><strong data-price-x="3">Rp45.000</strong></div>
+    <div><span data-en="5 coffees">5 kopi</span><strong data-price-x="5">Rp75.000</strong></div>
+  </div>
+</div>
+<fieldset class="field">
+  <legend class="label"><span data-en="Default page language">Bahasa bawaan halaman</span></legend>
+  <div class="cluster" style="gap:var(--kk-space-5)">
+    <label class="check"><input type="radio" name="lang-default" checked><span><span class="check-title">Bahasa Indonesia</span></span></label>
+    <label class="check"><input type="radio" name="lang-default"><span><span class="check-title">English</span></span></label>
+  </div>
+  <p class="hint"><span data-en="New visitors see this language and can still switch ID/EN.">Pengunjung baru melihat bahasa ini dan tetap bisa beralih ID/EN.</span></p>
+</fieldset>
+
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label class="label" for="min"><span data-en="Minimum tip">Tip minimum</span></label>
+          <div class="input-affix"><span class="affix">Rp</span><input class="input num" id="min" type="text" inputmode="numeric" value="5.000"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="max"><span data-en="Maximum tip">Tip maksimum</span></label>
+          <div class="input-affix" data-hide-on="invalid"><span class="affix">Rp</span><input class="input num" id="max" type="text" inputmode="numeric" value="10.000.000"></div>
+          <div class="input-affix" aria-invalid="true" data-only="invalid"><span class="affix">Rp</span><input class="input num" id="max-bad" type="text" inputmode="numeric" value="2.000" aria-invalid="true" aria-describedby="max-err"></div>
+          <p class="field-error" id="max-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="The maximum must be at least the minimum (Rp5.000).">Maksimum harus sama atau lebih besar dari minimum (Rp5.000).</span></span></p>
+        </div>
+        <p class="hint span-2"><span data-en="Anything from Rp1.000 to Rp10.000.000 (the QRIS limit). Also applies to the 1, 3 or 5 coffee totals.">Boleh antara Rp1.000 dan Rp10.000.000 (batas QRIS). Berlaku juga untuk total 1, 3 atau 5 kopi.</span></p>
+        <div class="field">
+          <label class="label" for="msglen"><span data-en="Maximum message length">Panjang pesan maksimal</span></label>
+          <div class="input-affix"><input class="input num" id="msglen" type="text" inputmode="numeric" value="200"><span class="affix"><span data-en="characters">karakter</span></span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="stack">
+    <section class="card stack" aria-labelledby="s-look">
+      <h2 class="section-title" id="s-look"><span data-en="Look">Tampilan</span></h2>
+      <div class="accent-picker" data-accent-start="#b4532a">
+  <span data-accent-state="accent-warning" data-accent-value="#9be7c4" hidden></span>
+  <fieldset class="field">
+    <legend class="label"><span data-en="Accent colour">Warna aksen</span></legend>
+    <div class="swatches" role="group" aria-label="Warna siap pakai" data-en-label="Preset colours">
+      <button type="button" class="swatch" style="--c:#b4532a" data-swatch="#b4532a" aria-label="Kayu manis #b4532a" data-en-label="Cinnamon #b4532a"></button>
+      <button type="button" class="swatch" style="--c:#8a5a2b" data-swatch="#8a5a2b" aria-label="Gula aren #8a5a2b" data-en-label="Palm sugar #8a5a2b"></button>
+      <button type="button" class="swatch" style="--c:#2f7a4f" data-swatch="#2f7a4f" aria-label="Pandan #2f7a4f" data-en-label="Pandan #2f7a4f"></button>
+      <button type="button" class="swatch" style="--c:#2f5d8a" data-swatch="#2f5d8a" aria-label="Laut #2f5d8a" data-en-label="Sea #2f5d8a"></button>
+      <button type="button" class="swatch" style="--c:#6a4bb0" data-swatch="#6a4bb0" aria-label="Talas #6a4bb0" data-en-label="Taro #6a4bb0"></button>
+      <button type="button" class="swatch" style="--c:#8f3b4f" data-swatch="#8f3b4f" aria-label="Rosela #8f3b4f" data-en-label="Roselle #8f3b4f"></button>
+    </div>
+    <div class="accent-row">
+      <input type="color" value="#b4532a" data-accent-input aria-label="Pilih warna sendiri" data-en-label="Pick your own colour">
+      <input class="input mono accent-hex" type="text" inputmode="text" maxlength="7" value="#b4532a" data-accent-input aria-label="Kode warna hex" data-en-label="Hex colour code" spellcheck="false">
+    </div>
+    <p class="field-error" data-accent-invalid hidden><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Use the #rrggbb format, e.g. #b4532a.">Pakai format #rrggbb, contoh #b4532a.</span></span></p>
+  </fieldset>
+
+  <div class="preview-pair" aria-label="Pratinjau langsung, mode terang dan gelap" data-en-label="Live preview, light and dark mode">
+    <div class="page-preview" data-theme="light" data-accent-preview>
+      <div class="pp-cover"></div>
+      <div class="pp-body">
+        <span class="avatar avatar-sm">SA</span>
+        <span class="pp-name">Sekar Ayu</span>
+        <span class="pp-link">instagram.com/sekarayu</span>
+        <div class="pp-chips"><span class="pp-chip">1</span><span class="pp-chip" aria-pressed="true">3</span><span class="pp-chip">5</span></div>
+        <span class="pp-btn"><span data-en="Send 3 coffees">Kirim 3 kopi</span></span>
+      </div>
+    </div>
+    <div class="page-preview" data-theme="dark" data-accent-preview>
+      <div class="pp-cover"></div>
+      <div class="pp-body">
+        <span class="avatar avatar-sm">SA</span>
+        <span class="pp-name">Sekar Ayu</span>
+        <span class="pp-link">instagram.com/sekarayu</span>
+        <div class="pp-chips"><span class="pp-chip">1</span><span class="pp-chip" aria-pressed="true">3</span><span class="pp-chip">5</span></div>
+        <span class="pp-btn"><span data-en="Send 3 coffees">Kirim 3 kopi</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ratio-list" aria-label="Kontras" data-en-label="Contrast">
+    <span class="badge badge-outline"><span data-en="Button text">Teks tombol</span> <b data-ratio="onFill" class="num">–</b></span>
+    <span class="badge badge-outline"><span data-en="Links, light">Tautan, terang</span> <b data-ratio="inkLight" class="num">–</b></span>
+    <span class="badge badge-outline"><span data-en="Links, dark">Tautan, gelap</span> <b data-ratio="inkDark" class="num">–</b></span>
+  </div>
+  <p class="hint hint-icon" data-accent-ok><svg class="icon-sm" aria-hidden="true"><use href="#kk-check-circle"/></svg><span data-en="All text meets WCAG AA contrast (at least 4.5:1) in both modes.">Semua teks memenuhi kontras WCAG AA (minimal 4,5:1) di kedua mode.</span></p>
+  <div class="alert alert-warning" role="status" data-warning-box hidden>
+    <svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
+    <div class="alert-body">
+      <p class="alert-title"><span data-en="Your colour is still saved, with small adjustments">Warnamu tetap disimpan, dengan sedikit penyesuaian</span></p>
+      <p data-warning="fill_adjusted" hidden><span data-en="Buttons use a slightly darker shade so their text stays readable.">Tombol memakai versi yang sedikit lebih gelap supaya teksnya terbaca.</span></p>
+      <p data-warning="ink_shifted" hidden><span data-en="Links, icons and progress bars use a darker (light mode) or lighter (dark mode) shade of your colour so contrast stays at least 4.5:1.">Tautan, ikon dan bilah progres memakai versi yang lebih gelap (mode terang) atau lebih terang (mode gelap) dari warnamu agar kontrasnya minimal 4,5:1.</span></p>
+      <p data-warning="low_presence" hidden><span data-en="This colour is close to the page background, so buttons stand out less. Try a stronger colour.">Warna ini hampir sama dengan latar halaman, jadi tombol kurang menonjol. Coba warna yang lebih pekat.</span></p>
+    </div>
+  </div>
+</div>
+
+    </section>
+  </aside>
+</form>
+
+<div class="save-bar" role="region" aria-label="Perubahan belum disimpan" data-en-label="Unsaved changes" data-only="unsaved invalid saving">
+  <span data-hide-on="invalid"><span data-en="You have unsaved changes">Ada perubahan yang belum disimpan</span></span>
+  <span data-only="invalid"><span data-en="5 fields need fixing">5 isian perlu diperbaiki</span></span>
+  <span class="cluster">
+    <button type="button" class="btn btn-ghost btn-sm"><span data-en="Discard">Batalkan</span></button>
+    <button type="button" class="btn btn-primary btn-sm" data-hide-on="saving"><span data-en="Save changes">Simpan perubahan</span></button>
+    <button type="button" class="btn btn-primary btn-sm" aria-busy="true" disabled data-only="saving"><span class="spinner" aria-hidden="true"></span><span data-en="Saving…">Menyimpan…</span></button>
+  </span>
+</div>
+<div class="toast-region" role="status" aria-live="polite">
+  <div class="toast toast-success" data-only="saved"><svg class="icon" aria-hidden="true"><use href="#kk-check"/></svg><span data-en="Saved. Your page uses the new settings now.">Tersimpan. Halamanmu sudah memakai pengaturan baru.</span><button type="button" class="toast-close" aria-label="Tutup" data-en-label="Close"><svg class="icon-sm" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+</div>
+</main>
+<nav class="admin-bottomnav" aria-label="Menu utama" data-en-label="Main menu">
+  <a class="bn-item" href="dashboard.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg></span><span><span data-en="Overview">Ringkasan</span></span></a><a class="bn-item" href="tips.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg></span><span><span data-en="History">Riwayat</span></span></a><a class="bn-item" href="page-settings.html" aria-current="page"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg></span><span><span data-en="Page">Halaman</span></span></a><button type="button" class="bn-item" data-open-drawer aria-haspopup="dialog" aria-current="page"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-menu"/></svg></span><span><span data-en="Menu">Menu</span></span></button>
+</nav>
+<dialog class="admin-drawer" aria-label="Menu admin" data-en-label="Admin menu" data-open-in="drawer">
+  <div class="drawer-head"><span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Tutup menu" data-en-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</dialog>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Log in · KirimKopi admin">Masuk · Admin KirimKopi</title>
+<!--
+  KirimKopi v1 design · Masuk (Log in)
+  Route: /admin/login · States (?state=): default,wrong,rate-limited,submitting,logged-out
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="admin.js"></script>
+</head>
+<body data-states="default,wrong,rate-limited,submitting,logged-out">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+<symbol id="kk-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="kk-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="auth"><main class="auth-card" id="main">
+<div class="cluster" style="justify-content:space-between"><span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span><span class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div><button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></span></div>
+<header class="stack-sm">
+  <h1 class="h2"><span data-en="Log in to admin">Masuk ke admin</span></h1>
+  <p class="muted"><span data-en="Manage your creator page, tips and integrations.">Kelola halaman kreator, tip dan integrasimu.</span></p>
+</header>
+<div class="alert alert-success" role="status" data-only="logged-out"><svg class="icon" aria-hidden="true"><use href="#kk-check-circle"/></svg><div class="alert-body"><p><span data-en="You&#x27;re logged out. See you soon!">Kamu sudah keluar. Sampai jumpa!</span></p></div></div>
+<div class="alert alert-danger" role="alert" data-only="wrong"><svg class="icon" aria-hidden="true"><use href="#kk-x-circle"/></svg><div class="alert-body"><p class="alert-title"><span data-en="Wrong email or password">Email atau kata sandi salah</span></p><p><span data-en="2 attempts left before a 15-minute lock.">Sisa 2 percobaan sebelum dikunci 15 menit.</span></p></div></div>
+<div class="alert alert-warning" role="alert" data-only="rate-limited"><svg class="icon" aria-hidden="true"><use href="#kk-clock"/></svg><div class="alert-body"><p class="alert-title"><span data-en="Too many attempts">Terlalu banyak percobaan</span></p><p><span data-en="Try again in 12 minutes.">Coba lagi dalam 12 menit.</span></p></div></div>
+<form class="card card-lg stack" novalidate>
+  <div class="field"><label class="label" for="em"><span data-en="Email">Email</span></label><input class="input" id="em" type="email" autocomplete="username" value="sekar@example.com"></div>
+  <div class="field"><label class="label" for="pw"><span data-en="Password">Kata sandi</span></label>
+    <div class="input-reveal"><input class="input" id="pw" type="password" autocomplete="current-password" value="kopi-susu-gula-aren" data-hide-on="wrong"><input class="input" id="pw-bad" type="password" value="kopi-susu" aria-invalid="true" data-only="wrong">
+      <button type="button" class="btn btn-ghost btn-icon" data-reveal aria-pressed="false" aria-label="Tampilkan kata sandi" data-en-label="Show password"><svg class="icon" aria-hidden="true"><use href="#kk-eye"/></svg></button></div></div>
+  <button type="submit" class="btn btn-primary btn-lg btn-block" data-hide-on="submitting rate-limited"><span data-en="Log in">Masuk</span></button>
+  <button type="button" class="btn btn-primary btn-lg btn-block" disabled data-only="rate-limited"><span data-en="Log in">Masuk</span></button>
+  <button type="button" class="btn btn-primary btn-lg btn-block" aria-busy="true" disabled data-only="submitting"><span class="spinner" aria-hidden="true"></span><span data-en="Logging in…">Masuk…</span></button>
+  <p class="hint"><span data-en="Forgot your password? Run &lt;code&gt;docker compose exec app kirimkopi admin:reset-password&lt;/code&gt; on the server.">Lupa kata sandi? Jalankan <code>docker compose exec app kirimkopi admin:reset-password</code> di server.</span></p>
+</form>
+</main></div>
+</body>
+</html>

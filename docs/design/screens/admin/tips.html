@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Tip history · KirimKopi admin">Riwayat tip · Admin KirimKopi</title>
+<!--
+  KirimKopi v1 design · Riwayat tip (Tip history)
+  Route: /admin/tips · States (?state=): default,filtered,loading,empty,empty-filtered,error,export,exporting
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="admin.js"></script>
+</head>
+<body data-states="default,filtered,loading,empty,empty-filtered,error,export,exporting">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-broadcast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2"/><path d="M8.5 8.8a4.5 4.5 0 0 0 0 6.4M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/></symbol>
+<symbol id="kk-cup-steam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 6.5c0-1.2 1-1.6 1-2.8M11.5 6.5c0-1.2 1-1.6 1-2.8"/><path d="M3 21.5h15"/></symbol>
+<symbol id="kk-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+<symbol id="kk-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="kk-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4.5M5.5 5h11l-2 4 2 4h-11"/></symbol>
+<symbol id="kk-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="kk-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16.5 5.5 12 10 7.5M5.5 12H15"/></symbol>
+<symbol id="kk-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="kk-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5h-1A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.1a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></symbol>
+<symbol id="kk-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5V8M15 3.5V8M6.5 8h11v3a5.5 5.5 0 0 1-11 0V8Z"/><path d="M12 16.5v4"/></symbol>
+<symbol id="kk-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+<symbol id="kk-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+<symbol id="kk-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.7 10.8 6.6-3.6M8.7 13.2l6.6 3.6"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="kk-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="kk-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5v.1"/></symbol>
+<symbol id="kk-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="admin">
+<header class="admin-topbar">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <a class="btn btn-ghost btn-icon" href="../public/creator-page.html" aria-label="Lihat halamanku" data-en-label="View my page"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg></a>
+  <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+</header>
+<nav class="admin-sidebar" aria-label="Menu admin" data-en-label="Admin menu">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</nav>
+<main class="admin-main" id="main">
+<div class="page-head">
+  <div><h1><span data-en="Tip history">Riwayat tip</span></h1>
+    <p><span data-en="Every tip, including pending and failed ones. Supporter emails are never shown.">Semua tip, termasuk yang menunggu atau gagal. Email pendukung tidak pernah ditampilkan.</span></p></div>
+  <div class="cluster">
+    <button type="button" class="btn btn-primary btn-sm" data-open-dialog="export" data-hide-on="loading error"><svg class="icon-sm" aria-hidden="true"><use href="#kk-download"/></svg><span data-en="Export CSV">Ekspor CSV</span></button>
+    <button type="button" class="btn btn-primary btn-sm" disabled data-only="loading error"><svg class="icon-sm" aria-hidden="true"><use href="#kk-download"/></svg><span data-en="Export CSV">Ekspor CSV</span></button>
+  </div>
+</div>
+
+<!-- filters: status, flagged, from, to (GET /api/admin/tips?status=&flagged=&from=&to=) -->
+<form class="card card-flat filter-bar" role="search" aria-label="Saring tip" data-en-label="Filter tips">
+  <div class="field field-wide">
+    <label class="label" for="f-status"><span data-en="Status">Status</span></label>
+    <select class="select" id="f-status" data-hide-on="filtered empty-filtered">
+      <option data-en="All statuses" selected>Semua status</option>
+      <option data-en="Paid">Dibayar</option><option data-en="Pending">Menunggu</option><option data-en="Expired">Kedaluwarsa</option><option data-en="Failed">Gagal</option>
+    </select>
+    <select class="select" id="f-status-set" data-only="filtered empty-filtered" aria-label="Status">
+      <option data-en="All statuses">Semua status</option>
+      <option data-en="Paid" selected>Dibayar</option><option data-en="Pending">Menunggu</option><option data-en="Expired">Kedaluwarsa</option><option data-en="Failed">Gagal</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="label" for="f-from"><span data-en="From">Dari</span></label>
+    <input class="input" id="f-from" type="date" value="2026-10-01">
+  </div>
+  <div class="field">
+    <label class="label" for="f-to"><span data-en="To">Sampai</span></label>
+    <input class="input" id="f-to" type="date" value="2026-11-06">
+  </div>
+  <div class="field field-wide">
+    <label class="check" style="padding:0"><input type="checkbox" data-hide-on="filtered empty-filtered"><input type="checkbox" checked data-only="filtered empty-filtered"><span class="check-title"><span data-en="Flagged only (refund/chargeback)">Hanya yang ditandai (refund/chargeback)</span></span></label>
+  </div>
+  <button type="submit" class="btn btn-secondary field-wide"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Apply">Terapkan</span></button>
+</form>
+<div class="filter-chips" data-only="filtered empty-filtered" aria-label="Filter aktif" data-en-label="Active filters">
+  <span class="small muted"><span data-en="Active filters:">Filter aktif:</span></span>
+  <span class="chip"><span data-en="Paid">Dibayar</span><button type="button" aria-label="Hapus filter Dibayar" data-en-label="Remove Paid filter"><svg class="icon-sm" aria-hidden="true"><use href="#kk-x"/></svg></button></span>
+  <span class="chip"><span data-en="Flagged">Ditandai</span><button type="button" aria-label="Hapus filter Ditandai" data-en-label="Remove Flagged filter"><svg class="icon-sm" aria-hidden="true"><use href="#kk-x"/></svg></button></span>
+  <span class="chip"><span data-en="1 Oct – 6 Nov 2026">1 Okt – 6 Nov 2026</span><button type="button" aria-label="Hapus filter tanggal" data-en-label="Remove date filter"><svg class="icon-sm" aria-hidden="true"><use href="#kk-x"/></svg></button></span>
+  <button type="button" class="btn btn-ghost btn-sm"><span data-en="Clear all">Hapus semua</span></button>
+</div>
+
+<!-- table: stacks into cards below 768 px -->
+<div class="table-wrap" data-hide-on="loading empty empty-filtered error">
+  <table class="table table-stack">
+    <caption class="sr-only"><span data-en="Tip history, newest first">Riwayat tip, terbaru dulu</span></caption>
+    <thead><tr><th scope="col"><span data-en="Supporter">Pendukung</span></th><th scope="col"><span data-en="Time (WIB)">Waktu (WIB)</span></th><th scope="col"><span data-en="Message">Pesan</span></th><th scope="col" class="num"><span data-en="Amount">Jumlah</span></th><th scope="col"><span data-en="Status">Status</span></th></tr></thead>
+    <tbody>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">D</span>Dewi</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="6 Nov 2026, 19:05">6 Nov 2026, 19.05</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg">Komik minggu ini lucu banget, semangat terus!</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp45.000</span><span class="xs muted"><span data-en="3 coffees">3 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge badge-success"><span data-en="Paid">Dibayar</span></span></td>
+      </tr>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm avatar-anon"><svg class="icon-sm" aria-hidden="true"><use href="#kk-user"/></svg></span><span data-en="Anonymous">Anonim</span></span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="6 Nov 2026, 14:21">6 Nov 2026, 14.21</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg muted">–</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp15.000</span><span class="xs muted"><span data-en="1 coffee">1 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge badge-success"><span data-en="Paid">Dibayar</span></span></td>
+      </tr>
+      <tr>
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">R</span>Rara</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="3 Nov 2026, 10:02">3 Nov 2026, 10.02</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg">Kak, boleh request gambar kucing oren?</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp180.000</span><span class="xs muted"><span data-en="custom amount">jumlah lain</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="cluster" style="gap:var(--kk-space-1)"><span class="badge badge-success"><span data-en="Paid">Dibayar</span></span><span class="badge badge-danger"><svg class="icon-sm" aria-hidden="true"><use href="#kk-flag"/></svg><span data-en="Flagged">Ditandai</span></span></span></td>
+      </tr>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">YP</span>Yoga P.</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="1 Nov 2026, 08:40">1 Nov 2026, 08.40</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg">Semangat kak!</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp15.000</span><span class="xs muted"><span data-en="1 coffee">1 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge badge-warning"><span data-en="Pending">Menunggu</span></span></td>
+      </tr>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">BS</span>Bima Santoso</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="31 Oct 2026, 21:14">31 Okt 2026, 21.14</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg muted"><em><span data-en="Message deleted by you">Pesan dihapus olehmu</span></em></span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp75.000</span><span class="xs muted"><span data-en="5 coffees">5 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge badge-success"><span data-en="Paid">Dibayar</span></span></td>
+      </tr>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">AN</span>Andi N.</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="30 Oct 2026, 16:47">30 Okt 2026, 16.47</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg">Buat beli kertas gambar</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp45.000</span><span class="xs muted"><span data-en="3 coffees">3 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge"><span data-en="Expired">Kedaluwarsa</span></span></td>
+      </tr>
+      <tr data-hide-on="filtered">
+        <td class="td-main"><span class="who"><span class="avatar avatar-sm">M</span>Maya</span></td>
+        <td data-label="Waktu" data-en-cell="Time"><span data-en="29 Oct 2026, 09:12">29 Okt 2026, 09.12</span></td>
+        <td data-label="Pesan" data-en-cell="Message"><span class="msg muted">–</span></td>
+        <td class="num" data-label="Jumlah" data-en-cell="Amount"><span class="cell-stack"><span class="amount">Rp75.000</span><span class="xs muted"><span data-en="5 coffees">5 kopi</span></span></span></td>
+        <td data-label="Status" data-en-cell="Status"><span class="badge badge-danger"><span data-en="Failed">Gagal</span></span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-foot">
+    <span data-hide-on="filtered"><span data-en="Showing 7 of 412 tips">Menampilkan 7 dari 412 tip</span></span>
+    <span data-only="filtered"><span data-en="1 tip matches the filters">1 tip cocok dengan filter</span></span>
+    <button type="button" class="btn btn-secondary btn-sm" data-hide-on="filtered"><span data-en="Load more">Muat lebih banyak</span></button>
+  </div>
+</div>
+
+<!-- loading -->
+<div class="table-wrap" aria-busy="true" aria-label="Memuat riwayat tip" data-en-label="Loading tip history" data-only="loading">
+  <ul class="item-list" role="list" style="padding:var(--kk-space-4)">
+    <li aria-hidden="true"><span class="skeleton skeleton-circle" style="width:2rem;height:2rem"></span><div class="item-body"><span class="skeleton skeleton-text" style="width:35%"></span><span class="skeleton skeleton-text" style="width:60%"></span></div><span class="skeleton" style="width:5rem;height:2rem"></span></li>
+    <li aria-hidden="true"><span class="skeleton skeleton-circle" style="width:2rem;height:2rem"></span><div class="item-body"><span class="skeleton skeleton-text" style="width:45%"></span><span class="skeleton skeleton-text" style="width:40%"></span></div><span class="skeleton" style="width:5rem;height:2rem"></span></li>
+    <li aria-hidden="true"><span class="skeleton skeleton-circle" style="width:2rem;height:2rem"></span><div class="item-body"><span class="skeleton skeleton-text" style="width:30%"></span><span class="skeleton skeleton-text" style="width:70%"></span></div><span class="skeleton" style="width:5rem;height:2rem"></span></li>
+    <li aria-hidden="true"><span class="skeleton skeleton-circle" style="width:2rem;height:2rem"></span><div class="item-body"><span class="skeleton skeleton-text" style="width:40%"></span><span class="skeleton skeleton-text" style="width:50%"></span></div><span class="skeleton" style="width:5rem;height:2rem"></span></li>
+    <li aria-hidden="true"><span class="skeleton skeleton-circle" style="width:2rem;height:2rem"></span><div class="item-body"><span class="skeleton skeleton-text" style="width:50%"></span><span class="skeleton skeleton-text" style="width:35%"></span></div><span class="skeleton" style="width:5rem;height:2rem"></span></li>
+  </ul>
+  <p class="sr-only" role="status"><span data-en="Loading…">Memuat…</span></p>
+</div>
+
+<!-- empty: no tips at all -->
+<section class="card" data-only="empty">
+  <div class="empty-state">
+    <div class="empty-art" aria-hidden="true"><svg><use href="#kk-cup-steam"/></svg></div>
+    <h3><span data-en="No tips yet">Belum ada tip</span></h3>
+    <p><span data-en="Every tip, paid or not, shows up here. Share your page link to get your first coffee.">Setiap tip yang masuk, dibayar atau belum, akan muncul di sini. Bagikan tautan halamanmu untuk menerima kopi pertama.</span></p>
+  </div>
+</section>
+
+<!-- empty: filters match nothing -->
+<section class="card" data-only="empty-filtered">
+  <div class="empty-state">
+    <div class="empty-art" aria-hidden="true"><svg><use href="#kk-receipt"/></svg></div>
+    <h3><span data-en="No tips match">Tidak ada tip yang cocok</span></h3>
+    <p><span data-en="No flagged Paid tips between 1 Oct and 6 Nov 2026. Try changing or clearing the filters.">Tidak ada tip Dibayar yang ditandai antara 1 Okt dan 6 Nov 2026. Coba ubah atau hapus filter.</span></p>
+    <button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-x"/></svg><span data-en="Clear all filters">Hapus semua filter</span></button>
+  </div>
+</section>
+
+<!-- error -->
+<section class="card" data-only="error">
+  <div class="empty-state empty-state-error">
+    <div class="empty-art" aria-hidden="true"><svg><use href="#kk-wifi"/></svg></div>
+    <h3><span data-en="Couldn&#x27;t load tip history">Riwayat tip gagal dimuat</span></h3>
+    <p><span data-en="The server didn&#x27;t respond (code internal). Your tip data is safe. Try again in a moment.">Server tidak merespons (kode internal). Data tipmu aman. Coba lagi sebentar lagi.</span></p>
+    <button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Try again">Coba lagi</span></button>
+  </div>
+</section>
+
+<!-- export dialog: GET /api/admin/tips/export.csv?from=&to= (Paid tips only) -->
+<dialog class="modal" id="export" aria-labelledby="export-title" data-open-in="export exporting">
+  <form method="dialog">
+    <div class="modal-header"><h2 id="export-title"><span data-en="Export tips to CSV">Ekspor tip ke CSV</span></h2>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="Tutup" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+    <div class="modal-body stack">
+      <p><span data-en="Contains Paid tips in this range, messages included. Supporter emails are left out. Columns use English headers so spreadsheets open them easily.">Berisi tip berstatus Dibayar di rentang ini, termasuk pesannya. Email pendukung tidak ikut. Kolom memakai judul bahasa Inggris supaya mudah dibuka di spreadsheet.</span></p>
+      <div class="form-grid form-grid-2">
+        <div class="field"><label class="label" for="ex-from"><span data-en="From">Dari</span></label><input class="input" id="ex-from" type="date" value="2026-10-01"></div>
+        <div class="field"><label class="label" for="ex-to"><span data-en="To">Sampai</span></label><input class="input" id="ex-to" type="date" value="2026-11-06"></div>
+      </div>
+      <p class="hint"><span data-en="File name:">Nama file:</span> <code>kirimkopi-tips-2026-10-01-to-2026-11-06.csv</code></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close><span data-en="Cancel">Batal</span></button>
+      <button type="button" class="btn btn-primary" data-hide-on="exporting"><svg class="icon-sm" aria-hidden="true"><use href="#kk-download"/></svg><span data-en="Download CSV">Unduh CSV</span></button>
+      <button type="button" class="btn btn-primary" aria-busy="true" disabled data-only="exporting"><span class="spinner" aria-hidden="true"></span><span data-en="Preparing file…">Menyiapkan file…</span></button>
+    </div>
+  </form>
+</dialog>
+</main>
+<nav class="admin-bottomnav" aria-label="Menu utama" data-en-label="Main menu">
+  <a class="bn-item" href="dashboard.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg></span><span><span data-en="Overview">Ringkasan</span></span></a><a class="bn-item" href="tips.html" aria-current="page"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg></span><span><span data-en="History">Riwayat</span></span></a><a class="bn-item" href="page-settings.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg></span><span><span data-en="Page">Halaman</span></span></a><button type="button" class="bn-item" data-open-drawer aria-haspopup="dialog"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-menu"/></svg></span><span><span data-en="Menu">Menu</span></span></button>
+</nav>
+<dialog class="admin-drawer" aria-label="Menu admin" data-en-label="Admin menu" data-open-in="drawer">
+  <div class="drawer-head"><span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Tutup menu" data-en-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</dialog>
+</div>
+</body>
+</html>

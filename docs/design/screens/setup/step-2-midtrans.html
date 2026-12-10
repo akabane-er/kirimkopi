@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Step 2 · Connect Midtrans · KirimKopi setup">Langkah 2 · Hubungkan Midtrans · Penyiapan KirimKopi</title>
+<!--
+  KirimKopi v1 design · Langkah 2 · Hubungkan Midtrans (Step 2 · Connect Midtrans)
+  Route: /setup (step 2) · States (?state=): default,invalid,testing,test-ok,test-unauthorized,test-unreachable,production-sandbox-key,skip-confirm
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../admin/admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="../admin/admin.js"></script>
+</head>
+<body data-states="default,invalid,testing,test-ok,test-unauthorized,test-unreachable,production-sandbox-key,skip-confirm">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+<symbol id="kk-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="kk-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="kk-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+<symbol id="kk-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+<symbol id="kk-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+<symbol id="kk-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="kk-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4.5M5.5 5h11l-2 4 2 4h-11"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5v.1"/></symbol>
+<symbol id="kk-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="kk-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="wizard">
+<header class="wizard-top">
+  <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+  <div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div>
+  <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+</header>
+<main class="wizard-main" id="main">
+<ol class="stepper" aria-label="Langkah penyiapan" data-en-label="Setup steps">
+  <li data-status="done"><span class="bar"></span><span class="step-label"><span class="step-dot" aria-hidden="true"></span><span><span data-en="Admin account">Akun admin</span></span></span></li>
+  <li data-status="current" aria-current="step"><span class="bar"></span><span class="step-label"><span class="step-dot" aria-hidden="true"></span><span><span data-en="Connect Midtrans">Hubungkan Midtrans</span></span></span></li>
+  <li data-status="todo"><span class="bar"></span><span class="step-label"><span class="step-dot" aria-hidden="true"></span><span><span data-en="Creator profile">Profil kreator</span></span></span></li>
+</ol>
+
+<form class="card card-lg wizard-card" novalidate>
+  <header>
+    <p class="step-count"><span data-en="Step 2 of 3">Langkah 2 dari 3</span></p>
+    <h1><span data-en="Connect your Midtrans account">Hubungkan akun Midtrans-mu</span></h1>
+    <p><span data-en="Supporters pay with QRIS or an e-wallet through Midtrans. The money goes straight to your own merchant account; KirimKopi never holds it.">Pendukung membayar lewat QRIS atau e-wallet di Midtrans. Uangnya langsung masuk ke akun merchant milikmu; KirimKopi tidak pernah memegang uang.</span></p>
+  </header>
+
+  <div class="alert alert-danger" role="alert" data-only="invalid"><svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
+    <div class="alert-body"><p class="alert-title"><span data-en="Check the 2 highlighted fields">Periksa 2 isian yang ditandai</span></p></div></div>
+
+  <fieldset class="field">
+    <legend class="label"><span data-en="Mode">Mode</span></legend>
+    <div class="segmented" role="group" aria-label="Mode Midtrans" data-en-label="Midtrans mode">
+      <button type="button" aria-pressed="true" data-hide-on="production-sandbox-key"><svg class="icon-sm" aria-hidden="true"><use href="#kk-flag"/></svg><span data-en="Sandbox (testing)">Sandbox (uji coba)</span></button>
+      <button type="button" aria-pressed="false" data-hide-on="production-sandbox-key"><span data-en="Production">Produksi</span></button>
+      <button type="button" aria-pressed="false" data-only="production-sandbox-key"><svg class="icon-sm" aria-hidden="true"><use href="#kk-flag"/></svg><span data-en="Sandbox (testing)">Sandbox (uji coba)</span></button>
+      <button type="button" aria-pressed="true" data-only="production-sandbox-key"><span data-en="Production">Produksi</span></button>
+    </div>
+    <p class="hint" data-hide-on="production-sandbox-key"><span data-en="Start in Sandbox to try fake payments. Switch to Production once Midtrans approves your account.">Mulai dengan Sandbox untuk mencoba pembayaran palsu. Ganti ke Produksi setelah akunmu disetujui Midtrans.</span></p>
+    <p class="hint" data-only="production-sandbox-key"><span data-en="Production processes real money.">Produksi memproses uang sungguhan.</span></p>
+  </fieldset>
+
+  <div class="field">
+    <label class="label" for="sk">Server key</label>
+    <div class="input-reveal">
+      <input class="input mono" id="sk" type="password" autocomplete="off" spellcheck="false" value="SB-Mid-server-xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="sk-hint" data-hide-on="invalid">
+      <input class="input mono" id="sk-bad" type="password" autocomplete="off" value="" aria-invalid="true" aria-describedby="sk-err" data-only="invalid">
+      <button type="button" class="btn btn-ghost btn-icon" data-reveal aria-pressed="false" aria-label="Tampilkan server key" data-en-label="Show server key"><svg class="icon" aria-hidden="true"><use href="#kk-eye"/></svg></button>
+    </div>
+    <p class="field-error" id="sk-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="Server key is required.">Server key wajib diisi.</span></span></p>
+    <p class="hint" id="sk-hint"><span data-en="Secret. Stored encrypted and never shown again after saving.">Rahasia. Disimpan terenkripsi dan tidak pernah ditampilkan lagi setelah disimpan.</span></p>
+  </div>
+  <div class="field">
+    <label class="label" for="ck">Client key</label>
+    <input class="input mono" id="ck" type="text" autocomplete="off" spellcheck="false" value="SB-Mid-client-xxxxxxxxxxxxxxxx" data-hide-on="invalid">
+    <input class="input mono" id="ck-bad" type="text" value="Mid-server-xxxxxxxxxxxx" aria-invalid="true" aria-describedby="ck-err" data-only="invalid">
+    <p class="field-error" id="ck-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="This looks like a server key. A client key starts with &quot;Mid-client-&quot; or &quot;SB-Mid-client-&quot;.">Ini terlihat seperti server key. Client key diawali "Mid-client-" atau "SB-Mid-client-".</span></span></p>
+    <p class="hint" data-hide-on="invalid"><span data-en="Find it in the Midtrans dashboard → Settings → Access Keys.">Ada di dashboard Midtrans → Settings → Access Keys.</span></p>
+  </div>
+
+  <div class="alert alert-warning" role="alert" data-only="production-sandbox-key"><svg class="icon" aria-hidden="true"><use href="#kk-alert"/></svg>
+    <div class="alert-body"><p class="alert-title"><span data-en="Sandbox key used in Production mode">Key Sandbox dipakai di mode Produksi</span></p>
+      <p><span data-en="Keys that start with &quot;SB-&quot; only work in Sandbox. Real payments will fail. Switch to Sandbox, or paste your Production keys.">Key yang diawali "SB-" hanya bekerja di Sandbox. Pembayaran sungguhan akan gagal. Ganti ke Sandbox, atau tempel key Produksi.</span></p></div></div>
+
+  <fieldset class="field">
+    <legend class="label"><span data-en="Payment methods">Metode pembayaran</span></legend>
+    <div class="check-grid">
+      <label class="check"><input type="checkbox" checked><span class="check-title">QRIS</span></label>
+      <label class="check"><input type="checkbox" checked><span class="check-title">GoPay</span></label>
+      <label class="check"><input type="checkbox" checked><span class="check-title">ShopeePay</span></label>
+      <label class="check"><input type="checkbox" checked><span class="check-title">DANA</span></label>
+      <label class="check"><input type="checkbox"><span class="check-title">OVO</span></label>
+    </div>
+    <p class="hint"><span data-en="Turn the same methods on in the Midtrans dashboard too.">Aktifkan juga metode yang sama di dashboard Midtrans.</span></p>
+  </fieldset>
+
+  <div class="field">
+    <span class="label" id="wh-label"><span data-en="Payment notification URL (webhook)">URL notifikasi pembayaran (webhook)</span></span>
+    <div class="copy-field" aria-labelledby="wh-label"><code>https://kopi.example.com/api/payments/midtrans/notification</code>
+      <button type="button" class="btn btn-ghost btn-sm" data-copy><svg class="icon-sm" aria-hidden="true"><use href="#kk-copy"/></svg><span><span data-en="Copy">Salin</span></span></button></div>
+    <p class="hint"><span data-en="Paste it in Midtrans → Settings → Payment → Notification URL. Without it, tips never turn Paid.">Tempel di Midtrans → Settings → Payment → Notification URL. Tanpa ini status tip tidak akan berubah menjadi Dibayar.</span></p>
+  </div>
+
+  <!-- test connection result -->
+  <div class="card card-sunken card-flat" style="padding:var(--kk-space-4)">
+    <div class="test-row">
+      <div class="stack-sm">
+        <p class="label"><span data-en="Test connection">Uji koneksi</span></p>
+        <p class="hint" data-only="default invalid production-sandbox-key skip-confirm"><span data-en="We check the keys with Midtrans without creating a transaction.">Kami memeriksa key ke Midtrans tanpa membuat transaksi.</span></p>
+        <p class="hint" data-only="testing" role="status"><span data-en="Contacting Midtrans Sandbox…">Menghubungi Midtrans Sandbox…</span></p>
+      </div>
+      <button type="button" class="btn btn-secondary" data-hide-on="testing"><svg class="icon-sm" aria-hidden="true"><use href="#kk-wifi"/></svg><span data-en="Test connection">Uji koneksi</span></button>
+      <button type="button" class="btn btn-secondary" aria-busy="true" disabled data-only="testing"><span class="spinner" aria-hidden="true"></span><span data-en="Testing…">Menguji…</span></button>
+    </div>
+    <div class="alert alert-success" role="status" data-only="test-ok" style="margin-top:var(--kk-space-3)"><svg class="icon" aria-hidden="true"><use href="#kk-check-circle"/></svg>
+      <div class="alert-body"><p class="alert-title"><span data-en="Connected to Midtrans Sandbox">Terhubung ke Midtrans Sandbox</span></p>
+        <p><span data-en="Keys accepted. Checked 6 Nov 2026, 10:12 WIB.">Key diterima. Diperiksa 6 Nov 2026, 10.12 WIB.</span></p></div></div>
+    <div class="alert alert-danger" role="alert" data-only="test-unauthorized" style="margin-top:var(--kk-space-3)"><svg class="icon" aria-hidden="true"><use href="#kk-x-circle"/></svg>
+      <div class="alert-body"><p class="alert-title"><span data-en="Midtrans rejected these keys">Midtrans menolak key ini</span></p>
+        <p><span data-en="Check the server key was copied in full and the mode matches: &quot;SB-&quot; keys for Sandbox, no &quot;SB-&quot; for Production.">Pastikan server key disalin utuh dan modenya cocok: key "SB-" untuk Sandbox, tanpa "SB-" untuk Produksi.</span></p></div></div>
+    <div class="alert alert-warning" role="alert" data-only="test-unreachable" style="margin-top:var(--kk-space-3)"><svg class="icon" aria-hidden="true"><use href="#kk-wifi"/></svg>
+      <div class="alert-body"><p class="alert-title"><span data-en="Couldn&#x27;t reach Midtrans">Tidak bisa menghubungi Midtrans</span></p>
+        <p><span data-en="The KirimKopi server got no answer. Check the server&#x27;s internet connection or firewall, then test again. Your keys may be fine.">Server KirimKopi tidak mendapat jawaban. Periksa koneksi internet atau firewall server, lalu uji lagi. Key-mu belum tentu salah.</span></p>
+        <div class="alert-actions"><button type="button" class="btn btn-secondary btn-sm"><svg class="icon-sm" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Test again">Uji lagi</span></button></div></div></div>
+  </div>
+
+  <div class="wizard-nav">
+    <a class="btn btn-ghost" href="step-1-admin.html"><svg class="icon" aria-hidden="true"><use href="#kk-arrow-left"/></svg><span data-en="Back">Kembali</span></a>
+    <div class="cluster">
+      <button type="button" class="btn btn-ghost" data-open-dialog="skip"><span data-en="Skip for now">Lewati dulu</span></button>
+      <button type="submit" class="btn btn-primary btn-lg" data-hide-on="test-unauthorized test-unreachable"><span data-en="Save &amp; continue">Simpan & lanjut</span><svg class="icon" aria-hidden="true"><use href="#kk-arrow-right"/></svg></button>
+      <button type="submit" class="btn btn-primary btn-lg" aria-disabled="true" data-only="test-unauthorized test-unreachable"><span data-en="Save &amp; continue">Simpan & lanjut</span><svg class="icon" aria-hidden="true"><use href="#kk-arrow-right"/></svg></button>
+    </div>
+  </div>
+</form>
+
+<dialog class="modal" id="skip" aria-labelledby="skip-title" data-open-in="skip-confirm">
+  <div class="modal-header"><h2 id="skip-title"><span data-en="Skip Midtrans for now?">Lewati Midtrans dulu?</span></h2>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="Tutup" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+  <div class="modal-body"><p><span data-en="You can still set up your page, but supporters will see &quot;Not accepting tips yet&quot; until Midtrans is connected. Connect it any time in Admin → Integrations.">Halamanmu tetap bisa disiapkan, tapi pendukung akan melihat "Belum menerima tip" sampai Midtrans terhubung. Kamu bisa menghubungkannya kapan saja di Admin → Integrasi.</span></p></div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-close><span data-en="Fill it in now">Isi sekarang</span></button>
+    <a class="btn btn-primary" href="step-3-profile.html"><span data-en="Skip">Lewati</span><svg class="icon" aria-hidden="true"><use href="#kk-arrow-right"/></svg></a>
+  </div>
+</dialog>
+</main>
+<footer class="wizard-foot"><span data-en="KirimKopi is open-source software under the MIT licence. Your money goes straight to your own Midtrans account.">KirimKopi adalah perangkat lunak open source berlisensi MIT. Uangmu langsung masuk ke akun Midtrans milikmu sendiri.</span></footer>
+</div>
+<div class="toast-region" role="status" aria-live="polite"><div class="toast toast-success" id="toast-copied" hidden><svg class="icon" aria-hidden="true"><use href="#kk-check"/></svg><span data-en="Copied to clipboard">Disalin ke papan klip</span></div></div>
+</body>
+</html>

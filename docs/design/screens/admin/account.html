@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Account · KirimKopi admin">Akun · Admin KirimKopi</title>
+<!--
+  KirimKopi v1 design · Akun (Account)
+  Route: /admin/account · States (?state=): default,wrong-password,invalid,saving,saved
+  Static design file.
+  Styles: tokens.css -> base.css -> admin.css only. Preview params: ?state= ?theme=light|dark ?lang=id|en ?accent=%23rrggbb ?chrome=0
+-->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="admin.css">
+
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="admin.js"></script>
+</head>
+<body data-states="default,wrong-password,invalid,saving,saved">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- KirimKopi icon set (icons.svg), own drawings, MIT -->
+<symbol id="kk-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+<symbol id="kk-broadcast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2"/><path d="M8.5 8.8a4.5 4.5 0 0 0 0 6.4M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/></symbol>
+<symbol id="kk-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+<symbol id="kk-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="kk-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16.5 5.5 12 10 7.5M5.5 12H15"/></symbol>
+<symbol id="kk-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="kk-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5h-1A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.1a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></symbol>
+<symbol id="kk-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5V8M15 3.5V8M6.5 8h11v3a5.5 5.5 0 0 1-11 0V8Z"/><path d="M12 16.5v4"/></symbol>
+<symbol id="kk-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+<symbol id="kk-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.7 10.8 6.6-3.6M8.7 13.2l6.6 3.6"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="kk-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="kk-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="kk-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="admin">
+<header class="admin-topbar">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <a class="btn btn-ghost btn-icon" href="../public/creator-page.html" aria-label="Lihat halamanku" data-en-label="View my page"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg></a>
+  <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+</header>
+<nav class="admin-sidebar" aria-label="Menu admin" data-en-label="Admin menu">
+  <a class="kk-logo" href="dashboard.html" aria-label="KirimKopi admin"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></a>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</nav>
+<main class="admin-main" id="main">
+<div class="page-head">
+  <div><h1><span data-en="Account">Akun</span></h1>
+    <p><span data-en="The email and password you log in with. Changing the password logs out every other session.">Email dan kata sandi untuk masuk ke admin. Mengganti kata sandi mengeluarkan semua sesi lain.</span></p></div>
+</div>
+<form class="card card-lg stack-lg" style="max-width:var(--kk-width-prose)" novalidate>
+  <div class="alert alert-danger" role="alert" data-only="wrong-password"><svg class="icon" aria-hidden="true"><use href="#kk-x-circle"/></svg><div class="alert-body"><p class="alert-title"><span data-en="Current password is wrong">Kata sandi saat ini salah</span></p><p><span data-en="Nothing was changed.">Tidak ada yang diubah.</span></p></div></div>
+  <div class="field"><label class="label" for="em"><span data-en="Email">Email</span></label><input class="input" id="em" type="email" value="sekar@example.com"></div>
+  <div class="form-grid form-grid-2">
+    <div class="field"><label class="label" for="npw"><span data-en="New password">Kata sandi baru</span> <span class="optional"><span data-en="(optional)">(opsional)</span></span></label>
+      <input class="input" id="npw" type="password" autocomplete="new-password" value="" data-hide-on="invalid"><input class="input" id="npw-bad" type="password" value="kopi" aria-invalid="true" aria-describedby="npw-err" data-only="invalid">
+      <p class="field-error" id="npw-err" data-only="invalid"><svg class="icon-sm" aria-hidden="true"><use href="#kk-alert"/></svg><span><span data-en="At least 10 characters (now 4).">Minimal 10 karakter (sekarang 4).</span></span></p>
+      <p class="hint" data-hide-on="invalid"><span data-en="At least 10 characters. Leave blank to keep it.">Minimal 10 karakter. Kosongkan kalau tidak diganti.</span></p></div>
+    <div class="field"><label class="label" for="npw2"><span data-en="Repeat new password">Ulangi kata sandi baru</span></label><input class="input" id="npw2" type="password" autocomplete="new-password" value=""></div>
+  </div>
+  <hr>
+  <div class="field"><label class="label" for="cpw"><span data-en="Current password">Kata sandi saat ini</span></label>
+    <input class="input" id="cpw" type="password" autocomplete="current-password" value="kopi-susu-gula-aren" data-hide-on="wrong-password"><input class="input" id="cpw-bad" type="password" value="kopi-susu" aria-invalid="true" data-only="wrong-password">
+    <p class="hint"><span data-en="Required to save any change.">Wajib untuk menyimpan perubahan apa pun.</span></p></div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-hide-on="saving"><span data-en="Save changes">Simpan perubahan</span></button>
+    <button type="button" class="btn btn-primary" aria-busy="true" disabled data-only="saving"><span class="spinner" aria-hidden="true"></span><span data-en="Saving…">Menyimpan…</span></button>
+  </div>
+</form>
+<div class="toast-region" role="status" aria-live="polite"><div class="toast toast-success" data-only="saved"><svg class="icon" aria-hidden="true"><use href="#kk-check"/></svg><span data-en="Account updated. Other sessions were logged out.">Akun diperbarui. Sesi lain sudah dikeluarkan.</span></div></div>
+</main>
+<nav class="admin-bottomnav" aria-label="Menu utama" data-en-label="Main menu">
+  <a class="bn-item" href="dashboard.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg></span><span><span data-en="Overview">Ringkasan</span></span></a><a class="bn-item" href="tips.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg></span><span><span data-en="History">Riwayat</span></span></a><a class="bn-item" href="page-settings.html"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg></span><span><span data-en="Page">Halaman</span></span></a><button type="button" class="bn-item" data-open-drawer aria-haspopup="dialog" aria-current="page"><span class="bn-pill"><svg class="icon" aria-hidden="true"><use href="#kk-menu"/></svg></span><span><span data-en="Menu">Menu</span></span></button>
+</nav>
+<dialog class="admin-drawer" aria-label="Menu admin" data-en-label="Admin menu" data-open-in="drawer">
+  <div class="drawer-head"><span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Tutup menu" data-en-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#kk-x"/></svg></button></div>
+  <ul class="nav-list" role="list">
+<li><a class="nav-link" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#kk-grid"/></svg><span><span data-en="Overview">Ringkasan</span></span></a></li>
+<li><a class="nav-link" href="tips.html"><svg class="icon" aria-hidden="true"><use href="#kk-receipt"/></svg><span><span data-en="Tip history">Riwayat tip</span></span></a></li>
+<li><p class="nav-group"><span data-en="Settings">Pengaturan</span></p></li>
+<li><a class="nav-link" href="page-settings.html"><svg class="icon" aria-hidden="true"><use href="#kk-palette"/></svg><span><span data-en="Creator page">Halaman kreator</span></span></a></li>
+<li><a class="nav-link" href="integrations.html"><svg class="icon" aria-hidden="true"><use href="#kk-plug"/></svg><span><span data-en="Integrations">Integrasi</span></span></a></li>
+<li><a class="nav-link" href="account.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#kk-user"/></svg><span><span data-en="Account">Akun</span></span></a></li>
+</ul>
+  <div class="nav-foot">
+  <a class="nav-link" href="../public/creator-page.html"><svg class="icon" aria-hidden="true"><use href="#kk-external"/></svg><span><span data-en="View my page">Lihat halamanku</span></span></a>
+  <a class="nav-link" href="login.html"><svg class="icon" aria-hidden="true"><use href="#kk-logout"/></svg><span><span data-en="Log out">Keluar</span></span></a>
+  <div class="cluster"><div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id" aria-pressed="true">ID</button><button type="button" data-kk-lang="en" lang="en" aria-pressed="false">EN</button></div> <button type="button" class="theme-toggle" data-kk-theme-toggle aria-label="Ganti tema terang/gelap" data-en-label="Switch light/dark theme"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button></div>
+</div>
+</dialog>
+</div>
+</body>
+</html>

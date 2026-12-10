@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review frames · KirimKopi public screens</title>
+<!-- Review tool (NOT part of the design): shows one screen + state at 375 px and 1280 px, light and dark, side by side. -->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<style>
+  body { background: var(--kk-color-surface-sunken); }
+  .rv-head { position: sticky; top: 0; z-index: var(--kk-z-sticky); display: flex; flex-wrap: wrap; gap: var(--kk-space-3); align-items: end;
+    padding: var(--kk-space-3) var(--kk-space-gutter); background: var(--kk-color-surface); border-bottom: var(--kk-border-thin) solid var(--kk-color-border); }
+  .rv-head .field { min-width: 12rem; }
+  .rv-frames { display: flex; gap: var(--kk-space-6); padding: var(--kk-space-6) var(--kk-space-gutter); overflow-x: auto; align-items: flex-start; }
+  figure { flex: none; display: grid; gap: var(--kk-space-2); }
+  figcaption { font-size: var(--kk-text-xs); font-weight: var(--kk-weight-bold); color: var(--kk-color-text-muted); }
+  .frame { overflow: hidden; border-radius: var(--kk-radius-lg); box-shadow: var(--kk-shadow-md); background: var(--kk-color-surface); }
+  iframe { border: 0; display: block; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div class="rv-head">
+  <div class="field"><label class="label" for="f">Layar / screen</label>
+    <select id="f" class="select">
+      <option value="creator-page.html">creator-page.html</option>
+      <option value="payment-status.html">payment-status.html</option>
+    </select></div>
+  <div class="field"><label class="label" for="s">State</label><select id="s" class="select"></select></div>
+  <div class="field"><label class="label" for="l">Bahasa</label><select id="l" class="select"><option value="id">ID</option><option value="en">EN</option></select></div>
+  <a class="btn btn-secondary" id="open" href="#" target="_blank" rel="noopener">Buka layar penuh</a>
+</div>
+<div class="rv-frames" id="frames"></div>
+<script>
+(function () {
+  const STATES = {
+    "creator-page.html": "default,custom-amount,amount-error,anonymous,submitting,submit-error,not-accepting,page-loading,page-error",
+    "payment-status.html": "pending,loading,poll-error,pending-timeout,paid,paid-custom,failed,expired,not-found",
+  };
+  const FRAMES = [["375 · terang", 375, "light"], ["375 · gelap", 375, "dark"], ["1280 · terang", 1280, "light"], ["1280 · gelap", 1280, "dark"]];
+  const q = new URLSearchParams(location.search);
+  const f = document.getElementById("f"), s = document.getElementById("s"), l = document.getElementById("l");
+  f.value = q.get("file") || f.value; l.value = q.get("lang") || "id";
+  function fillStates() { s.innerHTML = STATES[f.value].split(",").map((x) => `<option>${x}</option>`).join(""); }
+  function render() {
+    const H = 1500, scaleDesk = 0.5;
+    document.getElementById("frames").innerHTML = FRAMES.map(([cap, w, theme]) => {
+      const sc = w > 400 ? scaleDesk : 1;
+      const src = `${f.value}?chrome=0&theme=${theme}&lang=${l.value}&state=${encodeURIComponent(s.value)}`;
+      return `<figure><figcaption>${cap}${sc < 1 ? " (50%)" : ""}</figcaption><div class="frame" style="width:${w * sc}px;height:${H * sc}px"><iframe title="${cap}" src="${src}" style="width:${w}px;height:${H}px;transform:scale(${sc})"></iframe></div></figure>`;
+    }).join("");
+    document.getElementById("open").href = `${f.value}?state=${encodeURIComponent(s.value)}&lang=${l.value}`;
+    history.replaceState(null, "", `?file=${f.value}&state=${encodeURIComponent(s.value)}&lang=${l.value}`);
+  }
+  fillStates(); if (q.get("state")) s.value = q.get("state");
+  f.addEventListener("change", () => { fillStates(); render(); });
+  s.addEventListener("change", render); l.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

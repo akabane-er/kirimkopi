@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status tip · Sekar Ayu · KirimKopi</title>
+<!-- Screen: payment status "/tip/:orderId". The status comes ONLY from GET /api/tips/:orderId
+     ({orderId, status, amount, coffees}), polled every 3 s for up to 30 min. The browser never decides the status.
+     Review params: ?state= &theme= &lang= &accent= (see README.md). -->
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="public.css">
+<script src="../../accent.js"></script>
+<script src="../../theme.js"></script>
+<script src="review.js" defer></script>
+</head>
+<body class="ps-body" data-states="pending,loading,poll-error,pending-timeout,paid,paid-custom,failed,expired,not-found">
+<!-- @icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- from ../../icons.svg (MIT, drawn for KirimKopi) -->
+<symbol id="kk-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="kk-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="kk-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21h15"/></symbol>
+<symbol id="kk-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+<symbol id="kk-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+<symbol id="kk-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12.5v4.5a5.5 5.5 0 0 1-5.5 5.5H9a5.5 5.5 0 0 1-5.5-5.5V10Z" fill="currentColor" stroke="none"/><path d="M16 11.5h1.25a2.6 2.6 0 0 1 0 5.2H16" /><path d="M7.5 7.2 13.8 3.6l-1.3 5.2-1.7-1.9-3.3-.7Z" fill="var(--kk-accent-fill)" stroke="var(--kk-accent-fill)" stroke-linejoin="round"/></symbol>
+<symbol id="kk-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+<symbol id="kk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+<symbol id="kk-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+<symbol id="kk-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+<symbol id="kk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="kk-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5v.1"/></symbol>
+<symbol id="kk-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+</svg>
+<!-- @icons:end -->
+
+<header class="ps-bar">
+  <a class="ps-creator" href="creator-page.html"><span class="avatar avatar-sm pp-avatar" aria-hidden="true">SA</span><span>Sekar Ayu</span></a>
+  <div class="cluster" style="flex-wrap:nowrap">
+    <div class="lang-switch" role="group" aria-label="Bahasa / Language"><button type="button" data-kk-lang="id" lang="id">ID</button><button type="button" data-kk-lang="en" lang="en">EN</button></div>
+    <button class="theme-toggle" type="button" data-kk-theme-toggle aria-label="Ganti mode terang/gelap" data-en-label="Switch light/dark mode"><svg class="when-light" aria-hidden="true"><use href="#kk-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#kk-sun"/></svg></button>
+  </div>
+</header>
+
+<main class="ps-wrap">
+  <section class="card card-lg ps-card" aria-live="polite">
+
+    <!-- ===== LOADING (first GET still running) ===== -->
+    <div data-when="loading" aria-busy="true" aria-label="Memuat status" data-en-label="Loading status">
+      <span class="skeleton skeleton-circle ps-hero" aria-hidden="true"></span>
+      <span class="skeleton skeleton-title" style="margin-inline:auto" aria-hidden="true"></span>
+      <div class="stack-sm" style="margin-top:var(--kk-space-3);justify-items:center" aria-hidden="true"><span class="skeleton skeleton-text" style="width:90%"></span><span class="skeleton skeleton-text" style="width:70%"></span></div>
+      <span class="skeleton skeleton-block" style="margin-top:var(--kk-space-6)" aria-hidden="true"></span>
+    </div>
+
+    <!-- ===== PENDING (also while a poll fails: poll-error) ===== -->
+    <div data-when="pending poll-error">
+      <div class="ps-hero ps-hero-pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ps-steam"><path d="M8 7c0-1.2 1-1.6 1-2.8"/><path d="M11 7c0-1.2 1-1.6 1-2.8"/><path d="M14 7c0-1.2 1-1.6 1-2.8"/></g><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21.5h15"/></svg></div>
+      <h1 data-en="Waiting for your payment…">Menunggu pembayaranmu…</h1>
+      <p class="ps-lead" data-en="Your coffee is being brewed. Finish paying in the Midtrans window or in your app.">Kopimu sedang diseduh. Selesaikan pembayaran di jendela Midtrans atau di aplikasimu.</p>
+      <ol class="ps-steps">
+        <li><span data-en="<strong>QRIS:</strong> scan the code with any banking or e-wallet app.">
+          <strong>QRIS:</strong> pindai kodenya dengan aplikasi bank atau e-wallet apa saja.</span></li>
+        <li><span data-en="<strong>GoPay, ShopeePay, DANA or OVO:</strong> confirm the payment in the app that opened.">
+          <strong>GoPay, ShopeePay, DANA, atau OVO:</strong> konfirmasi pembayaran di aplikasi yang terbuka.</span></li>
+        <li><span data-en="Come back here. This page updates on its own, no need to refresh.">Kembali ke sini. Halaman ini diperbarui otomatis, tidak perlu di-refresh.</span></li>
+      </ol>
+      <p class="ps-poll" data-unless="poll-error"><span class="spinner" aria-hidden="true"></span><span data-en="Checking the payment status…">Mengecek status pembayaran…</span></p>
+      <div class="alert alert-warning ps-notice" data-when="poll-error" role="status">
+        <svg class="icon" aria-hidden="true"><use href="#kk-wifi"/></svg>
+        <div class="alert-body">
+          <span class="alert-title" data-en="Connection lost">Koneksi terputus</span>
+          <span data-en="We'll keep checking when you're back online. Your payment isn't affected.">Kami akan terus mengecek saat kamu online lagi. Pembayaranmu tidak terpengaruh.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PENDING after 30 min of polling ===== -->
+    <div data-when="pending-timeout">
+      <div class="ps-hero ps-hero-pending"><svg aria-hidden="true"><use href="#kk-clock"/></svg></div>
+      <h1 data-en="Still waiting">Masih menunggu</h1>
+      <p class="ps-lead" data-en="We haven't received a confirmation yet. If you already paid, it can take a few minutes. Check again, or open this page later.">Kami belum menerima konfirmasi. Kalau kamu sudah membayar, prosesnya bisa butuh beberapa menit. Cek lagi, atau buka halaman ini nanti.</p>
+    </div>
+
+    <!-- ===== PAID (thank you) ===== -->
+    <div class="ps-sparkles" data-when="paid paid-custom">
+      <div class="ps-hero ps-hero-paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z" fill="currentColor" fill-opacity=".18"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21.5h15"/><path d="M10 8.2S7.2 6.6 7.2 4.6A1.6 1.6 0 0 1 10 3.6a1.6 1.6 0 0 1 2.8 1c0 2-2.8 3.6-2.8 3.6Z" fill="currentColor"/></svg></div>
+      <h1 data-en="Thank you!">Terima kasih!</h1>
+      <p class="ps-lead" data-when="paid" data-en="Your 3 coffees reached Sekar.">3 kopi darimu sudah sampai ke Sekar.</p>
+      <p class="ps-lead" data-when="paid-custom" data-en="Your Rp20.000 reached Sekar.">Rp20.000 darimu sudah sampai ke Sekar.</p>
+    </div>
+
+    <!-- ===== FAILED ===== -->
+    <div data-when="failed">
+      <div class="ps-hero ps-hero-failed"><svg aria-hidden="true"><use href="#kk-x-circle"/></svg></div>
+      <h1 data-en="Payment failed">Pembayaran gagal</h1>
+      <p class="ps-lead" data-en="The payment was declined or cancelled, and no money was taken. You can try again, with another method if you like.">Pembayaran ditolak atau dibatalkan, dan tidak ada uang yang terpotong. Kamu bisa coba lagi, boleh dengan metode lain.</p>
+    </div>
+
+    <!-- ===== EXPIRED ===== -->
+    <div data-when="expired">
+      <div class="ps-hero ps-hero-neutral"><svg aria-hidden="true"><use href="#kk-hourglass"/></svg></div>
+      <h1 data-en="Payment time ran out">Waktu pembayaran habis</h1>
+      <p class="ps-lead" data-en="This payment expired before it was finished, so nothing was charged. Send a new coffee whenever you're ready.">Pembayaran ini kedaluwarsa sebelum selesai, jadi tidak ada yang ditagih. Kirim kopi baru kapan pun kamu siap.</p>
+    </div>
+
+    <!-- ===== NOT FOUND (404) ===== -->
+    <div data-when="not-found">
+      <div class="ps-hero ps-hero-neutral"><svg aria-hidden="true"><use href="#kk-receipt"/></svg></div>
+      <h1 data-en="Tip not found">Tip tidak ditemukan</h1>
+      <p class="ps-lead" data-en="This link doesn't match any tip. Check the link, or go back to Sekar's page.">Tautan ini tidak cocok dengan tip mana pun. Periksa tautannya, atau kembali ke halaman Sekar.</p>
+    </div>
+
+    <!-- ===== Summary ===== -->
+    <dl class="ps-summary" data-unless="not-found loading">
+      <dt data-en="Coffees">Kopi</dt><dd data-unless="paid-custom" data-en="3 coffees">3 kopi</dd><dd data-when="paid-custom">–</dd>
+      <dt data-en="Amount">Jumlah</dt><dd data-unless="paid-custom">Rp45.000</dd><dd data-when="paid-custom">Rp20.000</dd>
+      <dt data-en="Status">Status</dt>
+      <dd>
+        <span class="badge badge-warning badge-dot" data-when="pending poll-error pending-timeout" data-en="Waiting">Menunggu</span>
+        <span class="badge badge-success badge-dot" data-when="paid paid-custom" data-en="Paid">Lunas</span>
+        <span class="badge badge-danger badge-dot" data-when="failed" data-en="Failed">Gagal</span>
+        <span class="badge badge-outline" data-when="expired" data-en="Expired">Kedaluwarsa</span>
+      </dd>
+      <dt data-en="Order ID">ID pesanan</dt><dd class="mono xs">kk-3f6c1a9e-58b2-4d1f-9c07-2e7d4b11a0c5</dd>
+    </dl>
+
+    <div class="ps-actions" data-unless="loading">
+      <button class="btn btn-primary btn-lg" type="button" data-when="pending-timeout"><svg class="icon" aria-hidden="true"><use href="#kk-refresh"/></svg><span data-en="Check again">Cek lagi</span></button>
+      <a class="btn btn-primary btn-lg" href="creator-page.html" data-when="failed expired"><svg class="icon" aria-hidden="true"><use href="#kk-cup"/></svg><span data-en="Send a coffee again">Kirim kopi lagi</span></a>
+      <a class="btn btn-secondary" href="creator-page.html" data-unless="pending poll-error"><svg class="icon-sm" aria-hidden="true"><use href="#kk-arrow-left"/></svg><span data-en="Back to Sekar's page">Kembali ke halaman Sekar</span></a>
+      <p class="small muted" data-when="pending poll-error" data-en="You can close this page. Your payment still goes through.">Kamu boleh menutup halaman ini. Pembayaranmu tetap diproses.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pp-footer">
+  <a class="pp-powered" href="#"><span data-en="Made with">Dibuat dengan</span> <span class="kk-logo"><svg aria-hidden="true"><use href="#kk-logo"/></svg><span>Kirim<span class="kk-logo-kopi">Kopi</span></span></span></a>
+</footer>
+</body>
+</html>
