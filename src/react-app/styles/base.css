@@ -1,0 +1,55 @@
+/* Reset and element typography from docs/design/base.css. Layered so utilities win. */
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; tab-size: 4; }
+body {
+  min-height: 100dvh;
+  font-family: var(--kk-font-sans);
+  font-size: var(--kk-text-base);
+  line-height: var(--kk-leading-base);
+  color: var(--kk-color-text);
+  background: var(--kk-color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+:where([data-theme]) { color: var(--kk-color-text); }
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:where(button, [role="button"], a, input, select, textarea, summary) { -webkit-tap-highlight-color: transparent; }
+p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
+table { border-collapse: collapse; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible {
+  outline: var(--kk-focus-width) solid var(--kk-color-focus);
+  outline-offset: var(--kk-focus-offset);
+}
+::selection { background: var(--kk-accent-soft-strong); color: var(--kk-color-text); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+h1, h2, h3, h4, .display {
+  font-family: var(--kk-font-display);
+  font-weight: var(--kk-weight-display);
+  font-variation-settings: var(--kk-font-display-variation);
+  letter-spacing: var(--kk-tracking-tight);
+  text-wrap: balance;
+}
+h1, .h1 { font-size: var(--kk-text-3xl); line-height: var(--kk-leading-3xl); }
+h2, .h2 { font-size: var(--kk-text-2xl); line-height: var(--kk-leading-2xl); }
+h3, .h3 { font-size: var(--kk-text-xl); line-height: var(--kk-leading-xl); }
+h4, .h4 { font-size: var(--kk-text-lg); line-height: var(--kk-leading-lg); }
+@media (min-width: 1024px) {
+  h1, .h1 { font-size: var(--kk-text-4xl); line-height: var(--kk-leading-4xl); }
+  .display-xl { font-size: var(--kk-text-5xl); line-height: var(--kk-leading-5xl); }
+}
+p { text-wrap: pretty; }
+a { color: var(--kk-accent-ink); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+strong, b { font-weight: var(--kk-weight-bold); }
+}

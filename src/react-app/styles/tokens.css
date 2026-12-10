@@ -1,0 +1,322 @@
+/*
+ * KirimKopi v1 — design tokens
+ * ============================================================
+ * Source of truth for every screen. Mirrors tokens.json. Tailwind 4 mapping: tailwind-theme.css.
+ * Tokens are named by ROLE (--kk-color-surface), never by value.
+ *
+ * THEME
+ *   - Default follows prefers-color-scheme.
+ *   - Manual override: data-theme="light" | "dark" on <html> (the app saves the choice in
+ *     localStorage; "system" = no attribute). data-theme also works on any subtree, which is how
+ *     components.html shows light and dark side by side.
+ *   - Every token that references another token is re-declared inside each theme scope, so a
+ *     subtree with data-theme gets correctly re-derived values (custom properties inherit as
+ *     computed values, so declaring them only on :root would freeze them).
+ *
+ * CREATOR ACCENT (one configurable token)
+ *   - The creator sets ONE value: --kk-accent (#rrggbb, settings.accent_color).
+ *   - Everything else is DERIVED:
+ *       --kk-accent-fill    filled areas (primary button, checked controls). = accent unless darkened.
+ *       --kk-accent-on      text/icons on the fill (white or espresso, >= 4.5:1).
+ *       --kk-accent-hover   fill on hover; moves AWAY from the on-colour, so contrast only grows.
+ *       --kk-accent-ink     accent used as text, icons, borders, focus ring, progress bar on page
+ *                           surfaces (>= 4.5:1 against bg / surface / raised / sunken / soft tints).
+ *       --kk-accent-soft, --kk-accent-soft-strong   tinted backgrounds; text on them = --kk-color-text.
+ *   - accent.js (kkAccent) computes exact values and writes them inline on <html>:
+ *       --kk-accent, --kk-accent-fill-computed, --kk-accent-on-computed,
+ *       --kk-accent-hover-computed, --kk-accent-ink-light, --kk-accent-ink-dark
+ *     The static fallbacks in this file need no JS (relative colour syntax, Chrome 119+ /
+ *     Safari 16.4+ / Firefox 128+):
+ *       on    = white or black, switched on the accent's real WCAG luminance (Y < 0.18 → white).
+ *               At Y = 0.18 both choices are >= 4.5:1, so the switch can't pick a failing colour.
+ *       hover = linear-light step away from the on-colour (×0.78 darker, or 30 % toward white).
+ *       ink   = OKLCH lightness clamp: min(l, 0.45) in light, max(l, 0.8) in dark.
+ *     Verified in Chromium on 7,109 colours × 2 modes, 0 failures (accent-contrast.md §4).
+ *     accent.js values are the contract (warmer espresso text, smaller ink shifts); the server
+ *     should also inline them on <html> so first paint already uses them.
+ *   - Rule of thumb for components: FILL + ON for solid accent areas; INK for any accent-coloured
+ *     text, line, icon, focus ring or progress bar on a page surface. Never put body text directly on --kk-accent.
+ */
+
+/* ===================== Theme-independent tokens ===================== */
+:root {
+  /* ---------- Creator accent (input) ---------- */
+  --kk-accent: #b4532a;                 /* default: "Kayu Manis" (cinnamon). Not yellow by design. */
+
+  /* ---------- Brand palette (fixed; for the logo, emails, code blocks) ---------- */
+  --kk-brand-espresso: #1c120c;
+  --kk-brand-roast: #3a2618;
+  --kk-brand-mocha: #5c3a24;
+  --kk-brand-latte: #f6e7d6;
+  --kk-brand-crema: #fbf5ee;
+  --kk-brand-cinnamon: #b4532a;
+  --kk-brand-pandan: #2f7a4f;
+
+  /* ---------- Typography ---------- */
+  --kk-font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+  --kk-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --kk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --kk-font-display-variation: "SOFT" 100, "WONK" 0;
+
+  --kk-text-xs: 0.75rem;    --kk-leading-xs: 1rem;
+  --kk-text-sm: 0.875rem;   --kk-leading-sm: 1.25rem;
+  --kk-text-base: 1rem;     --kk-leading-base: 1.5rem;
+  --kk-text-lg: 1.125rem;   --kk-leading-lg: 1.75rem;
+  --kk-text-xl: 1.25rem;    --kk-leading-xl: 1.75rem;
+  --kk-text-2xl: 1.5rem;    --kk-leading-2xl: 2rem;
+  --kk-text-3xl: 1.875rem;  --kk-leading-3xl: 2.25rem;
+  --kk-text-4xl: 2.25rem;   --kk-leading-4xl: 2.5rem;
+  --kk-text-5xl: 3rem;      --kk-leading-5xl: 3.25rem;
+
+  --kk-weight-regular: 400;
+  --kk-weight-medium: 500;
+  --kk-weight-semibold: 600;
+  --kk-weight-bold: 700;
+  --kk-weight-display: 650;
+
+  --kk-tracking-tight: -0.01em;
+  --kk-tracking-normal: 0;
+  --kk-tracking-wide: 0.04em;
+  --kk-tracking-caps: 0.08em;
+
+  /* ---------- Spacing (4 px grid; = Tailwind --spacing: 0.25rem) ---------- */
+  --kk-space-0: 0;
+  --kk-space-0-5: 0.125rem;
+  --kk-space-1: 0.25rem;
+  --kk-space-1-5: 0.375rem;
+  --kk-space-2: 0.5rem;
+  --kk-space-3: 0.75rem;
+  --kk-space-4: 1rem;
+  --kk-space-5: 1.25rem;
+  --kk-space-6: 1.5rem;
+  --kk-space-8: 2rem;
+  --kk-space-10: 2.5rem;
+  --kk-space-12: 3rem;
+  --kk-space-16: 4rem;
+  --kk-space-20: 5rem;
+  --kk-space-24: 6rem;
+  /* layout roles */
+  --kk-space-gutter: 1rem;              /* page side padding, mobile */
+  --kk-space-gutter-lg: 2rem;           /* page side padding, >= 1024 px */
+  --kk-width-page: 72rem;               /* public page container */
+  --kk-width-form: 30rem;               /* wizard / status card */
+  --kk-width-prose: 40rem;              /* long text */
+  --kk-width-dialog: 28rem;
+  --kk-width-admin-nav: 16rem;
+  --kk-width-tipbox: 25rem;             /* creator page: sticky tip box column, >= 1024 px */
+  --kk-height-cover: 10rem;             /* creator page cover, mobile */
+  --kk-height-cover-md: 15rem;          /* cover, >= 768 px */
+  --kk-height-cover-lg: 17.5rem;        /* cover, >= 1024 px */
+  --kk-tap-min: 2.75rem;                /* 44 px minimum tap target */
+  --kk-control-sm: 2.25rem;             /* 36 px small control (desktop toolbars only) */
+  --kk-control-lg: 3.25rem;             /* 52 px large CTA */
+
+  /* ---------- Radius ---------- */
+  --kk-radius-xs: 0.375rem;
+  --kk-radius-sm: 0.5rem;
+  --kk-radius-md: 0.75rem;              /* inputs */
+  --kk-radius-lg: 1rem;                 /* tiles, banners */
+  --kk-radius-xl: 1.5rem;               /* cards */
+  --kk-radius-2xl: 2rem;
+  --kk-radius-full: 9999px;             /* buttons, pills, avatars */
+
+  /* ---------- Border widths ---------- */
+  --kk-border-thin: 1px;
+  --kk-border-thick: 1.5px;
+  --kk-focus-width: 2px;
+  --kk-focus-offset: 2px;
+
+  /* ---------- Motion ---------- */
+  --kk-duration-instant: 80ms;
+  --kk-duration-fast: 120ms;
+  --kk-duration-base: 200ms;
+  --kk-duration-slow: 360ms;
+  --kk-duration-shimmer: 1400ms;
+  --kk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --kk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---------- Z layers ---------- */
+  --kk-z-base: 0;
+  --kk-z-raised: 1;
+  --kk-z-sticky: 10;
+  --kk-z-dropdown: 30;
+  --kk-z-drawer: 40;
+  --kk-z-dialog: 50;
+  --kk-z-toast: 60;
+  --kk-z-tooltip: 70;
+
+  /* ---------- Breakpoints (reference only; CSS can't use vars in @media) ---------- */
+  --kk-bp-xs: 480px;                    /* below: dialog/form buttons go full width (base.css, admin.css) */
+  --kk-bp-sm: 640px;
+  --kk-bp-md: 768px;
+  --kk-bp-lg: 1024px;
+  --kk-bp-xl: 1280px;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kk-duration-instant: 0ms;
+    --kk-duration-fast: 0ms;
+    --kk-duration-base: 0ms;
+    --kk-duration-slow: 0ms;
+  }
+}
+
+/* ===================== Light theme (default) ===================== */
+:root,
+[data-theme="light"] {
+  --kk-color-bg: #fbf5ee;               /* page background (crema) */
+  --kk-color-surface: #ffffff;          /* cards, inputs */
+  --kk-color-surface-raised: #ffffff;   /* dialogs, menus, sticky bars */
+  --kk-color-surface-sunken: #f4eadf;   /* wells, table header, tracks */
+  --kk-color-border: #e6d6c5;           /* decorative dividers (not for controls) */
+  --kk-color-border-strong: #9a7b63;    /* control borders, >= 3:1 on surface */
+  --kk-color-text: #24170f;
+  --kk-color-text-muted: #6b5444;       /* >= 4.5:1 on every surface */
+  --kk-color-text-inverse: #ffffff;
+  --kk-color-inverse: #24170f;          /* toast, tooltip, save bar */
+  --kk-color-scrim: rgb(28 18 12 / 0.55);
+  --kk-color-overlay: var(--kk-color-scrim); /* deprecated alias used by first-draft screens */
+  --kk-color-skeleton: #efe2d4;
+  --kk-color-skeleton-shine: #f8efe6;
+  --kk-color-knob: #ffffff;             /* toggle knob when off */
+
+  --kk-color-success: #22663f;
+  --kk-color-success-soft: #e3f2e7;
+  --kk-color-warning: #8a4b00;
+  --kk-color-warning-soft: #fcebd2;
+  --kk-color-danger: #b3261e;
+  --kk-color-danger-soft: #fbe4e1;
+  --kk-color-danger-fill: #b3261e;
+  --kk-color-danger-hover: #93201a;
+  --kk-color-on-danger: #ffffff;
+  --kk-color-info: #1f5f8b;
+  --kk-color-info-soft: #e1eef7;
+
+  /* accent, derived (light) */
+  --kk-accent-fill: var(--kk-accent-fill-computed, var(--kk-accent));
+  --kk-accent-on: var(--kk-accent-on-computed, color(from var(--kk-accent) srgb-linear calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1))));
+  --kk-accent-hover: var(--kk-accent-hover-computed, color(from var(--kk-accent-fill) srgb-linear calc(r * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * r + 0.3 * (1 - r))) calc(g * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * g + 0.3 * (1 - g))) calc(b * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * b + 0.3 * (1 - b)))));
+  --kk-accent-ink: var(--kk-accent-ink-light, oklch(from var(--kk-accent) min(l, 0.45) c h));
+  --kk-accent-soft: color-mix(in oklab, var(--kk-accent) 12%, var(--kk-color-surface));
+  --kk-accent-soft-strong: color-mix(in oklab, var(--kk-accent) 22%, var(--kk-color-surface));
+
+  --kk-color-focus: var(--kk-accent-ink);
+
+  /* theme-dependent visibility (theme toggle icons; works for data-theme subtrees too) */
+  --kk-show-in-light: inline-block;
+  --kk-show-in-dark: none;
+
+  --kk-shadow-sm: 0 1px 2px rgb(60 30 10 / 0.08);
+  --kk-shadow-md: 0 2px 4px rgb(60 30 10 / 0.06), 0 6px 16px -4px rgb(60 30 10 / 0.12);
+  --kk-shadow-lg: 0 4px 8px rgb(60 30 10 / 0.06), 0 22px 44px -14px rgb(60 30 10 / 0.28);
+  --kk-shadow-inset: inset 0 1px 2px rgb(60 30 10 / 0.08);
+  --kk-shadow-focus: 0 0 0 3px color-mix(in oklab, var(--kk-color-focus) 35%, transparent);
+
+  color-scheme: light;
+}
+
+/* ===================== Dark theme ===================== */
+/* Kept as two identical blocks (system preference + manual/subtree) so it works without JS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kk-color-bg: #16100c;
+    --kk-color-surface: #201812;
+    --kk-color-surface-raised: #2a2018;
+    --kk-color-surface-sunken: #120d0a;
+    --kk-color-border: #3a2d23;
+    --kk-color-border-strong: #8c7563;
+    --kk-color-text: #f6ede3;
+    --kk-color-text-muted: #c2ae9c;
+    --kk-color-text-inverse: #24170f;
+    --kk-color-inverse: #f6ede3;
+    --kk-color-scrim: rgb(0 0 0 / 0.65);
+    --kk-color-overlay: var(--kk-color-scrim);
+    --kk-color-skeleton: #2c2219;
+    --kk-color-skeleton-shine: #3a2d23;
+    --kk-color-knob: #f6ede3;
+    --kk-color-success: #7ed3a0;
+    --kk-color-success-soft: #173323;
+    --kk-color-warning: #f2b56b;
+    --kk-color-warning-soft: #3a2710;
+    --kk-color-danger: #ff9c90;
+    --kk-color-danger-soft: #3d1a16;
+    --kk-color-danger-fill: #c0392b;
+    --kk-color-danger-hover: #a93226;
+    --kk-color-on-danger: #ffffff;
+    --kk-color-info: #8cc4ee;
+    --kk-color-info-soft: #13293a;
+
+    --kk-accent-fill: var(--kk-accent-fill-computed, var(--kk-accent));
+    --kk-accent-on: var(--kk-accent-on-computed, color(from var(--kk-accent) srgb-linear calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1))));
+    --kk-accent-hover: var(--kk-accent-hover-computed, color(from var(--kk-accent-fill) srgb-linear calc(r * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * r + 0.3 * (1 - r))) calc(g * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * g + 0.3 * (1 - g))) calc(b * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * b + 0.3 * (1 - b)))));
+    --kk-accent-ink: var(--kk-accent-ink-dark, oklch(from var(--kk-accent) max(l, 0.8) c h));
+    --kk-accent-soft: color-mix(in oklab, var(--kk-accent) 12%, var(--kk-color-surface));
+    --kk-accent-soft-strong: color-mix(in oklab, var(--kk-accent) 22%, var(--kk-color-surface));
+    --kk-color-focus: var(--kk-accent-ink);
+    --kk-show-in-light: none;
+    --kk-show-in-dark: inline-block;
+
+    --kk-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --kk-shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 18px -6px rgb(0 0 0 / 0.5);
+    --kk-shadow-lg: 0 4px 8px rgb(0 0 0 / 0.3), 0 24px 48px -12px rgb(0 0 0 / 0.65);
+    --kk-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.35);
+    --kk-shadow-focus: 0 0 0 3px color-mix(in oklab, var(--kk-color-focus) 40%, transparent);
+
+    color-scheme: dark;
+  }
+}
+[data-theme="dark"] {
+  --kk-color-bg: #16100c;
+  --kk-color-surface: #201812;
+  --kk-color-surface-raised: #2a2018;
+  --kk-color-surface-sunken: #120d0a;
+  --kk-color-border: #3a2d23;
+  --kk-color-border-strong: #8c7563;
+  --kk-color-text: #f6ede3;
+  --kk-color-text-muted: #c2ae9c;
+  --kk-color-text-inverse: #24170f;
+  --kk-color-inverse: #f6ede3;
+  --kk-color-scrim: rgb(0 0 0 / 0.65);
+  --kk-color-overlay: var(--kk-color-scrim);
+  --kk-color-skeleton: #2c2219;
+  --kk-color-skeleton-shine: #3a2d23;
+  --kk-color-knob: #f6ede3;
+  --kk-color-success: #7ed3a0;
+  --kk-color-success-soft: #173323;
+  --kk-color-warning: #f2b56b;
+  --kk-color-warning-soft: #3a2710;
+  --kk-color-danger: #ff9c90;
+  --kk-color-danger-soft: #3d1a16;
+  --kk-color-danger-fill: #c0392b;
+  --kk-color-danger-hover: #a93226;
+  --kk-color-on-danger: #ffffff;
+  --kk-color-info: #8cc4ee;
+  --kk-color-info-soft: #13293a;
+
+  --kk-accent-fill: var(--kk-accent-fill-computed, var(--kk-accent));
+  --kk-accent-on: var(--kk-accent-on-computed, color(from var(--kk-accent) srgb-linear calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) calc(clamp(0, (0.18 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1))));
+  --kk-accent-hover: var(--kk-accent-hover-computed, color(from var(--kk-accent-fill) srgb-linear calc(r * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * r + 0.3 * (1 - r))) calc(g * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * g + 0.3 * (1 - g))) calc(b * 0.78 + clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.18) * 1000000, 1) * (0.22 * b + 0.3 * (1 - b)))));
+  --kk-accent-ink: var(--kk-accent-ink-dark, oklch(from var(--kk-accent) max(l, 0.8) c h));
+  --kk-accent-soft: color-mix(in oklab, var(--kk-accent) 12%, var(--kk-color-surface));
+  --kk-accent-soft-strong: color-mix(in oklab, var(--kk-accent) 22%, var(--kk-color-surface));
+  --kk-color-focus: var(--kk-accent-ink);
+  --kk-show-in-light: none;
+  --kk-show-in-dark: inline-block;
+
+  --kk-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --kk-shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 18px -6px rgb(0 0 0 / 0.5);
+  --kk-shadow-lg: 0 4px 8px rgb(0 0 0 / 0.3), 0 24px 48px -12px rgb(0 0 0 / 0.65);
+  --kk-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.35);
+  --kk-shadow-focus: 0 0 0 3px color-mix(in oklab, var(--kk-color-focus) 40%, transparent);
+
+  color-scheme: dark;
+}
+
+/* accent.js writes the exact derived values inline on <html> as
+     --kk-accent, --kk-accent-fill-computed, --kk-accent-on-computed, --kk-accent-hover-computed,
+     --kk-accent-ink-light, --kk-accent-ink-dark
+   Every theme scope reads them through var(..., fallback), so the static fallbacks above only
+   apply before JS runs (or when JS is off). */

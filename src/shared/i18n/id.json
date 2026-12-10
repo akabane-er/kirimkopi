@@ -1,0 +1,13 @@
+{
+	"common": {
+		"langSwitch": "Bahasa / Language",
+		"themeToggle": "Ganti mode terang/gelap",
+		"notFound": "Halaman tidak ditemukan"
+	},
+	"public": {
+		"notAccepting": {
+			"title": "{{name}} belum menerima tip",
+			"body": "Pembayaran di halaman ini belum disiapkan. Coba lagi nanti ya."
+		}
+	}
+}

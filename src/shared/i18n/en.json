@@ -1,0 +1,13 @@
+{
+	"common": {
+		"langSwitch": "Bahasa / Language",
+		"themeToggle": "Switch light/dark mode",
+		"notFound": "Page not found"
+	},
+	"public": {
+		"notAccepting": {
+			"title": "{{name}} isn't accepting tips yet",
+			"body": "Payments on this page haven't been set up yet. Check back soon."
+		}
+	}
+}
