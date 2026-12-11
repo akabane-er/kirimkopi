@@ -1,5 +1,5 @@
 // Admin sign-in. Sessions are signed cookies that carry admin.session_epoch, so there is no session table.
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { deriveKeys, sign, verify, verifyPassword, type Keys } from "./crypto";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
@@ -39,8 +39,21 @@ export async function readSession(k: Keys, value: string, now = Date.now()): Pro
 }
 
 type Admin = { email: string; password_hash: string; session_epoch: number };
-const getAdmin = (db: D1Database) =>
+export const getAdmin = (db: D1Database) =>
 	db.prepare("SELECT email, password_hash, session_epoch FROM admin WHERE id = 1").first<Admin>();
+
+/** Sets the session cookie for the given epoch. */
+export async function startSession<E extends { Bindings: Env }>(c: Context<E>, epoch: number) {
+	setCookie(c, SESSION_COOKIE, await issueSession(await keys(c.env), epoch), { ...COOKIE_OPTS, maxAge: SESSION_MAX_AGE });
+}
+
+/** The admin if the request carries a valid session, else null. */
+export async function sessionAdmin<E extends { Bindings: Env }>(c: Context<E>): Promise<Admin | null> {
+	const cookie = getCookie(c, SESSION_COOKIE);
+	const epoch = cookie ? await readSession(await keys(c.env), cookie) : null;
+	const admin = epoch === null ? null : await getAdmin(c.env.DB);
+	return admin?.session_epoch === epoch ? admin : null;
+}
 
 export const auth = new Hono<{ Bindings: Env; Variables: { admin: Admin } }>();
 
@@ -61,7 +74,7 @@ auth.post("/login", async (c) => {
 	const passwordOk = admin ? await verifyPassword(k.password, password, admin.password_hash) : false;
 	if (admin && passwordOk && admin.email.toLowerCase() === email.trim().toLowerCase()) {
 		await clearAttempts(c.env.DB, key);
-		setCookie(c, SESSION_COOKIE, await issueSession(k, admin.session_epoch), { ...COOKIE_OPTS, maxAge: SESSION_MAX_AGE });
+		await startSession(c, admin.session_epoch);
 		return c.json({ ok: true });
 	}
 
@@ -78,10 +91,8 @@ auth.post("/logout", (c) => {
 });
 
 auth.use("*", async (c, next) => {
-	const cookie = getCookie(c, SESSION_COOKIE);
-	const epoch = cookie ? await readSession(await keys(c.env), cookie) : null;
-	const admin = epoch === null ? null : await getAdmin(c.env.DB);
-	if (!admin || admin.session_epoch !== epoch) return c.json({ error: "unauthorized" }, 401);
+	const admin = await sessionAdmin(c);
+	if (!admin) return c.json({ error: "unauthorized" }, 401);
 	c.set("admin", admin);
 	await next();
 });

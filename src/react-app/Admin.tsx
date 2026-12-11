@@ -1,33 +1,11 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
-
-const JSON_HEADERS = { "content-type": "application/json" };
-const BTN_PRIMARY =
-	"inline-flex min-h-control-lg w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-100";
-const INPUT =
-	"block min-h-tap w-full rounded-md border border-strong bg-surface px-3 py-2 text-base transition hover:border-muted focus:border-focus focus:shadow-focus aria-invalid:border-danger";
-
-const TONES = {
-	success: "border-success/25 bg-success-soft text-success",
-	danger: "border-danger/25 bg-danger-soft text-danger",
-	warning: "border-warning/25 bg-warning-soft text-warning",
-};
-
-function Alert({ tone, icon, title, children }: { tone: keyof typeof TONES; icon: string; title?: string; children: ReactNode }) {
-	return (
-		<div role={tone === "success" ? "status" : "alert"} className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONES[tone]}`}>
-			<Icon name={icon} className="mt-px size-5 flex-none" />
-			<div className="grid gap-0.5">
-				{title && <p className="font-bold">{title}</p>}
-				<p>{children}</p>
-			</div>
-		</div>
-	);
-}
+import { BTN_PRIMARY, INPUT, JSON_HEADERS } from "./components/classes";
+import { Alert, Field, Logo, RevealInput, Spinner } from "./components/ui";
 
 type LoginAlert = { kind: "wrong"; left: number } | { kind: "locked"; minutes: number; until: number } | { kind: "error" } | null;
 
@@ -38,7 +16,6 @@ export function Login() {
 	const loggedOut = useLocation().state?.loggedOut === true;
 	const [alert, setAlert] = useState<LoginAlert>(null);
 	const [busy, setBusy] = useState(false);
-	const [reveal, setReveal] = useState(false);
 
 	// Unlock the button once the lock runs out.
 	useEffect(() => {
@@ -75,12 +52,7 @@ export function Login() {
 			<title>{t("admin.login.pageTitle")}</title>
 			<main className="grid w-full max-w-form gap-5">
 				<div className="flex items-center justify-between gap-2">
-					<span className="inline-flex items-center gap-2 font-display text-lg leading-none font-bold tracking-tight">
-						<Icon name="logo" className="size-7" />
-						<span>
-							Kirim<span className="text-accent-ink">Kopi</span>
-						</span>
-					</span>
+					<Logo />
 					<span className="flex items-center gap-2">
 						<LangSwitch />
 						<ThemeToggle />
@@ -113,39 +85,22 @@ export function Login() {
 				)}
 
 				<form onSubmit={submit} className="grid gap-4 rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-					<div className="grid gap-1.5">
-						<label htmlFor="em" className="text-sm font-semibold">
-							{t("admin.login.email")}
-						</label>
+					<Field id="em" label={t("admin.login.email")}>
 						<input id="em" name="email" type="email" autoComplete="username" required className={INPUT} />
-					</div>
-					<div className="grid gap-1.5">
-						<label htmlFor="pw" className="text-sm font-semibold">
-							{t("admin.login.password")}
-						</label>
-						<div className="relative">
-							<input
-								id="pw"
-								name="password"
-								type={reveal ? "text" : "password"}
-								autoComplete="current-password"
-								required
-								aria-invalid={alert?.kind === "wrong" || undefined}
-								className={`${INPUT} pr-13`}
-							/>
-							<button
-								type="button"
-								onClick={() => setReveal(!reveal)}
-								aria-pressed={reveal}
-								aria-label={t(reveal ? "admin.login.hidePassword" : "admin.login.showPassword")}
-								className="absolute top-0 right-0 inline-grid size-tap place-items-center rounded-full hover:bg-surface-sunken"
-							>
-								<Icon name={reveal ? "eye-off" : "eye"} />
-							</button>
-						</div>
-					</div>
-					<button type="submit" disabled={busy || alert?.kind === "locked"} aria-busy={busy} className={BTN_PRIMARY}>
-						{busy && <span aria-hidden="true" className="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />}
+					</Field>
+					<Field id="pw" label={t("admin.login.password")}>
+						<RevealInput
+							id="pw"
+							name="password"
+							autoComplete="current-password"
+							required
+							aria-invalid={alert?.kind === "wrong" || undefined}
+							showLabel={t("admin.login.showPassword")}
+							hideLabel={t("admin.login.hidePassword")}
+						/>
+					</Field>
+					<button type="submit" disabled={busy || alert?.kind === "locked"} aria-busy={busy} className={`${BTN_PRIMARY} w-full`}>
+						{busy && <Spinner />}
 						{t(busy ? "admin.login.submitting" : "admin.login.submit")}
 					</button>
 					<p className="text-sm text-muted">

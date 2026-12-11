@@ -32,5 +32,42 @@
 			"error": "Couldn't log in. Check your connection and try again.",
 			"forgot": "Forgot your password? Run <code>DELETE FROM admin;</code> in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET."
 		}
+	},
+	"setup": {
+		"stepsLabel": "Setup steps",
+		"steps": {
+			"admin": "Admin account",
+			"midtrans": "Connect Midtrans",
+			"profile": "Creator profile"
+		},
+		"stepCount": "Step {{step}} of 3",
+		"footer": "KirimKopi is open-source software under the MIT licence. Your money goes straight to your own Midtrans account.",
+		"admin": {
+			"pageTitle": "Step 1 · Admin account · KirimKopi setup",
+			"title": "Welcome! Create your admin account",
+			"body": "There is only one account: yours, as the creator. You use it to log in to the admin area.",
+			"invalid_one": "Check the highlighted field",
+			"invalid_other": "Check the {{count}} highlighted fields",
+			"secretWrongTitle": "The secret doesn't match",
+			"secretWrongBody": "Check for missing characters or extra spaces. Lost it? Set a new KIRIMKOPI_SECRET in the Cloudflare dashboard, then try again.",
+			"lockedBody_one": "Wait {{count}} minute, then try again. This protects your new install from secret guessing.",
+			"lockedBody_other": "Wait {{count}} minutes, then try again. This protects your new install from secret guessing.",
+			"error": "Couldn't create the account. Check your connection and try again.",
+			"secret": "Setup secret",
+			"secretHint": "The secret you set when deploying to Cloudflare. Cloudflare doesn't show it again, so paste it from where you saved it.",
+			"secretRequired": "Enter the KIRIMKOPI_SECRET you set when deploying.",
+			"showSecret": "Show secret",
+			"hideSecret": "Hide secret",
+			"emailHint": "Used to log in.",
+			"emailInvalid": "That email doesn't look right, e.g. name@domain.com.",
+			"passwordHint": "At least 10 characters.",
+			"passwordShort": "At least 10 characters (now {{count}}).",
+			"password2": "Repeat password",
+			"passwordMismatch": "Passwords don't match.",
+			"forgot": "Forget it later? Run <code>DELETE FROM admin;</code> in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET. Your page and tips stay. There is no email reset.",
+			"nothingSaved": "Nothing is saved yet.",
+			"submit": "Create account & continue",
+			"submitting": "Creating account…"
+		}
 	}
 }

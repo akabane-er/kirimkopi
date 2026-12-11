@@ -1,0 +1,111 @@
+// Small primitives rebuilt from docs/design/base.css with utilities.
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { Icon } from "./Icon";
+import { INPUT } from "./classes";
+
+const TONES = {
+	success: "border-success/25 bg-success-soft text-success",
+	danger: "border-danger/25 bg-danger-soft text-danger",
+	warning: "border-warning/25 bg-warning-soft text-warning",
+	info: "border-info/25 bg-info-soft text-info",
+};
+
+export function Alert({
+	tone,
+	icon,
+	title,
+	children,
+}: {
+	tone: keyof typeof TONES;
+	icon: string;
+	title?: string;
+	children?: ReactNode;
+}) {
+	return (
+		<div
+			role={tone === "danger" || tone === "warning" ? "alert" : "status"}
+			className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONES[tone]}`}
+		>
+			<Icon name={icon} className="mt-px size-5 flex-none" />
+			<div className="grid gap-0.5">
+				{title && <p className="font-bold">{title}</p>}
+				{children && <p>{children}</p>}
+			</div>
+		</div>
+	);
+}
+
+export function Logo() {
+	return (
+		<span className="inline-flex items-center gap-2 font-display text-lg leading-none font-bold tracking-tight">
+			<Icon name="logo" className="size-7" />
+			<span>
+				Kirim<span className="text-accent-ink">Kopi</span>
+			</span>
+		</span>
+	);
+}
+
+export const Spinner = () => (
+	<span aria-hidden="true" className="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+);
+
+/** Label, control, then the error if there is one, else the hint. Point the control's aria-describedby at `${id}-err` / `${id}-hint`. */
+export function Field({
+	id,
+	label,
+	hint,
+	error,
+	children,
+}: {
+	id: string;
+	label: ReactNode;
+	hint?: ReactNode;
+	error?: ReactNode;
+	children: ReactNode;
+}) {
+	return (
+		<div className="grid content-start gap-1.5">
+			<label htmlFor={id} className="text-sm font-semibold">
+				{label}
+			</label>
+			{children}
+			{error ? (
+				<p id={`${id}-err`} className="flex items-start gap-1.5 text-sm font-medium text-danger">
+					<Icon name="alert" className="mt-0.5 size-4 flex-none" />
+					<span>{error}</span>
+				</p>
+			) : (
+				hint && (
+					<p id={`${id}-hint`} className="text-sm text-muted">
+						{hint}
+					</p>
+				)
+			)}
+		</div>
+	);
+}
+
+/** Password-type input with a show/hide button. */
+export function RevealInput({
+	showLabel,
+	hideLabel,
+	className = "",
+	...props
+}: ComponentProps<"input"> & { showLabel: string; hideLabel: string }) {
+	const [reveal, setReveal] = useState(false);
+	return (
+		<div className="relative">
+			<input {...props} type={reveal ? "text" : "password"} className={`${INPUT} pr-13 ${className}`} />
+			<button
+				type="button"
+				onClick={() => setReveal(!reveal)}
+				aria-pressed={reveal}
+				aria-label={reveal ? hideLabel : showLabel}
+				className="absolute top-0 right-0 inline-grid size-tap place-items-center rounded-full hover:bg-surface-sunken"
+			>
+				<Icon name={reveal ? "eye-off" : "eye"} />
+			</button>
+		</div>
+	);
+}

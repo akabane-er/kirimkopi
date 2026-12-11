@@ -30,5 +30,40 @@
 			"error": "Gagal masuk. Periksa koneksimu dan coba lagi.",
 			"forgot": "Lupa kata sandi? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu."
 		}
+	},
+	"setup": {
+		"stepsLabel": "Langkah penyiapan",
+		"steps": {
+			"admin": "Akun admin",
+			"midtrans": "Hubungkan Midtrans",
+			"profile": "Profil kreator"
+		},
+		"stepCount": "Langkah {{step}} dari 3",
+		"footer": "KirimKopi adalah perangkat lunak open source berlisensi MIT. Uangmu langsung masuk ke akun Midtrans milikmu sendiri.",
+		"admin": {
+			"pageTitle": "Langkah 1 · Akun admin · Penyiapan KirimKopi",
+			"title": "Selamat datang! Buat akun admin dulu",
+			"body": "Akun ini cuma satu, milikmu sebagai kreator. Kamu memakainya untuk masuk ke halaman admin.",
+			"invalid": "Periksa {{count}} isian yang ditandai",
+			"secretWrongTitle": "Kunci rahasia tidak cocok",
+			"secretWrongBody": "Periksa karakter yang hilang atau spasi berlebih. Lupa kuncinya? Atur KIRIMKOPI_SECRET baru di dasbor Cloudflare, lalu coba lagi.",
+			"lockedBody": "Tunggu {{count}} menit lalu coba lagi. Ini melindungi instalasi barumu dari tebakan kunci rahasia.",
+			"error": "Gagal membuat akun. Periksa koneksimu dan coba lagi.",
+			"secret": "Kunci rahasia",
+			"secretHint": "Kunci yang kamu atur saat deploy ke Cloudflare. Cloudflare tidak menampilkannya lagi, jadi tempel dari tempat kamu menyimpannya.",
+			"secretRequired": "Isi KIRIMKOPI_SECRET yang kamu atur saat deploy.",
+			"showSecret": "Tampilkan kunci",
+			"hideSecret": "Sembunyikan kunci",
+			"emailHint": "Untuk masuk ke admin.",
+			"emailInvalid": "Format email belum benar, contoh: nama@domain.com.",
+			"passwordHint": "Minimal 10 karakter.",
+			"passwordShort": "Minimal 10 karakter (sekarang {{count}}).",
+			"password2": "Ulangi kata sandi",
+			"passwordMismatch": "Kata sandi tidak sama.",
+			"forgot": "Lupa kata sandi nanti? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu. Halaman dan tip tetap aman. Tidak ada reset lewat email.",
+			"nothingSaved": "Belum ada data yang disimpan.",
+			"submit": "Buat akun & lanjut",
+			"submitting": "Membuat akun…"
+		}
 	}
 }
