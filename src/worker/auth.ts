@@ -2,6 +2,7 @@
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { deriveKeys, sign, verify, verifyPassword, type Keys } from "./crypto";
+import { uploads } from "./images";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
 
 let cached: { secret: string; keys: Promise<Keys> } | undefined;
@@ -98,3 +99,4 @@ auth.use("*", async (c, next) => {
 });
 
 auth.get("/account", (c) => c.json({ email: c.get("admin").email }));
+auth.route("/", uploads);

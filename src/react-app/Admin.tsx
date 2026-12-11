@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { Icon } from "./components/Icon";
+import { ImageUploads } from "./components/ImageUploads";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { BTN_PRIMARY, INPUT, JSON_HEADERS } from "./components/classes";
@@ -138,6 +139,7 @@ export function AdminGate() {
 		<main className="mx-auto grid max-w-form gap-4 p-gutter">
 			<h1>Admin</h1>
 			<p className="text-muted">{email}</p>
+			<ImageUploads />
 			<button type="button" onClick={logout} className="inline-flex items-center gap-2 self-start font-semibold">
 				<Icon name="logout" />
 				{t("admin.logout")}

@@ -117,5 +117,20 @@
 			"fillNow": "Isi sekarang",
 			"skipConfirm": "Lewati"
 		}
+	},
+	"images": {
+		"label": "Foto profil & sampul",
+		"optional": "(opsional)",
+		"changeCover": "Ganti sampul",
+		"uploadCover": "Unggah sampul",
+		"noCover": "Belum ada sampul",
+		"uploadAvatar": "Unggah foto",
+		"remove": "Hapus",
+		"hint": "JPEG, PNG atau WebP, maks. 5 MB. Data lokasi (EXIF) dihapus otomatis.",
+		"coverAlt": "Sampul saat ini",
+		"avatarAlt": "Foto profil saat ini",
+		"errorTitle": "{{name}} tidak bisa diunggah",
+		"errorType": "Pakai JPEG, PNG atau WebP maksimal 5 MB.",
+		"errorFailed": "Gagal mengunggah. Periksa koneksimu dan coba lagi."
 	}
 }

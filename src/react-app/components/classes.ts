@@ -9,3 +9,7 @@ export const BTN_SECONDARY =
 	"inline-flex min-h-tap items-center justify-center gap-2 rounded-full border border-strong bg-surface px-5 text-sm font-semibold transition hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-100";
 export const BTN_GHOST =
 	"inline-flex min-h-tap items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition hover:bg-surface-sunken";
+export const BTN_SECONDARY_SM =
+	"inline-flex min-h-control-sm items-center justify-center gap-1.5 rounded-full border border-strong bg-surface px-3 text-sm font-semibold transition hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50";
+export const BTN_GHOST_SM =
+	"inline-flex min-h-control-sm items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition hover:bg-surface-sunken disabled:opacity-50";

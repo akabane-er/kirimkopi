@@ -121,5 +121,20 @@
 			"fillNow": "Fill it in now",
 			"skipConfirm": "Skip"
 		}
+	},
+	"images": {
+		"label": "Avatar & cover image",
+		"optional": "(optional)",
+		"changeCover": "Change cover",
+		"uploadCover": "Upload cover",
+		"noCover": "No cover yet",
+		"uploadAvatar": "Upload photo",
+		"remove": "Remove",
+		"hint": "JPEG, PNG or WebP, max 5 MB. Location data (EXIF) is removed automatically.",
+		"coverAlt": "Current cover",
+		"avatarAlt": "Current avatar",
+		"errorTitle": "{{name}} couldn't be uploaded",
+		"errorType": "Use JPEG, PNG or WebP up to 5 MB.",
+		"errorFailed": "The upload failed. Check your connection and try again."
 	}
 }

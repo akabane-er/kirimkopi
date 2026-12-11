@@ -12,6 +12,9 @@ interface Settings {
 	midtrans: MidtransSettings;
 	/** Set when the wizard finishes; the /api/setup routes close after that. */
 	setup_done: true;
+	/** IMAGES keys, served from /img/:key. */
+	avatar: string;
+	cover: string;
 }
 
 export async function getSetting<K extends keyof Settings>(db: D1Database, key: K): Promise<Settings[K] | null> {
