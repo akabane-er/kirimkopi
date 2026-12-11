@@ -2,7 +2,8 @@
 	"common": {
 		"langSwitch": "Bahasa / Language",
 		"themeToggle": "Ganti mode terang/gelap",
-		"notFound": "Halaman tidak ditemukan"
+		"notFound": "Halaman tidak ditemukan",
+		"close": "Tutup"
 	},
 	"public": {
 		"notAccepting": {
@@ -64,6 +65,57 @@
 			"nothingSaved": "Belum ada data yang disimpan.",
 			"submit": "Buat akun & lanjut",
 			"submitting": "Membuat akun…"
+		},
+		"midtrans": {
+			"pageTitle": "Langkah 2 · Hubungkan Midtrans · Penyiapan KirimKopi",
+			"title": "Hubungkan akun Midtrans-mu",
+			"body": "Pendukung membayar lewat QRIS di Midtrans. Uangnya langsung masuk ke akun merchant milikmu; KirimKopi tidak pernah memegang uang.",
+			"mode": "Mode",
+			"modeLabel": "Mode Midtrans",
+			"modeOption": {
+				"sandbox": "Sandbox (uji coba)",
+				"production": "Produksi"
+			},
+			"modeName": {
+				"sandbox": "Sandbox",
+				"production": "Produksi"
+			},
+			"modeHint": {
+				"sandbox": "Mulai dengan Sandbox untuk mencoba pembayaran palsu. Ganti ke Produksi setelah akunmu disetujui Midtrans.",
+				"production": "Produksi memproses uang sungguhan."
+			},
+			"serverKeyHint": "Rahasia. Disimpan terenkripsi dan tidak pernah ditampilkan lagi setelah disimpan.",
+			"serverKeyRequired": "Server key wajib diisi.",
+			"showServerKey": "Tampilkan server key",
+			"hideServerKey": "Sembunyikan server key",
+			"clientKeyHint": "Ada di dashboard Midtrans → Settings → Access Keys.",
+			"clientKeyRequired": "Client key wajib diisi.",
+			"clientKeyIsServer": "Ini terlihat seperti server key. Client key diawali \"Mid-client-\" atau \"SB-Mid-client-\".",
+			"sandboxKeyTitle": "Key Sandbox dipakai di mode Produksi",
+			"sandboxKeyBody": "Key yang diawali \"SB-\" hanya bekerja di Sandbox. Pembayaran sungguhan akan gagal. Ganti ke Sandbox, atau tempel key Produksi.",
+			"paymentMethod": "Metode pembayaran",
+			"paymentMethodHint": "Aktifkan juga QRIS di dashboard Midtrans. Pendukung memindainya dengan aplikasi bank atau e-wallet apa saja.",
+			"webhook": "URL notifikasi pembayaran (webhook)",
+			"webhookHint": "Tempel di Midtrans → Settings → Payment → Notification URL. Tanpa ini status tip tidak akan berubah menjadi Dibayar.",
+			"copy": "Salin",
+			"copied": "Disalin",
+			"test": "Uji koneksi",
+			"testHint": "Kami memeriksa key ke Midtrans tanpa membuat transaksi.",
+			"testing": "Menghubungi Midtrans {{mode}}…",
+			"testBusy": "Menguji…",
+			"okTitle": "Terhubung ke Midtrans {{mode}}",
+			"okBody": "Key diterima. Diperiksa {{at}}.",
+			"unauthorizedTitle": "Midtrans menolak key ini",
+			"unauthorizedBody": "Pastikan server key disalin utuh dan modenya cocok: key \"SB-\" untuk Sandbox, tanpa \"SB-\" untuk Produksi.",
+			"unreachableTitle": "Tidak bisa menghubungi Midtrans",
+			"unreachableBody": "Midtrans tidak menjawab. Mungkin sedang gangguan sebentar; uji lagi dalam semenit. Key-mu belum tentu salah.",
+			"saveError": "Gagal menyimpan. Periksa koneksimu dan coba lagi.",
+			"skip": "Lewati dulu",
+			"save": "Simpan & lanjut",
+			"skipTitle": "Lewati Midtrans dulu?",
+			"skipBody": "Halamanmu tetap bisa disiapkan, tapi pendukung akan melihat \"Belum menerima tip\" sampai Midtrans terhubung. Kamu bisa menghubungkannya kapan saja di Admin → Integrasi.",
+			"fillNow": "Isi sekarang",
+			"skipConfirm": "Lewati"
 		}
 	}
 }

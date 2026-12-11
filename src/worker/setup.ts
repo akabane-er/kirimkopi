@@ -1,8 +1,13 @@
 // First-run wizard. Step 1: whoever knows KIRIMKOPI_SECRET creates the one admin account.
+// Steps 2–3 need that admin's session and close once setup is done.
 import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
 import { getAdmin, ipHash, keys, sessionAdmin, startSession } from "./auth";
-import { hashPassword } from "./crypto";
+import { encrypt, hashPassword } from "./crypto";
+import { testKeys } from "./midtrans";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
+import { getSetting, putSetting } from "./settings";
+import { isMode, looksLikeServerKey } from "../shared/midtrans";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 
 const enc = new TextEncoder();
@@ -15,10 +20,54 @@ async function secretMatches(input: string, secret: string) {
 
 export const setup = new Hono<{ Bindings: Env }>();
 
-/** `admin`: an account exists. `session`: this visitor is logged in as it. */
+/**
+ * `admin`: an account exists. `session`: this visitor is logged in as it.
+ * `midtrans`: keys are saved. `done`: the wizard has finished.
+ */
 setup.get("/status", async (c) =>
-	c.json({ admin: (await getAdmin(c.env.DB)) !== null, session: (await sessionAdmin(c)) !== null }),
+	c.json({
+		admin: (await getAdmin(c.env.DB)) !== null,
+		session: (await sessionAdmin(c)) !== null,
+		midtrans: (await getSetting(c.env.DB, "midtrans")) !== null,
+		done: (await getSetting(c.env.DB, "setup_done")) !== null,
+	}),
 );
+
+const duringSetup = createMiddleware<{ Bindings: Env }>(async (c, next) => {
+	if (!(await sessionAdmin(c))) return c.json({ error: "unauthorized" }, 401);
+	if (await getSetting(c.env.DB, "setup_done")) return c.json({ error: "setup_done" }, 409);
+	await next();
+});
+
+/** Trimmed keys from the body, and the names of the fields that are wrong. */
+async function readKeys(req: Request, needClientKey: boolean) {
+	const b: Record<string, unknown> = (await req.json<Record<string, unknown> | null>().catch(() => null)) ?? {};
+	const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+	const mode = isMode(b.mode) ? b.mode : null;
+	const serverKey = str(b.serverKey);
+	const clientKey = str(b.clientKey);
+	const fields = [
+		mode ? null : "mode",
+		serverKey ? null : "serverKey",
+		!needClientKey || (clientKey && !looksLikeServerKey(clientKey)) ? null : "clientKey",
+	].filter((f) => f !== null);
+	return { mode, serverKey, clientKey, fields };
+}
+
+/** Tests keys typed in the form, before they're saved. */
+setup.post("/midtrans/test", duringSetup, async (c) => {
+	const { mode, serverKey, fields } = await readKeys(c.req.raw, false);
+	if (!mode || fields.length) return c.json({ error: "invalid", fields }, 400);
+	return c.json({ result: await testKeys(mode, serverKey) });
+});
+
+setup.put("/midtrans", duringSetup, async (c) => {
+	const { mode, serverKey, clientKey, fields } = await readKeys(c.req.raw, true);
+	if (!mode || fields.length) return c.json({ error: "invalid", fields }, 400);
+	const server_key_enc = await encrypt((await keys(c.env)).serverKey, serverKey);
+	await putSetting(c.env.DB, "midtrans", { mode, server_key_enc, client_key: clientKey });
+	return c.json({ ok: true });
+});
 
 setup.post("/admin", async (c) => {
 	if (await getAdmin(c.env.DB)) return c.json({ error: "already_set_up" }, 409);

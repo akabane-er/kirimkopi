@@ -2,7 +2,8 @@
 	"common": {
 		"langSwitch": "Bahasa / Language",
 		"themeToggle": "Switch light/dark mode",
-		"notFound": "Page not found"
+		"notFound": "Page not found",
+		"close": "Close"
 	},
 	"public": {
 		"notAccepting": {
@@ -68,6 +69,57 @@
 			"nothingSaved": "Nothing is saved yet.",
 			"submit": "Create account & continue",
 			"submitting": "Creating account…"
+		},
+		"midtrans": {
+			"pageTitle": "Step 2 · Connect Midtrans · KirimKopi setup",
+			"title": "Connect your Midtrans account",
+			"body": "Supporters pay with QRIS through Midtrans. The money goes straight to your own merchant account; KirimKopi never holds it.",
+			"mode": "Mode",
+			"modeLabel": "Midtrans mode",
+			"modeOption": {
+				"sandbox": "Sandbox (testing)",
+				"production": "Production"
+			},
+			"modeName": {
+				"sandbox": "Sandbox",
+				"production": "Production"
+			},
+			"modeHint": {
+				"sandbox": "Start in Sandbox to try fake payments. Switch to Production once Midtrans approves your account.",
+				"production": "Production processes real money."
+			},
+			"serverKeyHint": "Secret. Stored encrypted and never shown again after saving.",
+			"serverKeyRequired": "Server key is required.",
+			"showServerKey": "Show server key",
+			"hideServerKey": "Hide server key",
+			"clientKeyHint": "Find it in the Midtrans dashboard → Settings → Access Keys.",
+			"clientKeyRequired": "Client key is required.",
+			"clientKeyIsServer": "This looks like a server key. A client key starts with \"Mid-client-\" or \"SB-Mid-client-\".",
+			"sandboxKeyTitle": "Sandbox key used in Production mode",
+			"sandboxKeyBody": "Keys that start with \"SB-\" only work in Sandbox. Real payments will fail. Switch to Sandbox, or paste your Production keys.",
+			"paymentMethod": "Payment method",
+			"paymentMethodHint": "Turn QRIS on in the Midtrans dashboard too. Supporters scan it with any banking or e-wallet app.",
+			"webhook": "Payment notification URL (webhook)",
+			"webhookHint": "Paste it in Midtrans → Settings → Payment → Notification URL. Without it, tips never turn Paid.",
+			"copy": "Copy",
+			"copied": "Copied",
+			"test": "Test connection",
+			"testHint": "We check the keys with Midtrans without creating a transaction.",
+			"testing": "Contacting Midtrans {{mode}}…",
+			"testBusy": "Testing…",
+			"okTitle": "Connected to Midtrans {{mode}}",
+			"okBody": "Keys accepted. Checked {{at}}.",
+			"unauthorizedTitle": "Midtrans rejected these keys",
+			"unauthorizedBody": "Check the server key was copied in full and the mode matches: \"SB-\" keys for Sandbox, no \"SB-\" for Production.",
+			"unreachableTitle": "Couldn't reach Midtrans",
+			"unreachableBody": "Midtrans didn't answer. It may be down for a moment; test again in a minute. Your keys may be fine.",
+			"saveError": "Couldn't save. Check your connection and try again.",
+			"skip": "Skip for now",
+			"save": "Save & continue",
+			"skipTitle": "Skip Midtrans for now?",
+			"skipBody": "You can still set up your page, but supporters will see \"Not accepting tips yet\" until Midtrans is connected. Connect it any time in Admin → Integrations.",
+			"fillNow": "Fill it in now",
+			"skipConfirm": "Skip"
 		}
 	}
 }

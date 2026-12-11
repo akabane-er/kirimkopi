@@ -1,11 +1,13 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
-import { BTN_PRIMARY, INPUT, JSON_HEADERS } from "./components/classes";
+import { BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, INPUT, JSON_HEADERS } from "./components/classes";
 import { Alert, Field, Logo, RevealInput, Spinner } from "./components/ui";
+import { formatDateTime, type Lang } from "../shared/format";
+import { isSandboxKey, looksLikeServerKey, type MidtransMode } from "../shared/midtrans";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 
 const STEPS = ["admin", "midtrans", "profile"] as const;
@@ -211,37 +213,316 @@ function StepAdmin({ onDone }: { onDone: () => void }) {
 	);
 }
 
-type Status = { admin: boolean; session: boolean };
+type TestState = { kind: "idle" | "testing" | "unauthorized" | "unreachable" } | { kind: "ok"; at: number };
+const MODES: MidtransMode[] = ["sandbox", "production"];
+
+/** Step 2, from docs/design/screens/setup/step-2-midtrans.html. QRIS is the only payment method. */
+function StepMidtrans({ onDone }: { onDone: () => void }) {
+	const { t, i18n } = useTranslation();
+	const [mode, setMode] = useState<MidtransMode>("sandbox");
+	const [serverKey, setServerKey] = useState("");
+	const [clientKey, setClientKey] = useState("");
+	/** i18n keys of the field errors. */
+	const [errors, setErrors] = useState<{ serverKey?: string; clientKey?: string }>({});
+	const [test, setTest] = useState<TestState>({ kind: "idle" });
+	const [busy, setBusy] = useState(false);
+	const [saveFailed, setSaveFailed] = useState(false);
+	const [copied, setCopied] = useState(false);
+	const skip = useRef<HTMLDialogElement>(null);
+
+	const webhook = `${location.origin}/api/midtrans/notification`;
+	const modeName = t(`setup.midtrans.modeName.${mode}`);
+	const sandboxKeyInProduction = mode === "production" && (isSandboxKey(serverKey) || isSandboxKey(clientKey));
+	const testFailed = test.kind === "unauthorized" || test.kind === "unreachable";
+
+	// A different mode or server key needs a new test.
+	useEffect(() => setTest({ kind: "idle" }), [mode, serverKey]);
+
+	function validate(withClientKey: boolean) {
+		const e: typeof errors = {};
+		if (!serverKey.trim()) e.serverKey = "setup.midtrans.serverKeyRequired";
+		if (withClientKey && !clientKey.trim()) e.clientKey = "setup.midtrans.clientKeyRequired";
+		else if (withClientKey && looksLikeServerKey(clientKey)) e.clientKey = "setup.midtrans.clientKeyIsServer";
+		setErrors(e);
+		return Object.keys(e).length === 0;
+	}
+
+	async function runTest() {
+		if (!validate(false)) return;
+		setTest({ kind: "testing" });
+		try {
+			const res = await fetch("/api/setup/midtrans/test", {
+				method: "POST",
+				headers: JSON_HEADERS,
+				body: JSON.stringify({ mode, serverKey }),
+			});
+			const { result } = await res.json();
+			setTest(result === "ok" ? { kind: "ok", at: Date.now() } : { kind: result === "unauthorized" ? result : "unreachable" });
+		} catch {
+			setTest({ kind: "unreachable" });
+		}
+	}
+
+	async function save(e: FormEvent) {
+		e.preventDefault();
+		if (testFailed || !validate(true)) return;
+		setBusy(true);
+		setSaveFailed(false);
+		try {
+			const res = await fetch("/api/setup/midtrans", {
+				method: "PUT",
+				headers: JSON_HEADERS,
+				body: JSON.stringify({ mode, serverKey, clientKey }),
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			onDone();
+		} catch {
+			setSaveFailed(true);
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(webhook);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			// No clipboard access: the URL stays on screen to select by hand.
+		}
+	}
+
+	const errorCount = Object.keys(errors).length;
+	const describedBy = (name: keyof typeof errors) => (errors[name] ? `${name}-err` : `${name}-hint`);
+
+	return (
+		<form onSubmit={save} noValidate className={CARD}>
+			<title>{t("setup.midtrans.pageTitle")}</title>
+			<CardHeader step={2} title={t("setup.midtrans.title")} body={t("setup.midtrans.body")} />
+			{errorCount > 0 && <Alert tone="danger" icon="alert" title={t("setup.admin.invalid", { count: errorCount })} />}
+			{saveFailed && (
+				<Alert tone="danger" icon="x-circle">
+					{t("setup.midtrans.saveError")}
+				</Alert>
+			)}
+
+			<fieldset className="grid gap-1.5">
+				<legend className="mb-1.5 text-sm font-semibold">{t("setup.midtrans.mode")}</legend>
+				<div
+					role="group"
+					aria-label={t("setup.midtrans.modeLabel")}
+					className="inline-flex gap-0.5 justify-self-start rounded-full border border-border bg-surface-sunken p-[3px]"
+				>
+					{MODES.map((m) => (
+						<button
+							key={m}
+							type="button"
+							aria-pressed={mode === m}
+							onClick={() => setMode(m)}
+							className="inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-sm font-semibold text-muted hover:text-text aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-sm"
+						>
+							{m === "sandbox" && <Icon name="flag" className="size-4" />}
+							{t(`setup.midtrans.modeOption.${m}`)}
+						</button>
+					))}
+				</div>
+				<p className="text-sm text-muted">{t(`setup.midtrans.modeHint.${mode}`)}</p>
+			</fieldset>
+
+			<Field id="serverKey" label="Server key" hint={t("setup.midtrans.serverKeyHint")} error={errors.serverKey && t(errors.serverKey)}>
+				<RevealInput
+					id="serverKey"
+					value={serverKey}
+					onChange={(e) => setServerKey(e.target.value)}
+					autoComplete="off"
+					spellCheck={false}
+					aria-invalid={errors.serverKey ? true : undefined}
+					aria-describedby={describedBy("serverKey")}
+					className="font-mono"
+					showLabel={t("setup.midtrans.showServerKey")}
+					hideLabel={t("setup.midtrans.hideServerKey")}
+				/>
+			</Field>
+			<Field id="clientKey" label="Client key" hint={t("setup.midtrans.clientKeyHint")} error={errors.clientKey && t(errors.clientKey)}>
+				<input
+					id="clientKey"
+					value={clientKey}
+					onChange={(e) => setClientKey(e.target.value)}
+					autoComplete="off"
+					spellCheck={false}
+					aria-invalid={errors.clientKey ? true : undefined}
+					aria-describedby={describedBy("clientKey")}
+					className={`${INPUT} font-mono`}
+				/>
+			</Field>
+			{sandboxKeyInProduction && (
+				<Alert tone="warning" icon="alert" title={t("setup.midtrans.sandboxKeyTitle")}>
+					{t("setup.midtrans.sandboxKeyBody")}
+				</Alert>
+			)}
+
+			<div className="grid gap-1.5">
+				<span className="text-sm font-semibold">{t("setup.midtrans.paymentMethod")}</span>
+				<p>QRIS</p>
+				<p className="text-sm text-muted">{t("setup.midtrans.paymentMethodHint")}</p>
+			</div>
+
+			<div className="grid gap-1.5">
+				<span id="webhook-label" className="text-sm font-semibold">
+					{t("setup.midtrans.webhook")}
+				</span>
+				<div
+					aria-labelledby="webhook-label"
+					className={`flex min-w-0 overflow-hidden rounded-md border bg-surface-sunken ${copied ? "border-success" : "border-strong"}`}
+				>
+					<code className="min-w-0 flex-1 self-center overflow-x-auto px-3 py-2 font-mono text-sm whitespace-nowrap">{webhook}</code>
+					<button
+						type="button"
+						onClick={copy}
+						className="inline-flex min-h-tap flex-none items-center gap-1.5 border-l border-strong px-3 text-sm font-semibold hover:bg-surface"
+					>
+						<Icon name={copied ? "check" : "copy"} className="size-4" />
+						<span aria-live="polite">{t(copied ? "setup.midtrans.copied" : "setup.midtrans.copy")}</span>
+					</button>
+				</div>
+				<p className="text-sm text-muted">{t("setup.midtrans.webhookHint")}</p>
+			</div>
+
+			<div className="rounded-xl border border-border bg-surface-sunken p-4">
+				<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+					<div className="grid gap-1">
+						<p className="text-sm font-semibold">{t("setup.midtrans.test")}</p>
+						{test.kind === "testing" ? (
+							<p role="status" className="text-sm text-muted">
+								{t("setup.midtrans.testing", { mode: modeName })}
+							</p>
+						) : (
+							test.kind === "idle" && <p className="text-sm text-muted">{t("setup.midtrans.testHint")}</p>
+						)}
+					</div>
+					<button
+						type="button"
+						onClick={runTest}
+						disabled={test.kind === "testing"}
+						aria-busy={test.kind === "testing"}
+						className={BTN_SECONDARY}
+					>
+						{test.kind === "testing" ? <Spinner /> : <Icon name="wifi" className="size-4" />}
+						{t(test.kind === "testing" ? "setup.midtrans.testBusy" : "setup.midtrans.test")}
+					</button>
+				</div>
+				{test.kind !== "idle" && test.kind !== "testing" && (
+					<div className="mt-3">
+						{test.kind === "ok" && (
+							<Alert tone="success" icon="check-circle" title={t("setup.midtrans.okTitle", { mode: modeName })}>
+								{t("setup.midtrans.okBody", { at: formatDateTime(test.at, i18n.language as Lang) })}
+							</Alert>
+						)}
+						{test.kind === "unauthorized" && (
+							<Alert tone="danger" icon="x-circle" title={t("setup.midtrans.unauthorizedTitle")}>
+								{t("setup.midtrans.unauthorizedBody")}
+							</Alert>
+						)}
+						{test.kind === "unreachable" && (
+							<Alert tone="warning" icon="wifi" title={t("setup.midtrans.unreachableTitle")}>
+								{t("setup.midtrans.unreachableBody")}
+							</Alert>
+						)}
+					</div>
+				)}
+			</div>
+
+			<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+				<button type="button" onClick={() => skip.current?.showModal()} className={`${BTN_GHOST} max-[479px]:w-full`}>
+					{t("setup.midtrans.skip")}
+				</button>
+				<button
+					type="submit"
+					aria-disabled={testFailed || undefined}
+					disabled={busy}
+					aria-busy={busy}
+					className={`${BTN_PRIMARY} aria-disabled:cursor-not-allowed aria-disabled:opacity-50 max-[479px]:w-full`}
+				>
+					{busy && <Spinner />}
+					{t("setup.midtrans.save")}
+					{!busy && <Icon name="arrow-right" />}
+				</button>
+			</div>
+
+			<dialog
+				ref={skip}
+				aria-labelledby="skip-title"
+				className="mx-auto mt-auto mb-4 w-[calc(100%-2rem)] max-w-dialog rounded-xl border border-border bg-surface-raised p-0 text-text shadow-lg backdrop:bg-scrim sm:my-auto"
+			>
+				<div className="flex items-start justify-between gap-3 px-6 pt-6">
+					<h2 id="skip-title" className="text-xl">
+						{t("setup.midtrans.skipTitle")}
+					</h2>
+					<button
+						type="button"
+						onClick={() => skip.current?.close()}
+						aria-label={t("common.close")}
+						className="inline-grid size-control-sm place-items-center rounded-full hover:bg-surface-sunken"
+					>
+						<Icon name="x" />
+					</button>
+				</div>
+				<p className="px-6 pt-3 text-sm text-muted">{t("setup.midtrans.skipBody")}</p>
+				<div className="flex flex-wrap-reverse justify-end gap-2 p-6">
+					<button type="button" onClick={() => skip.current?.close()} className={`${BTN_SECONDARY} max-[479px]:w-full`}>
+						{t("setup.midtrans.fillNow")}
+					</button>
+					<button type="button" onClick={onDone} className={`${BTN_PRIMARY} max-[479px]:w-full`}>
+						{t("setup.midtrans.skipConfirm")}
+						<Icon name="arrow-right" />
+					</button>
+				</div>
+			</dialog>
+		</form>
+	);
+}
+
+type Status = { admin: boolean; session: boolean; midtrans: boolean; done: boolean };
 
 /** /setup. Step 1 until an admin exists; after that only the logged-in admin sees the later steps. */
 export function Setup() {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const [status, setStatus] = useState<Status | null>(null);
+	// shortcut: a skipped step 2 is only remembered until reload, which shows step 2 again.
+	const [pastMidtrans, setPastMidtrans] = useState(false);
 
 	useEffect(() => {
 		fetch("/api/setup/status")
 			.then((res) => res.json())
 			.then(setStatus);
 	}, []);
-	const locked = status?.admin && !status.session;
+	const away = !status ? null : status.admin && !status.session ? "/admin/login" : status.done ? "/admin" : null;
 	useEffect(() => {
-		if (locked) navigate("/admin/login", { replace: true });
-	}, [locked, navigate]);
+		if (away) navigate(away, { replace: true });
+	}, [away, navigate]);
 
-	if (!status || locked) return null;
+	if (!status || away) return null;
 	if (!status.admin) {
 		return (
 			<Wizard step={1}>
-				<StepAdmin onDone={() => setStatus({ admin: true, session: true })} />
+				<StepAdmin onDone={() => setStatus({ ...status, admin: true, session: true })} />
 			</Wizard>
 		);
 	}
-	// shortcut: placeholder for step 2 until AKA-34 builds the Midtrans step.
+	if (!status.midtrans && !pastMidtrans) {
+		return (
+			<Wizard step={2}>
+				<StepMidtrans onDone={() => setPastMidtrans(true)} />
+			</Wizard>
+		);
+	}
+	// shortcut: placeholder for step 3 until AKA-36 builds the profile step.
 	return (
-		<Wizard step={2}>
+		<Wizard step={3}>
 			<section className={CARD}>
-				<CardHeader step={2} title={t("setup.steps.midtrans")} />
+				<CardHeader step={3} title={t("setup.steps.profile")} />
 			</section>
 		</Wizard>
 	);

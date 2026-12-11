@@ -5,3 +5,7 @@ export const BTN_PRIMARY =
 	"inline-flex min-h-control-lg items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-100";
 export const INPUT =
 	"block min-h-tap w-full rounded-md border border-strong bg-surface px-3 py-2 text-base transition hover:border-muted focus:border-focus focus:shadow-focus aria-invalid:border-danger";
+export const BTN_SECONDARY =
+	"inline-flex min-h-tap items-center justify-center gap-2 rounded-full border border-strong bg-surface px-5 text-sm font-semibold transition hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-100";
+export const BTN_GHOST =
+	"inline-flex min-h-tap items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition hover:bg-surface-sunken";
