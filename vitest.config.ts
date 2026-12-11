@@ -6,7 +6,12 @@ export default defineConfig(async () => ({
 	plugins: [
 		cloudflareTest({
 			wrangler: { configPath: "./wrangler.json" },
-			miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations("./migrations") } },
+			miniflare: {
+				bindings: {
+					TEST_MIGRATIONS: await readD1Migrations("./migrations"),
+					KIRIMKOPI_SECRET: "test-secret-test-secret-test-secret-0123",
+				},
+			},
 		}),
 	],
 	test: {

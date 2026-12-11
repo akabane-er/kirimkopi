@@ -1,8 +1,14 @@
 import { Hono } from "hono";
+import { csrf } from "hono/csrf";
+import { auth } from "./auth";
 
 const app = new Hono<{ Bindings: Env }>();
 
+// The API reads JSON whatever the Content-Type, so refuse cross-site form posts.
+app.use("/api/*", csrf());
+
 app.get("/api/health", (c) => c.json({ ok: true }));
+app.route("/api/admin", auth);
 
 // Unknown API and image paths must not fall through to the SPA's index.html.
 app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));

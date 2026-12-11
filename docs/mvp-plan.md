@@ -183,7 +183,7 @@ The design names the first five rows. The rest follow its screens.
 | `GET /api/admin/tips?status=&from=&to=`, `GET /api/admin/tips/export.csv?from=&to=` | History and CSV |
 | `PUT /api/admin/profile` | Page settings, including contact fields |
 | `GET /api/setup/status`, `POST /api/setup/admin`, `PUT /api/setup/midtrans`, `POST /api/setup/midtrans/test`, `PUT /api/setup/profile` | Wizard. Only work while no admin exists, or with a session during steps 2–3. |
-| `POST /api/admin/login`, `POST /api/admin/logout`, `PUT /api/admin/account` | Auth |
+| `POST /api/admin/login`, `POST /api/admin/logout`, `GET/PUT /api/admin/account` | Auth. `GET` returns the signed-in email; the SPA uses it to check the session. |
 | `GET /api/admin/stats` | Dashboard totals |
 | `GET/PUT/DELETE /api/admin/integrations/midtrans`, `POST …/test` | Integrations card |
 | `POST /api/admin/uploads/:kind` (`avatar` or `cover`), `GET /img/:key` | Images in KV |

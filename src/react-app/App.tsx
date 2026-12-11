@@ -1,5 +1,6 @@
 import { Route, Routes, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { AdminGate, Login } from "./Admin";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -50,7 +51,8 @@ export default function App() {
 			<Route path="/tip/:orderId" element={<TipStatus />} />
 			<Route path="/ketentuan" element={<Page title="Ketentuan" />} />
 			<Route path="/setup" element={<Page title="Setup" />} />
-			<Route path="/admin/*" element={<Page title="Admin" />} />
+			<Route path="/admin/login" element={<Login />} />
+			<Route path="/admin/*" element={<AdminGate />} />
 			<Route path="*" element={<NotFound />} />
 		</Routes>
 	);

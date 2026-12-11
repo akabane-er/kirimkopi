@@ -9,5 +9,28 @@
 			"title": "{{name}} isn't accepting tips yet",
 			"body": "Payments on this page haven't been set up yet. Check back soon."
 		}
+	},
+	"admin": {
+		"logout": "Log out",
+		"login": {
+			"pageTitle": "Log in · KirimKopi admin",
+			"title": "Log in to admin",
+			"subtitle": "Manage your creator page, tips and integrations.",
+			"email": "Email",
+			"password": "Password",
+			"showPassword": "Show password",
+			"hidePassword": "Hide password",
+			"submit": "Log in",
+			"submitting": "Logging in…",
+			"loggedOut": "You're logged out. See you soon!",
+			"wrongTitle": "Wrong email or password",
+			"attemptsLeft_one": "{{count}} attempt left before a 15-minute lock.",
+			"attemptsLeft_other": "{{count}} attempts left before a 15-minute lock.",
+			"lockedTitle": "Too many attempts",
+			"lockedBody_one": "Try again in {{count}} minute.",
+			"lockedBody_other": "Try again in {{count}} minutes.",
+			"error": "Couldn't log in. Check your connection and try again.",
+			"forgot": "Forgot your password? Run <code>DELETE FROM admin;</code> in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET."
+		}
 	}
 }

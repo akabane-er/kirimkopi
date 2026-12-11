@@ -9,5 +9,26 @@
 			"title": "{{name}} belum menerima tip",
 			"body": "Pembayaran di halaman ini belum disiapkan. Coba lagi nanti ya."
 		}
+	},
+	"admin": {
+		"logout": "Keluar",
+		"login": {
+			"pageTitle": "Masuk · Admin KirimKopi",
+			"title": "Masuk ke admin",
+			"subtitle": "Kelola halaman kreator, tip dan integrasimu.",
+			"email": "Email",
+			"password": "Kata sandi",
+			"showPassword": "Tampilkan kata sandi",
+			"hidePassword": "Sembunyikan kata sandi",
+			"submit": "Masuk",
+			"submitting": "Masuk…",
+			"loggedOut": "Kamu sudah keluar. Sampai jumpa!",
+			"wrongTitle": "Email atau kata sandi salah",
+			"attemptsLeft": "Sisa {{count}} percobaan sebelum dikunci 15 menit.",
+			"lockedTitle": "Terlalu banyak percobaan",
+			"lockedBody": "Coba lagi dalam {{count}} menit.",
+			"error": "Gagal masuk. Periksa koneksimu dan coba lagi.",
+			"forgot": "Lupa kata sandi? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu."
+		}
 	}
 }
