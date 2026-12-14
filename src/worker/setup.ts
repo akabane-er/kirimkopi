@@ -8,6 +8,7 @@ import { testKeys } from "./midtrans";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
 import { getSetting, putSetting } from "./settings";
 import { isMode, looksLikeServerKey } from "../shared/midtrans";
+import { checkProfile } from "../shared/profile";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 
 const enc = new TextEncoder();
@@ -22,13 +23,13 @@ export const setup = new Hono<{ Bindings: Env }>();
 
 /**
  * `admin`: an account exists. `session`: this visitor is logged in as it.
- * `midtrans`: keys are saved. `done`: the wizard has finished.
+ * `midtrans`: the saved mode, or null without keys. `done`: the wizard has finished.
  */
 setup.get("/status", async (c) =>
 	c.json({
 		admin: (await getAdmin(c.env.DB)) !== null,
 		session: (await sessionAdmin(c)) !== null,
-		midtrans: (await getSetting(c.env.DB, "midtrans")) !== null,
+		midtrans: (await getSetting(c.env.DB, "midtrans"))?.mode ?? null,
 		done: (await getSetting(c.env.DB, "setup_done")) !== null,
 	}),
 );
@@ -106,4 +107,14 @@ setup.post("/admin", async (c) => {
 	await clearAttempts(c.env.DB, key);
 	await startSession(c, epoch);
 	return c.json({ ok: true }, 201);
+});
+
+/** Step 3. Saving the profile finishes the wizard. */
+setup.put("/profile", duringSetup, async (c) => {
+	const body = await c.req.json<Record<string, unknown> | null>().catch(() => null);
+	const { profile, fields } = checkProfile(body ?? {});
+	if (fields.length) return c.json({ error: "invalid", fields }, 400);
+	await putSetting(c.env.DB, "profile", profile);
+	await putSetting(c.env.DB, "setup_done", true);
+	return c.json({ ok: true });
 });

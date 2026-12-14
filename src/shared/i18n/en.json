@@ -3,7 +3,9 @@
 		"langSwitch": "Bahasa / Language",
 		"themeToggle": "Switch light/dark mode",
 		"notFound": "Page not found",
-		"close": "Close"
+		"close": "Close",
+		"copy": "Copy",
+		"copied": "Copied"
 	},
 	"public": {
 		"notAccepting": {
@@ -101,8 +103,6 @@
 			"paymentMethodHint": "Turn QRIS on in the Midtrans dashboard too. Supporters scan it with any banking or e-wallet app.",
 			"webhook": "Payment notification URL (webhook)",
 			"webhookHint": "Paste it in Midtrans → Settings → Payment → Notification URL. Without it, tips never turn Paid.",
-			"copy": "Copy",
-			"copied": "Copied",
 			"test": "Test connection",
 			"testHint": "We check the keys with Midtrans without creating a transaction.",
 			"testing": "Contacting Midtrans {{mode}}…",
@@ -120,6 +120,66 @@
 			"skipBody": "You can still set up your page, but supporters will see \"Not accepting tips yet\" until Midtrans is connected. Connect it any time in Admin → Integrations.",
 			"fillNow": "Fill it in now",
 			"skipConfirm": "Skip"
+		},
+		"profile": {
+			"pageTitle": "Profile — KirimKopi setup",
+			"title": "Introduce yourself",
+			"body": "This is what your supporters see. You can change all of it later in admin.",
+			"name": "Display name",
+			"nameRequired": "Enter your display name.",
+			"nameDefault": "Replace \"Creator\" with your own name.",
+			"bio": "Bio",
+			"bioTooLong_one": "{{count}} character over the limit.",
+			"bioTooLong_other": "{{count}} characters over the limit.",
+			"price": "Price per coffee",
+			"priceHint": "Between Rp5.000 and Rp1.000.000.",
+			"priceRange": "The price must be between Rp5.000 and Rp1.000.000.",
+			"coffees_one": "{{count}} coffee",
+			"coffees_other": "{{count}} coffees",
+			"locale": "Default page language",
+			"localeHint": "Visitors can still switch language.",
+			"accent": "Accent colour",
+			"presets": "Preset colours",
+			"swatch": {
+				"kayuManis": "Cinnamon",
+				"gulaAren": "Palm sugar",
+				"pandan": "Pandan",
+				"laut": "Sea",
+				"talas": "Taro",
+				"rosela": "Roselle"
+			},
+			"pickOwn": "Pick your own colour",
+			"hex": "Hex colour code",
+			"hexFormat": "Use the #rrggbb format, for example #b4532a.",
+			"previewLabel": "Light and dark preview",
+			"previewButton": "Send coffee",
+			"contrast": "Contrast",
+			"ratio": {
+				"button": "Button",
+				"linkLight": "Link light",
+				"linkDark": "Link dark"
+			},
+			"contrastOk": "All text meets WCAG AA.",
+			"adjustedTitle": "We adjusted your colour a little",
+			"fillAdjusted": "The button fill was shifted so its text stays readable.",
+			"inkShifted": "The link colour was shifted to stay readable on a light or dark background.",
+			"lowPresence": "This colour barely shows in one of the themes. Try a stronger one.",
+			"finish": "Finish & open admin",
+			"saving": "Saving…"
+		},
+		"done": {
+			"pageTitle": "Done — KirimKopi setup",
+			"title": "Your page is ready, {{name}}!",
+			"body": "Share the link and start receiving coffee.",
+			"bodySkipped": "Your page is live, but it can't take payments until Midtrans is connected.",
+			"admin": "Admin account <b>{{email}}</b> created",
+			"midtrans": "Midtrans connected ({{mode}})",
+			"midtransSkipped": "Midtrans isn't connected yet, so the send-coffee button is off.",
+			"profile": "Profile saved, {{price}} per coffee",
+			"link": "Your page link",
+			"view": "View my page",
+			"openAdmin": "Open admin",
+			"connect": "Connect Midtrans"
 		}
 	},
 	"images": {

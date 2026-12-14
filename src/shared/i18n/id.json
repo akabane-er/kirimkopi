@@ -3,7 +3,9 @@
 		"langSwitch": "Bahasa / Language",
 		"themeToggle": "Ganti mode terang/gelap",
 		"notFound": "Halaman tidak ditemukan",
-		"close": "Tutup"
+		"close": "Tutup",
+		"copy": "Salin",
+		"copied": "Disalin"
 	},
 	"public": {
 		"notAccepting": {
@@ -97,8 +99,6 @@
 			"paymentMethodHint": "Aktifkan juga QRIS di dashboard Midtrans. Pendukung memindainya dengan aplikasi bank atau e-wallet apa saja.",
 			"webhook": "URL notifikasi pembayaran (webhook)",
 			"webhookHint": "Tempel di Midtrans → Settings → Payment → Notification URL. Tanpa ini status tip tidak akan berubah menjadi Dibayar.",
-			"copy": "Salin",
-			"copied": "Disalin",
 			"test": "Uji koneksi",
 			"testHint": "Kami memeriksa key ke Midtrans tanpa membuat transaksi.",
 			"testing": "Menghubungi Midtrans {{mode}}…",
@@ -116,6 +116,66 @@
 			"skipBody": "Halamanmu tetap bisa disiapkan, tapi pendukung akan melihat \"Belum menerima tip\" sampai Midtrans terhubung. Kamu bisa menghubungkannya kapan saja di Admin → Integrasi.",
 			"fillNow": "Isi sekarang",
 			"skipConfirm": "Lewati"
+		},
+		"profile": {
+			"pageTitle": "Profil — Setup KirimKopi",
+			"title": "Kenalkan dirimu",
+			"body": "Ini yang dilihat pendukungmu. Semua bisa diubah nanti di admin.",
+			"name": "Nama tampilan",
+			"nameRequired": "Isi nama tampilanmu.",
+			"nameDefault": "Ganti \"Creator\" dengan namamu sendiri.",
+			"bio": "Bio",
+			"bioTooLong_one": "Kelebihan {{count}} karakter.",
+			"bioTooLong_other": "Kelebihan {{count}} karakter.",
+			"price": "Harga per kopi",
+			"priceHint": "Antara Rp5.000 dan Rp1.000.000.",
+			"priceRange": "Harga harus antara Rp5.000 dan Rp1.000.000.",
+			"coffees_one": "{{count}} kopi",
+			"coffees_other": "{{count}} kopi",
+			"locale": "Bahasa bawaan halaman",
+			"localeHint": "Pengunjung tetap bisa mengganti bahasa.",
+			"accent": "Warna aksen",
+			"presets": "Warna siap pakai",
+			"swatch": {
+				"kayuManis": "Kayu manis",
+				"gulaAren": "Gula aren",
+				"pandan": "Pandan",
+				"laut": "Laut",
+				"talas": "Talas",
+				"rosela": "Rosela"
+			},
+			"pickOwn": "Pilih warna sendiri",
+			"hex": "Kode warna hex",
+			"hexFormat": "Pakai format #rrggbb, misalnya #b4532a.",
+			"previewLabel": "Pratinjau terang dan gelap",
+			"previewButton": "Kirim kopi",
+			"contrast": "Kontras",
+			"ratio": {
+				"button": "Tombol",
+				"linkLight": "Tautan terang",
+				"linkDark": "Tautan gelap"
+			},
+			"contrastOk": "Semua teks lolos WCAG AA.",
+			"adjustedTitle": "Warnamu kami sesuaikan sedikit",
+			"fillAdjusted": "Isi tombol digeser agar teksnya tetap terbaca.",
+			"inkShifted": "Warna tautan digeser agar terbaca di latar terang atau gelap.",
+			"lowPresence": "Warna ini nyaris tak terlihat di salah satu tema. Coba warna yang lebih kuat.",
+			"finish": "Selesai & buka admin",
+			"saving": "Menyimpan…"
+		},
+		"done": {
+			"pageTitle": "Selesai — Setup KirimKopi",
+			"title": "Halamanmu siap, {{name}}!",
+			"body": "Bagikan tautannya dan mulai terima kopi.",
+			"bodySkipped": "Halamanmu sudah tayang, tapi belum bisa menerima pembayaran sampai Midtrans terhubung.",
+			"admin": "Akun admin <b>{{email}}</b> dibuat",
+			"midtrans": "Midtrans terhubung ({{mode}})",
+			"midtransSkipped": "Midtrans belum terhubung, jadi tombol kirim kopi belum aktif.",
+			"profile": "Profil disimpan, {{price}} per kopi",
+			"link": "Tautan halamanmu",
+			"view": "Lihat halamanku",
+			"openAdmin": "Buka admin",
+			"connect": "Hubungkan Midtrans"
 		}
 	},
 	"images": {

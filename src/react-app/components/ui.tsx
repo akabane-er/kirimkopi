@@ -1,5 +1,6 @@
 // Small primitives rebuilt from docs/design/base.css with utilities.
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./Icon";
 import { INPUT } from "./classes";
 
@@ -105,6 +106,37 @@ export function RevealInput({
 				className="absolute top-0 right-0 inline-grid size-tap place-items-center rounded-full hover:bg-surface-sunken"
 			>
 				<Icon name={reveal ? "eye-off" : "eye"} />
+			</button>
+		</div>
+	);
+}
+
+/** A read-only value with a copy button, e.g. the webhook URL. `labelId` names the visible label. */
+export function CopyField({ labelId, value }: { labelId: string; value: string }) {
+	const { t } = useTranslation();
+	const [copied, setCopied] = useState(false);
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(value);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			// No clipboard access: the value stays on screen to select by hand.
+		}
+	}
+	return (
+		<div
+			aria-labelledby={labelId}
+			className={`flex min-w-0 overflow-hidden rounded-md border bg-surface-sunken ${copied ? "border-success" : "border-strong"}`}
+		>
+			<code className="min-w-0 flex-1 self-center overflow-x-auto px-3 py-2 font-mono text-sm whitespace-nowrap">{value}</code>
+			<button
+				type="button"
+				onClick={copy}
+				className="inline-flex min-h-tap flex-none items-center gap-1.5 border-l border-strong px-3 text-sm font-semibold hover:bg-surface"
+			>
+				<Icon name={copied ? "check" : "copy"} className="size-4" />
+				<span aria-live="polite">{t(copied ? "common.copied" : "common.copy")}</span>
 			</button>
 		</div>
 	);

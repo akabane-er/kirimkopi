@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, INPUT, JSON_HEADERS } from "./components/classes";
-import { Alert, Field, Logo, RevealInput, Spinner } from "./components/ui";
-import { formatDateTime, type Lang } from "../shared/format";
+import { ImageUploads } from "./components/ImageUploads";
+import { Alert, CopyField, Field, Logo, RevealInput, Spinner } from "./components/ui";
+import { accentVars, kkAccent } from "../shared/accent";
+import { formatDateTime, formatRupiah, type Lang } from "../shared/format";
 import { isSandboxKey, looksLikeServerKey, type MidtransMode } from "../shared/midtrans";
+import {
+	ACCENT_PRESETS,
+	BIO_MAX,
+	checkProfile,
+	DEFAULT_PROFILE,
+	NAME_MAX,
+	PRICE_MIN,
+	type Profile,
+	type ProfileField,
+} from "../shared/profile";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 
 const STEPS = ["admin", "midtrans", "profile"] as const;
@@ -42,7 +54,7 @@ function Stepper({ current }: { current: number }) {
 	);
 }
 
-function Wizard({ step, children }: { step: number; children: ReactNode }) {
+function Wizard({ step, wide = false, children }: { step: number; wide?: boolean; children: ReactNode }) {
 	const { t } = useTranslation();
 	return (
 		<div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
@@ -53,8 +65,10 @@ function Wizard({ step, children }: { step: number; children: ReactNode }) {
 				<LangSwitch />
 				<ThemeToggle />
 			</header>
-			<main className="mx-auto grid w-full max-w-160 content-start gap-5 px-gutter pt-2 pb-12 lg:pt-6">
-				<Stepper current={step} />
+			<main className={`mx-auto grid w-full content-start gap-5 px-gutter pt-2 pb-12 lg:pt-6 ${wide ? "max-w-256" : "max-w-160"}`}>
+				<div className="mx-auto w-full max-w-160">
+					<Stepper current={step} />
+				</div>
 				{children}
 			</main>
 			<footer className="px-gutter pt-4 pb-6 text-center text-xs text-muted">{t("setup.footer")}</footer>
@@ -217,7 +231,7 @@ type TestState = { kind: "idle" | "testing" | "unauthorized" | "unreachable" } |
 const MODES: MidtransMode[] = ["sandbox", "production"];
 
 /** Step 2, from docs/design/screens/setup/step-2-midtrans.html. QRIS is the only payment method. */
-function StepMidtrans({ onDone }: { onDone: () => void }) {
+function StepMidtrans({ onDone }: { onDone: (mode: MidtransMode | null) => void }) {
 	const { t, i18n } = useTranslation();
 	const [mode, setMode] = useState<MidtransMode>("sandbox");
 	const [serverKey, setServerKey] = useState("");
@@ -227,7 +241,6 @@ function StepMidtrans({ onDone }: { onDone: () => void }) {
 	const [test, setTest] = useState<TestState>({ kind: "idle" });
 	const [busy, setBusy] = useState(false);
 	const [saveFailed, setSaveFailed] = useState(false);
-	const [copied, setCopied] = useState(false);
 	const skip = useRef<HTMLDialogElement>(null);
 
 	const webhook = `${location.origin}/api/midtrans/notification`;
@@ -275,21 +288,11 @@ function StepMidtrans({ onDone }: { onDone: () => void }) {
 				body: JSON.stringify({ mode, serverKey, clientKey }),
 			});
 			if (!res.ok) throw new Error(String(res.status));
-			onDone();
+			onDone(mode);
 		} catch {
 			setSaveFailed(true);
 		} finally {
 			setBusy(false);
-		}
-	}
-
-	async function copy() {
-		try {
-			await navigator.clipboard.writeText(webhook);
-			setCopied(true);
-			setTimeout(() => setCopied(false), 2000);
-		} catch {
-			// No clipboard access: the URL stays on screen to select by hand.
 		}
 	}
 
@@ -372,20 +375,7 @@ function StepMidtrans({ onDone }: { onDone: () => void }) {
 				<span id="webhook-label" className="text-sm font-semibold">
 					{t("setup.midtrans.webhook")}
 				</span>
-				<div
-					aria-labelledby="webhook-label"
-					className={`flex min-w-0 overflow-hidden rounded-md border bg-surface-sunken ${copied ? "border-success" : "border-strong"}`}
-				>
-					<code className="min-w-0 flex-1 self-center overflow-x-auto px-3 py-2 font-mono text-sm whitespace-nowrap">{webhook}</code>
-					<button
-						type="button"
-						onClick={copy}
-						className="inline-flex min-h-tap flex-none items-center gap-1.5 border-l border-strong px-3 text-sm font-semibold hover:bg-surface"
-					>
-						<Icon name={copied ? "check" : "copy"} className="size-4" />
-						<span aria-live="polite">{t(copied ? "setup.midtrans.copied" : "setup.midtrans.copy")}</span>
-					</button>
-				</div>
+				<CopyField labelId="webhook-label" value={webhook} />
 				<p className="text-sm text-muted">{t("setup.midtrans.webhookHint")}</p>
 			</div>
 
@@ -473,7 +463,7 @@ function StepMidtrans({ onDone }: { onDone: () => void }) {
 					<button type="button" onClick={() => skip.current?.close()} className={`${BTN_SECONDARY} max-[479px]:w-full`}>
 						{t("setup.midtrans.fillNow")}
 					</button>
-					<button type="button" onClick={onDone} className={`${BTN_PRIMARY} max-[479px]:w-full`}>
+					<button type="button" onClick={() => onDone(null)} className={`${BTN_PRIMARY} max-[479px]:w-full`}>
 						{t("setup.midtrans.skipConfirm")}
 						<Icon name="arrow-right" />
 					</button>
@@ -483,27 +473,392 @@ function StepMidtrans({ onDone }: { onDone: () => void }) {
 	);
 }
 
-type Status = { admin: boolean; session: boolean; midtrans: boolean; done: boolean };
+const COUNTER = "text-xs text-muted tabular-nums data-[over=true]:font-bold data-[over=true]:text-danger";
+const initials = (name: string) =>
+	name
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((w) => w[0].toUpperCase())
+		.join("") || "?";
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** The light and dark mini creator pages that show the accent live. */
+function AccentPreview({ profile }: { profile: Profile }) {
+	const { t } = useTranslation();
+	const vars = accentVars(kkAccent(profile.accent)!) as React.CSSProperties;
+	return (
+		<div aria-label={t("setup.profile.previewLabel")} role="group" className="grid grid-cols-2 gap-3">
+			{(["light", "dark"] as const).map((theme) => (
+				<div key={theme} data-theme={theme} style={vars} className="overflow-hidden rounded-lg border border-border bg-bg text-xs text-text shadow-sm">
+					<div className="h-12 bg-linear-135 from-accent-soft-strong to-accent-soft" />
+					<div className="grid gap-2 px-3 pb-3">
+						<span className="-mt-5 grid size-8 place-items-center rounded-full bg-accent-soft font-bold text-accent-ink ring-3 ring-bg">
+							{initials(profile.name)}
+						</span>
+						<span className="truncate font-display text-sm font-heading">{profile.name || "Creator"}</span>
+						<div className="flex gap-1">
+							{[1, 3, 5].map((n) => (
+								<span
+									key={n}
+									className={`flex-1 rounded-sm border p-1 text-center font-bold ${n === 3 ? "border-accent-ink bg-accent-soft" : "border-border bg-surface"}`}
+								>
+									{n}
+								</span>
+							))}
+						</div>
+						<span className="block rounded-full bg-accent p-2 text-center font-bold text-on-accent">{t("setup.profile.previewButton")}</span>
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+/** Step 3, from docs/design/screens/setup/step-3-profile.html. Social links are left for page settings. */
+function StepProfile({ onDone }: { onDone: (profile: Profile) => void }) {
+	const { t } = useTranslation();
+	const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+	const [hex, setHex] = useState(DEFAULT_PROFILE.accent); // the text box, which may be half-typed
+	const [priceText, setPriceText] = useState(PRICE_MIN.toLocaleString("id-ID"));
+	const [errors, setErrors] = useState<ProfileField[]>([]);
+	const [busy, setBusy] = useState(false);
+	const [saveFailed, setSaveFailed] = useState(false);
+
+	const set = <K extends keyof Profile>(key: K, value: Profile[K]) => {
+		setProfile((p) => ({ ...p, [key]: value }));
+		setErrors((e) => e.filter((f) => f !== key)); // an edited field drops its error until the next submit
+	};
+	const pickAccent = (value: string) => {
+		setHex(value);
+		setErrors((e) => e.filter((f) => f !== "accent"));
+		if (HEX.test(value)) set("accent", value.toLowerCase());
+	};
+	const accent = kkAccent(profile.accent)!;
+	const hexInvalid = !HEX.test(hex);
+	const shifted = accent.warnings.some((w) => w.startsWith("ink_shifted"));
+	const faint = accent.warnings.some((w) => w.startsWith("low_presence"));
+
+	async function save(e: FormEvent) {
+		e.preventDefault();
+		const { fields } = checkProfile({ ...profile });
+		if (hexInvalid && !fields.includes("accent")) fields.push("accent");
+		setErrors(fields);
+		if (fields.length) return;
+		setBusy(true);
+		setSaveFailed(false);
+		try {
+			const res = await fetch("/api/setup/profile", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(profile) });
+			if (!res.ok) throw new Error(String(res.status));
+			onDone(checkProfile({ ...profile }).profile);
+		} catch {
+			setSaveFailed(true);
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	const has = (f: ProfileField) => errors.includes(f);
+	const invalid = (f: ProfileField) => (has(f) ? true : undefined);
+	const nameError = !has("name")
+		? undefined
+		: profile.name.trim().toLowerCase() === "creator"
+			? t("setup.profile.nameDefault")
+			: t("setup.profile.nameRequired");
+	const bioOver = profile.bio.trim().length - BIO_MAX;
+
+	return (
+		<form onSubmit={save} noValidate className={CARD}>
+			<title>{t("setup.profile.pageTitle")}</title>
+			<CardHeader step={3} title={t("setup.profile.title")} body={t("setup.profile.body")} />
+			{errors.length > 0 && <Alert tone="danger" icon="alert" title={t("setup.admin.invalid", { count: errors.length })} />}
+			{saveFailed && (
+				<Alert tone="danger" icon="x-circle">
+					{t("setup.midtrans.saveError")}
+				</Alert>
+			)}
+
+			<div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6">
+				<div className="grid gap-6">
+					<Field
+						id="name"
+						label={
+							<span className="flex justify-between gap-2">
+								{t("setup.profile.name")}
+								<span className={COUNTER}>
+									{profile.name.length}/{NAME_MAX}
+								</span>
+							</span>
+						}
+						error={nameError}
+					>
+						<input
+							id="name"
+							value={profile.name}
+							onChange={(e) => set("name", e.target.value)}
+							maxLength={NAME_MAX}
+							autoComplete="name"
+							aria-invalid={invalid("name")}
+							aria-describedby={has("name") ? "name-err" : undefined}
+							className={INPUT}
+						/>
+					</Field>
+					<Field
+						id="bio"
+						label={
+							<span className="flex justify-between gap-2">
+								<span>
+									{t("setup.profile.bio")} <span className="font-normal text-muted">{t("images.optional")}</span>
+								</span>
+								<span className={COUNTER} data-over={bioOver > 0}>
+									{profile.bio.trim().length}/{BIO_MAX}
+								</span>
+							</span>
+						}
+						error={has("bio") ? t("setup.profile.bioTooLong", { count: bioOver }) : undefined}
+					>
+						<textarea
+							id="bio"
+							rows={3}
+							value={profile.bio}
+							onChange={(e) => set("bio", e.target.value)}
+							aria-invalid={invalid("bio")}
+							aria-describedby={has("bio") ? "bio-err" : undefined}
+							className={`${INPUT} min-h-24 resize-y`}
+						/>
+					</Field>
+					<ImageUploads />
+					<Field id="price" label={t("setup.profile.price")} hint={t("setup.profile.priceHint")} error={has("price") ? t("setup.profile.priceRange") : undefined}>
+						<div className="flex overflow-hidden rounded-md border border-strong bg-surface focus-within:border-focus focus-within:shadow-focus data-[invalid=true]:border-danger" data-invalid={has("price")}>
+							<span className="flex items-center bg-surface-sunken px-3 font-semibold text-muted">Rp</span>
+							<input
+								id="price"
+								inputMode="numeric"
+								value={priceText}
+								onChange={(e) => {
+									const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
+									setPriceText(digits ? Number(digits).toLocaleString("id-ID") : "");
+									set("price", digits ? Number(digits) : NaN);
+								}}
+								aria-invalid={invalid("price")}
+								aria-describedby={has("price") ? "price-err" : "price-hint"}
+								className="min-h-tap w-full min-w-0 bg-transparent px-3 py-2 text-base tabular-nums outline-none"
+							/>
+						</div>
+					</Field>
+					<div aria-live="polite" className="-mt-4 grid grid-cols-3 gap-2">
+						{[1, 3, 5].map((n) => (
+							<div key={n} className="rounded-md bg-surface-sunken p-2 text-center text-xs text-muted">
+								{t("setup.profile.coffees", { count: n })}
+								<strong className="block text-sm text-text tabular-nums">
+									{Number.isInteger(profile.price) ? formatRupiah(n * profile.price) : "–"}
+								</strong>
+							</div>
+						))}
+					</div>
+					<fieldset className="grid gap-1.5">
+						<legend className="mb-1.5 text-sm font-semibold">{t("setup.profile.locale")}</legend>
+						<div className="flex flex-wrap gap-5">
+							{(["id", "en"] as const).map((l) => (
+								<label key={l} className="flex min-h-tap cursor-pointer items-center gap-3">
+									<input
+										type="radio"
+										name="locale"
+										checked={profile.locale === l}
+										onChange={() => set("locale", l)}
+										className="size-5 accent-accent"
+									/>
+									<span className="font-semibold">{l === "id" ? "Bahasa Indonesia" : "English"}</span>
+								</label>
+							))}
+						</div>
+						<p className="text-sm text-muted">{t("setup.profile.localeHint")}</p>
+					</fieldset>
+				</div>
+
+				<aside className="grid gap-4 lg:sticky lg:top-6">
+					<fieldset className="grid gap-2">
+						<legend className="mb-1.5 text-sm font-semibold">{t("setup.profile.accent")}</legend>
+						<div role="group" aria-label={t("setup.profile.presets")} className="grid grid-cols-6 gap-1">
+							{ACCENT_PRESETS.map(([key, color]) => (
+								<button
+									key={color}
+									type="button"
+									onClick={() => pickAccent(color)}
+									aria-pressed={profile.accent === color}
+									aria-label={`${t(`setup.profile.swatch.${key}`)} ${color}`}
+									style={{ background: color }}
+									className="aspect-square w-full rounded-full shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--kk-color-text)_18%,transparent)] aria-pressed:shadow-[0_0_0_2px_var(--kk-color-surface),0_0_0_4px_var(--kk-color-text)]"
+								/>
+							))}
+						</div>
+						<div className="flex items-center gap-2">
+							<input
+								type="color"
+								value={profile.accent}
+								onChange={(e) => pickAccent(e.target.value)}
+								aria-label={t("setup.profile.pickOwn")}
+								className="size-tap flex-none cursor-pointer rounded-md border border-strong bg-surface p-0.5"
+							/>
+							<input
+								id="accent"
+								value={hex}
+								onChange={(e) => pickAccent(e.target.value.trim())}
+								maxLength={7}
+								spellCheck={false}
+								aria-label={t("setup.profile.hex")}
+								aria-invalid={hexInvalid || undefined}
+								aria-describedby={hexInvalid ? "accent-err" : undefined}
+								className={`${INPUT} font-mono lowercase`}
+							/>
+						</div>
+						{hexInvalid && (
+							<p id="accent-err" className="flex items-start gap-1.5 text-sm font-medium text-danger">
+								<Icon name="alert" className="mt-0.5 size-4 flex-none" />
+								{t("setup.profile.hexFormat")}
+							</p>
+						)}
+					</fieldset>
+					<AccentPreview profile={profile} />
+					<div aria-label={t("setup.profile.contrast")} role="group" className="flex flex-wrap gap-1.5">
+						{(
+							[
+								["button", accent.ratios.onFill],
+								["linkLight", accent.ratios.inkLight],
+								["linkDark", accent.ratios.inkDark],
+							] as const
+						).map(([key, ratio]) => (
+							<span key={key} className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-muted">
+								{t(`setup.profile.ratio.${key}`)} <b className="text-text tabular-nums">{ratio.toFixed(1)}:1</b>
+							</span>
+						))}
+					</div>
+					{accent.warnings.length === 0 ? (
+						<p className="flex items-start gap-1.5 text-sm text-muted">
+							<Icon name="check-circle" className="mt-0.5 size-4 flex-none text-success" />
+							{t("setup.profile.contrastOk")}
+						</p>
+					) : (
+						<div role="status" className="flex items-start gap-3 rounded-lg border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning">
+							<Icon name="alert" className="mt-px size-5 flex-none" />
+							<div className="grid gap-1">
+								<p className="font-bold">{t("setup.profile.adjustedTitle")}</p>
+								{accent.warnings.includes("fill_adjusted") && <p>{t("setup.profile.fillAdjusted")}</p>}
+								{shifted && <p>{t("setup.profile.inkShifted")}</p>}
+								{faint && <p>{t("setup.profile.lowPresence")}</p>}
+							</div>
+						</div>
+					)}
+				</aside>
+			</div>
+
+			<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+				<button type="submit" disabled={busy} aria-busy={busy} className={`${BTN_PRIMARY} max-[479px]:w-full`}>
+					{busy && <Spinner />}
+					{t(busy ? "setup.profile.saving" : "setup.profile.finish")}
+					{!busy && <Icon name="check" />}
+				</button>
+			</div>
+		</form>
+	);
+}
+
+/** Step 4, from docs/design/screens/setup/step-4-done.html. */
+function StepDone({ profile, midtrans }: { profile: Profile; midtrans: MidtransMode | null }) {
+	const { t } = useTranslation();
+	const [email, setEmail] = useState("");
+	useEffect(() => {
+		fetch("/api/admin/account")
+			.then((res) => res.json())
+			.then((a: { email: string }) => setEmail(a.email), () => {});
+	}, []);
+	const ok = <Icon name="check-circle" className="mt-px size-5 flex-none text-success" />;
+	const item = "flex items-start gap-3 rounded-md bg-surface-sunken p-3 text-sm";
+
+	return (
+		<section aria-labelledby="done-title" className={CARD}>
+			<title>{t("setup.done.pageTitle")}</title>
+			<div className="grid justify-items-center gap-3 text-center">
+				<span aria-hidden="true" className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
+					<Icon name="check-circle" className="size-10" />
+				</span>
+				<h1 id="done-title" className="text-2xl sm:text-3xl">
+					{t("setup.done.title", { name: profile.name.split(/\s+/)[0] })}
+				</h1>
+				<p className="text-muted">{t(midtrans ? "setup.done.body" : "setup.done.bodySkipped")}</p>
+			</div>
+			<ul role="list" className="grid gap-2">
+				<li className={item}>
+					{ok}
+					<span>
+						<Trans i18nKey="setup.done.admin" values={{ email }} components={{ b: <b /> }} />
+					</span>
+				</li>
+				{midtrans ? (
+					<li className={item}>
+						{ok}
+						<span>{t("setup.done.midtrans", { mode: t(`setup.midtrans.modeName.${midtrans}`) })}</span>
+					</li>
+				) : (
+					<li className={item}>
+						<Icon name="alert" className="mt-px size-5 flex-none text-warning" />
+						<span>{t("setup.done.midtransSkipped")}</span>
+					</li>
+				)}
+				<li className={item}>
+					{ok}
+					<span>{t("setup.done.profile", { price: formatRupiah(profile.price) })}</span>
+				</li>
+			</ul>
+			<div className="grid gap-1.5">
+				<span id="url-label" className="text-sm font-semibold">
+					{t("setup.done.link")}
+				</span>
+				<CopyField labelId="url-label" value={location.origin} />
+			</div>
+			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+				<Link to="/" className={`${BTN_SECONDARY} max-[479px]:w-full`}>
+					<Icon name="external" className="size-4" />
+					{t("setup.done.view")}
+				</Link>
+				{/* shortcut: "Connect Midtrans" opens the admin placeholder until AKA-45 builds Integrations. */}
+				<Link to={midtrans ? "/admin" : "/admin/integrations"} className={`${BTN_PRIMARY} ml-auto max-[479px]:w-full`}>
+					{t(midtrans ? "setup.done.openAdmin" : "setup.done.connect")}
+					<Icon name="arrow-right" />
+				</Link>
+			</div>
+		</section>
+	);
+}
+
+type Status = { admin: boolean; session: boolean; midtrans: MidtransMode | null; done: boolean };
 
 /** /setup. Step 1 until an admin exists; after that only the logged-in admin sees the later steps. */
 export function Setup() {
-	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const [status, setStatus] = useState<Status | null>(null);
 	// shortcut: a skipped step 2 is only remembered until reload, which shows step 2 again.
 	const [pastMidtrans, setPastMidtrans] = useState(false);
+	const [finished, setFinished] = useState<Profile | null>(null);
 
 	useEffect(() => {
 		fetch("/api/setup/status")
 			.then((res) => res.json())
 			.then(setStatus);
 	}, []);
-	const away = !status ? null : status.admin && !status.session ? "/admin/login" : status.done ? "/admin" : null;
+	const away = !status || finished ? null : status.admin && !status.session ? "/admin/login" : status.done ? "/admin" : null;
 	useEffect(() => {
 		if (away) navigate(away, { replace: true });
 	}, [away, navigate]);
 
 	if (!status || away) return null;
+	if (finished) {
+		return (
+			<Wizard step={4}>
+				<StepDone profile={finished} midtrans={status.midtrans} />
+			</Wizard>
+		);
+	}
 	if (!status.admin) {
 		return (
 			<Wizard step={1}>
@@ -514,16 +869,18 @@ export function Setup() {
 	if (!status.midtrans && !pastMidtrans) {
 		return (
 			<Wizard step={2}>
-				<StepMidtrans onDone={() => setPastMidtrans(true)} />
+				<StepMidtrans
+					onDone={(mode) => {
+						setStatus({ ...status, midtrans: mode });
+						setPastMidtrans(true);
+					}}
+				/>
 			</Wizard>
 		);
 	}
-	// shortcut: placeholder for step 3 until AKA-36 builds the profile step.
 	return (
-		<Wizard step={3}>
-			<section className={CARD}>
-				<CardHeader step={3} title={t("setup.steps.profile")} />
-			</section>
+		<Wizard step={3} wide>
+			<StepProfile onDone={setFinished} />
 		</Wizard>
 	);
 }

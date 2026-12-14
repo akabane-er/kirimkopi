@@ -33,7 +33,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("GET /api/setup/status", () => {
 	it("reports whether an admin exists and whether this visitor is logged in", async () => {
 		const status = async (init?: RequestInit) => (await call("/api/setup/status", init)).json();
-		const rest = { midtrans: false, done: false };
+		const rest = { midtrans: null, done: false };
 		expect(await status()).toEqual({ admin: false, session: false, ...rest });
 		const cookie = sessionFrom(await claim(GOOD));
 		expect(await status()).toEqual({ admin: true, session: false, ...rest });
@@ -156,7 +156,7 @@ describe("step 2: Midtrans", () => {
 		expect(JSON.stringify(saved)).not.toContain(SERVER_KEY);
 		expect(await decrypt((await keys(env)).serverKey, saved.server_key_enc)).toBe(SERVER_KEY);
 		const status = await (await call("/api/setup/status", withCookie(cookie))).text();
-		expect(JSON.parse(status)).toMatchObject({ midtrans: true });
+		expect(JSON.parse(status)).toMatchObject({ midtrans: "sandbox" });
 		expect(status).not.toContain("server");
 	});
 
@@ -167,5 +167,48 @@ describe("step 2: Midtrans", () => {
 		const bad = await send("PUT", "/api/setup/midtrans", cookie, { mode: "live", serverKey: " " });
 		expect(await bad.json()).toEqual({ error: "invalid", fields: ["mode", "serverKey", "clientKey"] });
 		expect(await getSetting(env.DB, "midtrans")).toBeNull();
+	});
+});
+
+describe("step 3: profile", () => {
+	const PROFILE = { name: " Sekar Ayu ", bio: "Ilustrator.", accent: "#2F7A4F", price: 15_000, locale: "en" };
+	const put = (cookie: string | null, body: object) =>
+		call("/api/setup/profile", {
+			method: "PUT",
+			headers: { ...JSON_HEADERS, ...(cookie && withCookie(cookie).headers) },
+			body: JSON.stringify(body),
+		});
+
+	it("needs a session", async () => {
+		await claim(GOOD);
+		expect((await put(null, PROFILE)).status).toBe(401);
+	});
+
+	it("saves the profile normalised, finishes setup, and then closes", async () => {
+		const cookie = sessionFrom(await claim(GOOD));
+		expect((await put(cookie, PROFILE)).status).toBe(200);
+		expect(await getSetting(env.DB, "profile")).toEqual({
+			name: "Sekar Ayu",
+			bio: "Ilustrator.",
+			accent: "#2f7a4f",
+			price: 15_000,
+			locale: "en",
+		});
+		expect(await (await call("/api/setup/status", withCookie(cookie))).json()).toMatchObject({ done: true });
+		expect((await put(cookie, PROFILE)).status).toBe(409);
+	});
+
+	it("checks every field, and keeps setup open when one is wrong", async () => {
+		const cookie = sessionFrom(await claim(GOOD));
+		const fields = async (body: object) => (await (await put(cookie, body)).json<{ fields: string[] }>()).fields;
+		expect(await fields({})).toEqual(["name", "accent", "price", "locale"]);
+		expect(await fields({ ...PROFILE, name: "creator" })).toEqual(["name"]);
+		expect(await fields({ ...PROFILE, name: "x".repeat(51) })).toEqual(["name"]);
+		expect(await fields({ ...PROFILE, bio: "x".repeat(501) })).toEqual(["bio"]);
+		expect(await fields({ ...PROFILE, accent: "red" })).toEqual(["accent"]);
+		for (const price of [4_999, 1_000_001, 5_000.5, "5000"]) expect(await fields({ ...PROFILE, price })).toEqual(["price"]);
+		expect(await fields({ ...PROFILE, locale: "fr" })).toEqual(["locale"]);
+		expect((await put(cookie, { ...PROFILE, price: 5_000 })).status).toBe(200);
+		expect((await put(cookie, { ...PROFILE, price: 1_000_000 })).status).toBe(409); // already done
 	});
 });

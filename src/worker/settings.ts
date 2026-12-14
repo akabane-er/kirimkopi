@@ -1,5 +1,6 @@
 // The settings table: one JSON value per key.
 import type { MidtransMode } from "../shared/midtrans";
+import type { Profile } from "../shared/profile";
 
 export interface MidtransSettings {
 	mode: MidtransMode;
@@ -12,6 +13,7 @@ interface Settings {
 	midtrans: MidtransSettings;
 	/** Set when the wizard finishes; the /api/setup routes close after that. */
 	setup_done: true;
+	profile: Profile;
 	/** IMAGES keys, served from /img/:key. */
 	avatar: string;
 	cover: string;
