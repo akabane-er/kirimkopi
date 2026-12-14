@@ -47,7 +47,7 @@ All paths are relative to `screens/`. Each file lists its states in `data-states
 | `login.html` | `/admin/login` | default · wrong · rate-limited · submitting · logged-out |
 | `dashboard.html` | `/admin` | default · loading · empty · error · not-accepting |
 | `tips.html` | `/admin/tips` | default · filtered · loading · empty · empty-filtered · error · export (CSV dialog) · exporting |
-| `page-settings.html` | `/admin/page` | default · unsaved (save bar) · invalid · accent-warning · upload-error · saving · saved · loading · error. Covers profile, accent, price per coffee, tip limits and default language. |
+| `page-settings.html` | `/admin/page` | default · unsaved (save bar) · invalid · accent-warning · upload-error · saving · saved · loading · error. Covers profile, accent, price per coffee and default language. Tip limits are fixed, not settings (see `TipBox`). |
 | `integrations.html` | `/admin/integrations` | default · midtrans-missing · disconnect-confirm · loading · error. Midtrans only. |
 | `account.html` | `/admin/account` | default · wrong-password · invalid · saving · saved |
 
@@ -156,7 +156,7 @@ These are props-level contracts, not code. The visual reference is the matching 
 |---|---|---|
 | `CreatorHeader` | `coverUrl?`, `avatarUrl?`, `displayName`, `bio`, `socialLinks[{kind,url}]` | Without an upload, the cover is a gradient with a bean pattern. Floating `LangSwitch` + `ThemeToggle` sit on the cover. |
 | `SocialLink` | `kind` (website · instagram · youtube · x · tiktok · twitch · github · facebook · threads · other), `url` | Our own simplified glyphs (`kk-s-*`). |
-| `TipBox` | `pricePerCoffee`, `coffeeOptions [1,3,5]`, `minAmount`, `maxAmount`, `messageMaxLength`, `acceptingTips`, `state`: idle · submitting · error | Total line + submit "Kirim N kopi · Rp…". Shows `NotAcceptingTips` when `acceptingTips` is false. |
+| `TipBox` | `pricePerCoffee`, `coffeeOptions [1,3,5]`, `acceptingTips`, `state`: idle · submitting · error | Total line + submit "Kirim N kopi · Rp…". Shows `NotAcceptingTips` when `acceptingTips` is false. Fixed limits, not settings: any amount Rp5.000–Rp10.000.000 (the QRIS limit), message up to 200 characters. |
 | `CoffeePicker` | `options`, `value`, `price`, `onChange` | `radiogroup`. Selected = accent border + soft fill + check dot. Tiles show at most 3 cups. Typing a custom amount deselects the options. |
 | `CustomAmount` | `value`, `min`, `max` | Typing deselects the coffee options. Out-of-range amounts show an inline error and disable submit. |
 | `NotAcceptingTips` | – | Replaces the form. |
