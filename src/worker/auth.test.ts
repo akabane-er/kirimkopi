@@ -113,3 +113,59 @@ describe("POST /api/admin/logout", () => {
 		expect(res.headers.get("set-cookie")).toMatch(/kk_session=;.*Max-Age=0/);
 	});
 });
+
+describe("PUT /api/admin/account", () => {
+	const put = (cookie: string, body: unknown) =>
+		call("/api/admin/account", {
+			method: "PUT",
+			headers: { ...JSON_HEADERS, cookie: `${SESSION_COOKIE}=${cookie}` },
+			body: JSON.stringify(body),
+		});
+
+	it("needs a session", async () => {
+		const res = await call("/api/admin/account", { method: "PUT", headers: JSON_HEADERS, body: "{}" });
+		expect(res.status).toBe(401);
+	});
+
+	it("changes the password, keeps this session and logs out the others", async () => {
+		const mine = sessionFrom(await login(EMAIL, PASSWORD));
+		const other = sessionFrom(await login(EMAIL, PASSWORD));
+		const res = await put(mine, { email: EMAIL, password: "kopi-tubruk-panas", currentPassword: PASSWORD });
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({ email: EMAIL, loggedOutOthers: true });
+
+		expect((await account(other)).status).toBe(401);
+		expect((await account(mine)).status).toBe(401); // the old cookie value is dead too...
+		expect((await account(sessionFrom(res))).status).toBe(200); // ...but the response re-issued it
+		expect((await login(EMAIL, PASSWORD)).status).toBe(401);
+		expect((await login(EMAIL, "kopi-tubruk-panas")).status).toBe(200);
+	});
+
+	it("changes only the email when the new password is blank, without logging anyone out", async () => {
+		const mine = sessionFrom(await login(EMAIL, PASSWORD));
+		const other = sessionFrom(await login(EMAIL, PASSWORD));
+		const res = await put(mine, { email: " Ayu@Example.com ", password: "", currentPassword: PASSWORD });
+		expect(await res.json()).toEqual({ email: "ayu@example.com", loggedOutOthers: false });
+		expect(res.headers.get("set-cookie")).toBeNull();
+		expect(await (await account(other)).json()).toEqual({ email: "ayu@example.com" });
+		expect((await login("ayu@example.com", PASSWORD)).status).toBe(200);
+	});
+
+	it("changes nothing with a wrong current password, and counts it as a failed login", async () => {
+		const mine = sessionFrom(await login(EMAIL, PASSWORD));
+		const res = await put(mine, { email: "x@example.com", password: "kopi-tubruk-panas", currentPassword: "nope" });
+		expect(res.status).toBe(403);
+		expect(await res.json()).toEqual({ error: "wrong_password", attemptsLeft: 4 });
+		expect(await (await account(mine)).json()).toEqual({ email: EMAIL });
+		for (let i = 0; i < 3; i++) await put(mine, { email: EMAIL, currentPassword: "nope" });
+		expect((await put(mine, { email: EMAIL, currentPassword: "nope" })).status).toBe(429);
+		expect((await put(mine, { email: EMAIL, currentPassword: PASSWORD })).status).toBe(429);
+	});
+
+	it("lists every invalid field", async () => {
+		const mine = sessionFrom(await login(EMAIL, PASSWORD));
+		const res = await put(mine, { email: "nope", password: "kopi" });
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: "invalid", fields: ["email", "password", "currentPassword"] });
+	});
+});

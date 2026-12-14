@@ -32,6 +32,24 @@
 			"lockedBody": "Coba lagi dalam {{count}} menit.",
 			"error": "Gagal masuk. Periksa koneksimu dan coba lagi.",
 			"forgot": "Lupa kata sandi? Jalankan <code>DELETE FROM admin;</code> di konsol database D1 di Cloudflare, lalu buka /setup dan buat akun lagi dengan KIRIMKOPI_SECRET-mu."
+		},
+		"account": {
+			"pageTitle": "Akun · Admin KirimKopi",
+			"title": "Akun",
+			"body": "Email dan kata sandi untuk masuk ke admin. Mengganti kata sandi mengeluarkan semua sesi lain.",
+			"newPassword": "Kata sandi baru",
+			"newPasswordHint": "Minimal 10 karakter. Kosongkan kalau tidak diganti.",
+			"repeatPassword": "Ulangi kata sandi baru",
+			"currentPassword": "Kata sandi saat ini",
+			"currentPasswordHint": "Wajib untuk menyimpan perubahan apa pun.",
+			"currentPasswordRequired": "Isi kata sandi saat ini untuk menyimpan.",
+			"wrongTitle": "Kata sandi saat ini salah",
+			"nothingChanged": "Tidak ada yang diubah.",
+			"error": "Gagal menyimpan. Periksa koneksimu dan coba lagi.",
+			"save": "Simpan perubahan",
+			"saving": "Menyimpan…",
+			"saved": "Akun diperbarui.",
+			"savedPassword": "Akun diperbarui. Sesi lain sudah dikeluarkan."
 		}
 	},
 	"setup": {

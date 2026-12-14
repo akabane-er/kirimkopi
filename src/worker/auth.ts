@@ -1,9 +1,10 @@
 // Admin sign-in. Sessions are signed cookies that carry admin.session_epoch, so there is no session table.
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { deriveKeys, sign, verify, verifyPassword, type Keys } from "./crypto";
+import { deriveKeys, hashPassword, sign, verify, verifyPassword, type Keys } from "./crypto";
 import { uploads } from "./images";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
+import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 
 let cached: { secret: string; keys: Promise<Keys> } | undefined;
 
@@ -99,4 +100,45 @@ auth.use("*", async (c, next) => {
 });
 
 auth.get("/account", (c) => c.json({ email: c.get("admin").email }));
+
+/** Changes the email and/or password. A new password bumps session_epoch, logging out every other session. */
+auth.put("/account", async (c) => {
+	const body = await c.req.json().catch(() => null);
+	const { email, password = "", currentPassword } = body ?? {};
+	const fields = [
+		typeof email === "string" && EMAIL.test(email.trim()) ? null : "email",
+		typeof password === "string" && (password === "" || password.length >= MIN_PASSWORD) ? null : "password",
+		typeof currentPassword === "string" && currentPassword !== "" ? null : "currentPassword",
+	].filter((f) => f !== null);
+	if (fields.length) return c.json({ error: "invalid", fields }, 400);
+
+	// Shares the login counter, so a stolen session can't be used to guess the password faster.
+	const key = `login:${await ipHash(c.env, c.req.raw)}`;
+	const tooMany = (retryAfterSeconds: number) => c.json({ error: "rate_limited", retryAfterSeconds }, 429);
+	const before = await checkLimit(c.env.DB, key, LIMITS.login);
+	if (!before.ok) return tooMany(before.retryAfterSeconds);
+
+	const k = await keys(c.env);
+	const admin = c.get("admin");
+	if (!(await verifyPassword(k.password, currentPassword, admin.password_hash))) {
+		await recordAttempt(c.env.DB, key);
+		const after = await checkLimit(c.env.DB, key, LIMITS.login);
+		return after.ok ? c.json({ error: "wrong_password", attemptsLeft: after.remaining }, 403) : tooMany(after.retryAfterSeconds);
+	}
+	await clearAttempts(c.env.DB, key);
+
+	const newEmail = email.trim().toLowerCase();
+	if (!password) {
+		await c.env.DB.prepare("UPDATE admin SET email = ? WHERE id = 1").bind(newEmail).run();
+		return c.json({ email: newEmail, loggedOutOthers: false });
+	}
+	const hash = await hashPassword(k.password, password);
+	const row = await c.env.DB.prepare(
+		"UPDATE admin SET email = ?, password_hash = ?, session_epoch = session_epoch + 1 WHERE id = 1 RETURNING session_epoch",
+	)
+		.bind(newEmail, hash)
+		.first<{ session_epoch: number }>();
+	await startSession(c, row!.session_epoch); // this browser stays signed in on the new epoch
+	return c.json({ email: newEmail, loggedOutOthers: true });
+});
 auth.route("/", uploads);

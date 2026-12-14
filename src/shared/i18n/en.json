@@ -34,6 +34,24 @@
 			"lockedBody_other": "Try again in {{count}} minutes.",
 			"error": "Couldn't log in. Check your connection and try again.",
 			"forgot": "Forgot your password? Run <code>DELETE FROM admin;</code> in your D1 database console on Cloudflare, then open /setup and create the account again with your KIRIMKOPI_SECRET."
+		},
+		"account": {
+			"pageTitle": "Account · KirimKopi admin",
+			"title": "Account",
+			"body": "The email and password you log in with. Changing the password logs out every other session.",
+			"newPassword": "New password",
+			"newPasswordHint": "At least 10 characters. Leave blank to keep it.",
+			"repeatPassword": "Repeat new password",
+			"currentPassword": "Current password",
+			"currentPasswordHint": "Required to save any change.",
+			"currentPasswordRequired": "Enter your current password to save.",
+			"wrongTitle": "Current password is wrong",
+			"nothingChanged": "Nothing was changed.",
+			"error": "Couldn't save. Check your connection and try again.",
+			"save": "Save changes",
+			"saving": "Saving…",
+			"saved": "Account updated.",
+			"savedPassword": "Account updated. Other sessions were logged out."
 		}
 	},
 	"setup": {

@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { EMAIL, MIN_PASSWORD } from "../shared/validate";
 import { BTN_PRIMARY, INPUT, JSON_HEADERS } from "./components/classes";
 import { Alert, Field, Logo, RevealInput, Spinner } from "./components/ui";
 
@@ -133,15 +134,192 @@ export function AdminGate() {
 	}
 
 	if (!email) return null;
-	// shortcut: placeholder until the admin shell and dashboard tickets land.
+	// shortcut: placeholder layout until the admin shell (AKA-42) adds the sidebar and dashboard.
 	return (
 		<main className="mx-auto grid max-w-form gap-4 p-gutter">
-			<h1>Admin</h1>
-			<p className="text-muted">{email}</p>
-			<button type="button" onClick={logout} className="inline-flex items-center gap-2 self-start font-semibold">
-				<Icon name="logout" />
-				{t("admin.logout")}
-			</button>
+			<nav className="flex flex-wrap items-center gap-4 font-semibold">
+				<Link to="/admin">Admin</Link>
+				<Link to="/admin/account">{t("admin.account.title")}</Link>
+				<button type="button" onClick={logout} className="ml-auto inline-flex items-center gap-2">
+					<Icon name="logout" />
+					{t("admin.logout")}
+				</button>
+			</nav>
+			<Routes>
+				<Route path="account" element={<Account email={email} onSaved={setEmail} />} />
+				<Route path="*" element={<p className="text-muted">{email}</p>} />
+			</Routes>
 		</main>
+	);
+}
+
+type AccountField = "email" | "password" | "password2" | "currentPassword";
+type AccountAlert = { kind: "wrong"; left: number } | { kind: "locked"; minutes: number } | { kind: "error" } | null;
+
+/** /admin/account, from docs/design/screens/admin/account.html. */
+function Account({ email, onSaved }: { email: string; onSaved: (email: string) => void }) {
+	const { t } = useTranslation();
+	const navigate = useNavigate();
+	const [form, setForm] = useState({ email, password: "", password2: "", currentPassword: "" });
+	const [errors, setErrors] = useState<AccountField[]>([]);
+	const [alert, setAlert] = useState<AccountAlert>(null);
+	const [saved, setSaved] = useState<"password" | "email" | null>(null);
+	const [busy, setBusy] = useState(false);
+
+	const set = (key: AccountField, value: string) => {
+		setForm((f) => ({ ...f, [key]: value }));
+		setErrors((e) => e.filter((f) => f !== key));
+		setSaved(null);
+	};
+
+	async function save(e: FormEvent) {
+		e.preventDefault();
+		const bad = [
+			EMAIL.test(form.email.trim()) ? null : "email",
+			form.password === "" || form.password.length >= MIN_PASSWORD ? null : "password",
+			form.password2 === form.password ? null : "password2",
+			form.currentPassword ? null : "currentPassword",
+		].filter((f) => f !== null) as AccountField[];
+		setErrors(bad);
+		setAlert(null);
+		setSaved(null);
+		if (bad.length) return;
+		setBusy(true);
+		try {
+			const res = await fetch("/api/admin/account", {
+				method: "PUT",
+				headers: JSON_HEADERS,
+				body: JSON.stringify({ email: form.email, password: form.password, currentPassword: form.currentPassword }),
+			});
+			if (res.status === 401) return navigate("/admin/login", { replace: true });
+			const body = await res.json();
+			if (res.ok) {
+				onSaved(body.email);
+				setForm({ email: body.email, password: "", password2: "", currentPassword: "" });
+				setSaved(body.loggedOutOthers ? "password" : "email");
+			} else if (res.status === 403) setAlert({ kind: "wrong", left: body.attemptsLeft });
+			else if (res.status === 429) setAlert({ kind: "locked", minutes: Math.ceil(body.retryAfterSeconds / 60) });
+			else if (res.status === 400) setErrors(body.fields);
+			else setAlert({ kind: "error" });
+		} catch {
+			setAlert({ kind: "error" });
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	const has = (f: AccountField) => errors.includes(f);
+	const aria = (f: AccountField, hint?: string) => ({
+		"aria-invalid": has(f) || undefined,
+		"aria-describedby": has(f) ? `${f}-err` : hint,
+	});
+
+	return (
+		<section className="grid gap-5">
+			<title>{t("admin.account.pageTitle")}</title>
+			<header className="grid gap-2">
+				<h1 className="text-2xl">{t("admin.account.title")}</h1>
+				<p className="text-muted">{t("admin.account.body")}</p>
+			</header>
+			<form onSubmit={save} noValidate className="grid gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+				{alert?.kind === "wrong" && (
+					<Alert tone="danger" icon="x-circle" title={t("admin.account.wrongTitle")}>
+						{t("admin.account.nothingChanged")} {t("admin.login.attemptsLeft", { count: alert.left })}
+					</Alert>
+				)}
+				{alert?.kind === "locked" && (
+					<Alert tone="warning" icon="clock" title={t("admin.login.lockedTitle")}>
+						{t("admin.login.lockedBody", { count: alert.minutes })}
+					</Alert>
+				)}
+				{alert?.kind === "error" && (
+					<Alert tone="danger" icon="x-circle">
+						{t("admin.account.error")}
+					</Alert>
+				)}
+				<Field id="email" label={t("admin.login.email")} error={has("email") ? t("setup.admin.emailInvalid") : undefined}>
+					<input
+						id="email"
+						type="email"
+						autoComplete="username"
+						value={form.email}
+						onChange={(e) => set("email", e.target.value)}
+						className={INPUT}
+						{...aria("email")}
+					/>
+				</Field>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<Field
+						id="password"
+						label={
+							<>
+								{t("admin.account.newPassword")} <span className="font-normal text-muted">{t("images.optional")}</span>
+							</>
+						}
+						hint={has("password") ? undefined : t("admin.account.newPasswordHint")}
+						error={has("password") ? t("setup.admin.passwordShort", { count: form.password.length }) : undefined}
+					>
+						<input
+							id="password"
+							type="password"
+							autoComplete="new-password"
+							value={form.password}
+							onChange={(e) => set("password", e.target.value)}
+							className={INPUT}
+							{...aria("password", "password-hint")}
+						/>
+					</Field>
+					<Field
+						id="password2"
+						label={t("admin.account.repeatPassword")}
+						error={has("password2") ? t("setup.admin.passwordMismatch") : undefined}
+					>
+						<input
+							id="password2"
+							type="password"
+							autoComplete="new-password"
+							value={form.password2}
+							onChange={(e) => set("password2", e.target.value)}
+							className={INPUT}
+							{...aria("password2")}
+						/>
+					</Field>
+				</div>
+				<hr className="border-border" />
+				<Field
+					id="currentPassword"
+					label={t("admin.account.currentPassword")}
+					hint={has("currentPassword") ? undefined : t("admin.account.currentPasswordHint")}
+					error={has("currentPassword") ? t("admin.account.currentPasswordRequired") : undefined}
+				>
+					<input
+						id="currentPassword"
+						type="password"
+						autoComplete="current-password"
+						value={form.currentPassword}
+						onChange={(e) => set("currentPassword", e.target.value)}
+						className={INPUT}
+						{...aria("currentPassword", "currentPassword-hint")}
+						aria-invalid={has("currentPassword") || alert?.kind === "wrong" || undefined}
+					/>
+				</Field>
+				<div role="status" aria-live="polite">
+					{saved && (
+						<Alert tone="success" icon="check-circle">
+							{t(saved === "password" ? "admin.account.savedPassword" : "admin.account.saved")}
+						</Alert>
+					)}
+				</div>
+				<button
+					type="submit"
+					disabled={busy || alert?.kind === "locked"}
+					aria-busy={busy}
+					className={`${BTN_PRIMARY} justify-self-end max-[479px]:w-full`}
+				>
+					{busy && <Spinner />}
+					{t(busy ? "admin.account.saving" : "admin.account.save")}
+				</button>
+			</form>
+		</section>
 	);
 }
