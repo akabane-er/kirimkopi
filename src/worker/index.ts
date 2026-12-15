@@ -5,6 +5,7 @@ import { img } from "./images";
 import { page } from "./page";
 import { setup } from "./setup";
 import { tips } from "./tips";
+import { webhook } from "./webhook";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -16,6 +17,7 @@ app.route("/api/admin", auth);
 app.route("/api/setup", setup);
 app.route("/api/page", page);
 app.route("/api/tips", tips);
+app.route("/api/midtrans", webhook);
 app.route("/img", img);
 
 // Unknown API and image paths must not fall through to the SPA's index.html.

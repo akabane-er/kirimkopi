@@ -17,6 +17,8 @@ interface Settings {
 	/** IMAGES keys, served from /img/:key. */
 	avatar: string;
 	cover: string;
+	/** Epoch ms of the last webhook with a good signature. */
+	last_webhook_at: number;
 }
 
 export async function getSetting<K extends keyof Settings>(db: D1Database, key: K): Promise<Settings[K] | null> {

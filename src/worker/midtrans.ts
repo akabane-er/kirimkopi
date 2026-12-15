@@ -66,3 +66,25 @@ export async function createSnap(
 		return null;
 	}
 }
+
+export interface TxStatus {
+	transaction_status: string;
+	transaction_id?: string;
+	gross_amount?: string;
+}
+
+/** GET /v2/{order_id}/status. Null when Midtrans can't be reached or doesn't know the order. */
+export async function getStatus(mode: MidtransMode, serverKey: string, orderId: string): Promise<TxStatus | null> {
+	try {
+		const res = await fetch(`${API_HOST[mode]}/v2/${encodeURIComponent(orderId)}/status`, {
+			headers: { authorization: auth(serverKey), accept: "application/json" },
+			signal: AbortSignal.timeout(10_000),
+		});
+		const body = await res.json<Partial<TxStatus> & { status_code?: string }>();
+		// The real code can be in the body of an HTTP 200.
+		if (!res.ok || !/^2/.test(body.status_code ?? "") || typeof body.transaction_status !== "string") return null;
+		return body as TxStatus;
+	} catch {
+		return null;
+	}
+}
