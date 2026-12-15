@@ -6,6 +6,11 @@ const API_HOST: Record<MidtransMode, string> = {
 	production: "https://api.midtrans.com",
 };
 
+const SNAP_HOST: Record<MidtransMode, string> = {
+	sandbox: "https://app.sandbox.midtrans.com",
+	production: "https://app.midtrans.com",
+};
+
 const auth = (serverKey: string) => `Basic ${btoa(`${serverKey}:`)}`;
 
 export type TestResult = "ok" | "unauthorized" | "unreachable";
@@ -30,4 +35,34 @@ export async function testKeys(mode: MidtransMode, serverKey: string): Promise<T
 	if (code === 404) return "ok";
 	if (code === 401 || code === 403) return "unauthorized";
 	return "unreachable";
+}
+
+/** "2026-12-15 13:40:00 +0700", the time format Snap's expiry takes. */
+const jakartaTime = (now: number) => new Date(now + 7 * 3600_000).toISOString().slice(0, 19).replace("T", " ") + " +0700";
+
+/** Creates a QRIS-only Snap transaction that expires after 15 minutes. Returns the Snap token, or null on any failure. */
+export async function createSnap(
+	mode: MidtransMode,
+	serverKey: string,
+	orderId: string,
+	amount: number,
+	now = Date.now(),
+): Promise<string | null> {
+	try {
+		const res = await fetch(`${SNAP_HOST[mode]}/snap/v1/transactions`, {
+			method: "POST",
+			headers: { authorization: auth(serverKey), accept: "application/json", "content-type": "application/json" },
+			body: JSON.stringify({
+				transaction_details: { order_id: orderId, gross_amount: amount },
+				enabled_payments: ["other_qris"],
+				expiry: { start_time: jakartaTime(now), unit: "minute", duration: 15 },
+			}),
+			signal: AbortSignal.timeout(10_000),
+		});
+		if (!res.ok) return null;
+		const body = await res.json<{ token?: string }>();
+		return typeof body.token === "string" ? body.token : null;
+	} catch {
+		return null;
+	}
 }

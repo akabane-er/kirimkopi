@@ -4,6 +4,7 @@ import { auth } from "./auth";
 import { img } from "./images";
 import { page } from "./page";
 import { setup } from "./setup";
+import { tips } from "./tips";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -14,6 +15,7 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 app.route("/api/admin", auth);
 app.route("/api/setup", setup);
 app.route("/api/page", page);
+app.route("/api/tips", tips);
 app.route("/img", img);
 
 // Unknown API and image paths must not fall through to the SPA's index.html.
