@@ -141,3 +141,24 @@ export function CopyField({ labelId, value }: { labelId: string; value: string }
 		</div>
 	);
 }
+
+/** The creator's photo, or their initials on the accent colour. Size and shadow come from `className`. */
+export function Avatar({ name, src, className }: { name: string; src: string | null; className: string }) {
+	const { t } = useTranslation();
+	const alt = t("public.avatarAlt", { name });
+	const initials = name
+		.split(/\s+/)
+		.slice(0, 2)
+		.map((w) => w[0])
+		.join("")
+		.toUpperCase();
+	return (
+		<span
+			role={src ? undefined : "img"}
+			aria-label={src ? undefined : alt}
+			className={`grid flex-none place-items-center overflow-hidden rounded-full bg-accent font-display font-heading text-on-accent ${className}`}
+		>
+			{src ? <img src={src} alt={alt} className="size-full object-cover" /> : initials}
+		</span>
+	);
+}

@@ -258,5 +258,60 @@
 		"errorTitle": "{{name}} couldn't be uploaded",
 		"errorType": "Use JPEG, PNG or WebP up to 5 MB.",
 		"errorFailed": "The upload failed. Check your connection and try again."
+	},
+	"status": {
+		"loading": "Loading status",
+		"pending": {
+			"title": "Waiting for your payment…",
+			"lead": "Your coffee is being brewed. Finish paying in the Midtrans window or in your app.",
+			"step1": "Scan the QRIS code with any banking or e-wallet app.",
+			"step2": "Confirm the payment in that app.",
+			"step3": "Come back here. This page updates on its own, no need to refresh.",
+			"checking": "Checking the payment status…",
+			"canClose": "You can close this page. Your payment still goes through.",
+			"offlineTitle": "Connection lost",
+			"offlineBody": "We'll keep checking when you're back online. Your payment isn't affected."
+		},
+		"timeout": {
+			"title": "Still waiting",
+			"lead": "We haven't received a confirmation yet. If you already paid, it can take a few minutes. Check again, or open this page later.",
+			"checkAgain": "Check again"
+		},
+		"paid": {
+			"title": "Thank you!",
+			"titleNamed": "Thank you, {{name}}!",
+			"lead": "Your {{what}} reached {{creator}}."
+		},
+		"failed": {
+			"title": "Payment failed",
+			"lead": "The payment was declined or cancelled, and no money was taken. You can try again."
+		},
+		"expired": {
+			"title": "Payment time ran out",
+			"lead": "This payment expired before it was finished, so nothing was charged. Send a new coffee whenever you're ready."
+		},
+		"refunded": {
+			"title": "Payment refunded",
+			"lead": "This payment was refunded through Midtrans."
+		},
+		"notFound": {
+			"title": "Tip not found",
+			"lead": "This link doesn't match any tip. Check the link, or go back to {{creator}}'s page."
+		},
+		"summary": {
+			"coffees": "Coffees",
+			"amount": "Amount",
+			"status": "Status",
+			"orderId": "Order ID"
+		},
+		"badge": {
+			"pending": "Waiting",
+			"paid": "Paid",
+			"failed": "Failed",
+			"expired": "Expired",
+			"refunded": "Refunded"
+		},
+		"sendAgain": "Send a coffee again",
+		"back": "Back to {{creator}}'s page"
 	}
 }

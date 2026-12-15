@@ -2,28 +2,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { applyAccent } from "./accent";
-import { applyDefaultLang } from "./i18n";
-import { BTN_PRIMARY, INPUT, JSON_HEADERS } from "./components/classes";
+import { loadPage, type PageData } from "./page";
+import { BTN_PRIMARY, CARD, INPUT, JSON_HEADERS, SKELETON } from "./components/classes";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
-import { Alert, Field, Spinner } from "./components/ui";
+import { Alert, Avatar, Field, Spinner } from "./components/ui";
 import { formatRupiah } from "../shared/format";
 import type { MidtransMode } from "../shared/midtrans";
 import type { Profile } from "../shared/profile";
 import { COFFEE_OPTIONS, MESSAGE_MAX, SUPPORTER_NAME_MAX, TIP_MAX, TIP_MIN } from "../shared/tip";
-
-interface PageData {
-	profile: Profile | null;
-	avatar: string | null;
-	cover: string | null;
-	tipping: { acceptingTips: boolean; mode: MidtransMode | null; clientKey: string | null };
-}
-
-const SKELETON =
-	"block animate-shimmer bg-[linear-gradient(90deg,var(--kk-color-skeleton)_0%,var(--kk-color-skeleton-shine)_40%,var(--kk-color-skeleton)_80%)] bg-size-[300%_100%]";
-const CARD = "rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8";
 
 const Controls = () => (
 	<div className="absolute top-3 right-3 z-20 flex items-center gap-2">
@@ -38,14 +26,9 @@ export function CreatorPage() {
 	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
-		fetch("/api/page")
-			.then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-			.then((d: PageData) => {
-				if (d.profile) {
-					applyAccent(d.profile.accent);
-					applyDefaultLang(d.profile.locale);
-					document.title = `${d.profile.name} · KirimKopi`;
-				}
+		loadPage()
+			.then((d) => {
+				if (d.profile) document.title = `${d.profile.name} · KirimKopi`;
 				setData(d);
 			})
 			.catch(() => setFailed(true));
@@ -83,7 +66,11 @@ export function CreatorPage() {
 				<section aria-labelledby="creator-name" className="relative z-10 -mt-12 md:-mt-16">
 					{data ? (
 						<>
-							<Avatar name={name} src={data.avatar} />
+							<Avatar
+								name={name}
+								src={data.avatar}
+								className="size-24 text-3xl shadow-[0_0_0_4px_var(--kk-color-bg),var(--kk-shadow-md)] lg:size-30"
+							/>
 							<h1 id="creator-name" className="mt-3">
 								{name}
 							</h1>
@@ -152,26 +139,6 @@ export function CreatorPage() {
 				</footer>
 			)}
 		</>
-	);
-}
-
-function Avatar({ name, src }: { name: string; src: string | null }) {
-	const { t } = useTranslation();
-	const alt = t("public.avatarAlt", { name });
-	const initials = name
-		.split(/\s+/)
-		.slice(0, 2)
-		.map((w) => w[0])
-		.join("")
-		.toUpperCase();
-	return (
-		<span
-			role={src ? undefined : "img"}
-			aria-label={src ? undefined : alt}
-			className="grid size-24 place-items-center overflow-hidden rounded-full bg-accent font-display text-3xl font-heading text-on-accent shadow-[0_0_0_4px_var(--kk-color-bg),var(--kk-shadow-md)] lg:size-30"
-		>
-			{src ? <img src={src} alt={alt} className="size-full object-cover" /> : initials}
-		</span>
 	);
 }
 

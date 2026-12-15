@@ -59,3 +59,16 @@ tips.post("/", async (c) => {
 	}
 	return c.json({ orderId, token }, 201);
 });
+
+/** Snap's expiry. A pending tip older than this shows as expired even if the expire webhook never came. */
+export const TIP_EXPIRY_MS = 15 * 60_000;
+
+// GET /api/tips/:orderId: what the status page shows. The order ID is unguessable, so it works as the key.
+tips.get("/:orderId", async (c) => {
+	const tip = await c.env.DB.prepare("SELECT id, status, amount, coffees, name, created_at FROM tips WHERE id = ?")
+		.bind(c.req.param("orderId"))
+		.first<{ id: string; status: string; amount: number; coffees: number | null; name: string | null; created_at: number }>();
+	if (!tip) return c.json({ error: "not_found" }, 404);
+	const status = tip.status === "pending" && Date.now() - tip.created_at > TIP_EXPIRY_MS ? "expired" : tip.status;
+	return c.json({ orderId: tip.id, status, amount: tip.amount, coffees: tip.coffees, name: tip.name });
+});

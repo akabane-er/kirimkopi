@@ -1,8 +1,9 @@
-import { Route, Routes, useParams } from "react-router";
+import { Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AdminGate, Login } from "./Admin";
 import { CreatorPage } from "./CreatorPage";
 import { Setup } from "./Setup";
+import { TipStatus } from "./TipStatus";
 
 // Placeholder pages; each one is built in its own ticket.
 function Page({ title }: { title: string }) {
@@ -11,11 +12,6 @@ function Page({ title }: { title: string }) {
 			<h1>{title}</h1>
 		</main>
 	);
-}
-
-function TipStatus() {
-	const { orderId } = useParams();
-	return <Page title={`Tip ${orderId}`} />;
 }
 
 function NotFound() {

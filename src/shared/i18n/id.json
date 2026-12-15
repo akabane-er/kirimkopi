@@ -254,5 +254,60 @@
 		"errorTitle": "{{name}} tidak bisa diunggah",
 		"errorType": "Pakai JPEG, PNG atau WebP maksimal 5 MB.",
 		"errorFailed": "Gagal mengunggah. Periksa koneksimu dan coba lagi."
+	},
+	"status": {
+		"loading": "Memuat status",
+		"pending": {
+			"title": "Menunggu pembayaranmu…",
+			"lead": "Kopimu sedang diseduh. Selesaikan pembayaran di jendela Midtrans atau di aplikasimu.",
+			"step1": "Pindai kode QRIS dengan aplikasi bank atau e-wallet apa saja.",
+			"step2": "Konfirmasi pembayaran di aplikasi itu.",
+			"step3": "Kembali ke sini. Halaman ini diperbarui otomatis, tidak perlu di-refresh.",
+			"checking": "Mengecek status pembayaran…",
+			"canClose": "Kamu boleh menutup halaman ini. Pembayaranmu tetap diproses.",
+			"offlineTitle": "Koneksi terputus",
+			"offlineBody": "Kami akan terus mengecek saat kamu online lagi. Pembayaranmu tidak terpengaruh."
+		},
+		"timeout": {
+			"title": "Masih menunggu",
+			"lead": "Kami belum menerima konfirmasi. Kalau kamu sudah membayar, prosesnya bisa butuh beberapa menit. Cek lagi, atau buka halaman ini nanti.",
+			"checkAgain": "Cek lagi"
+		},
+		"paid": {
+			"title": "Terima kasih!",
+			"titleNamed": "Terima kasih, {{name}}!",
+			"lead": "{{what}} darimu sudah sampai ke {{creator}}."
+		},
+		"failed": {
+			"title": "Pembayaran gagal",
+			"lead": "Pembayaran ditolak atau dibatalkan, dan tidak ada uang yang terpotong. Kamu bisa coba lagi."
+		},
+		"expired": {
+			"title": "Waktu pembayaran habis",
+			"lead": "Pembayaran ini kedaluwarsa sebelum selesai, jadi tidak ada yang ditagih. Kirim kopi baru kapan pun kamu siap."
+		},
+		"refunded": {
+			"title": "Pembayaran dikembalikan",
+			"lead": "Pembayaran ini sudah dikembalikan lewat Midtrans."
+		},
+		"notFound": {
+			"title": "Tip tidak ditemukan",
+			"lead": "Tautan ini tidak cocok dengan tip mana pun. Periksa tautannya, atau kembali ke halaman {{creator}}."
+		},
+		"summary": {
+			"coffees": "Kopi",
+			"amount": "Jumlah",
+			"status": "Status",
+			"orderId": "ID pesanan"
+		},
+		"badge": {
+			"pending": "Menunggu",
+			"paid": "Lunas",
+			"failed": "Gagal",
+			"expired": "Kedaluwarsa",
+			"refunded": "Dikembalikan"
+		},
+		"sendAgain": "Kirim kopi lagi",
+		"back": "Kembali ke halaman {{creator}}"
 	}
 }

@@ -104,3 +104,33 @@ describe("POST /api/tips", () => {
 		expect((await tip(TIER, "198.51.100.1")).status).toBe(201);
 	});
 });
+
+describe("GET /api/tips/:orderId", () => {
+	const get = (id: string) => app.request(`/api/tips/${id}`, {}, env);
+	const insert = (id: string, status: string, created_at: number, name: string | null = "Dewi") =>
+		env.DB.prepare("INSERT INTO tips (id, env, amount, coffees, name, locale, status, ip_hash, created_at) VALUES (?, 'sandbox', 15000, 3, ?, 'id', ?, 'secret-ip', ?)")
+			.bind(id, name, status, created_at)
+			.run();
+
+	it("returns only what the status page shows", async () => {
+		await insert("kk-A", "paid", Date.now() - 60 * 60_000);
+		const res = await get("kk-A");
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({ orderId: "kk-A", status: "paid", amount: 15000, coffees: 3, name: "Dewi" });
+	});
+
+	it("shows a pending tip older than 15 minutes as expired", async () => {
+		await insert("kk-new", "pending", Date.now() - 14 * 60_000, null);
+		await insert("kk-old", "pending", Date.now() - 16 * 60_000, null);
+		expect(await (await get("kk-new")).json()).toMatchObject({ status: "pending", name: null });
+		expect(await (await get("kk-old")).json()).toMatchObject({ status: "expired" });
+		// Display only: the webhook still decides what's stored.
+		expect(await env.DB.prepare("SELECT status FROM tips WHERE id = 'kk-old'").first("status")).toBe("pending");
+	});
+
+	it("answers 404 for an unknown order", async () => {
+		const res = await get("kk-nope");
+		expect(res.status).toBe(404);
+		expect(await res.json()).toEqual({ error: "not_found" });
+	});
+});

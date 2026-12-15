@@ -13,3 +13,6 @@ export const BTN_SECONDARY_SM =
 	"inline-flex min-h-control-sm items-center justify-center gap-1.5 rounded-full border border-strong bg-surface px-3 text-sm font-semibold transition hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50";
 export const BTN_GHOST_SM =
 	"inline-flex min-h-control-sm items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition hover:bg-surface-sunken disabled:opacity-50";
+export const CARD = "rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8";
+export const SKELETON =
+	"block animate-shimmer bg-[linear-gradient(90deg,var(--kk-color-skeleton)_0%,var(--kk-color-skeleton-shine)_40%,var(--kk-color-skeleton)_80%)] bg-size-[300%_100%]";
