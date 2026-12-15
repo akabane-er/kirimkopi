@@ -2,3 +2,19 @@
 @import "./styles/tokens.css";
 @import "./styles/tailwind-theme.css";
 @import "./styles/base.css";
+
+/* Default creator cover when nothing is uploaded: accent-tinted roast gradient with a coffee-bean pattern (from docs/design public.css). */
+.kk-cover {
+	background:
+		radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--kk-accent) 60%, var(--kk-brand-latte)) 0%, transparent 60%),
+		radial-gradient(90% 120% at 0% 100%, var(--kk-brand-mocha) 0%, transparent 70%),
+		linear-gradient(135deg, color-mix(in oklab, var(--kk-accent) 45%, var(--kk-brand-roast)), var(--kk-brand-espresso));
+}
+.kk-cover::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: 0.16;
+	background: var(--kk-brand-latte);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(-30 16 16)'%3E%3Cellipse cx='16' cy='16' rx='6' ry='8.5'/%3E%3Cpath d='M12 10.5c3 3 5 7 8 11'/%3E%3C/g%3E%3Cg transform='rotate(25 48 48)'%3E%3Cellipse cx='48' cy='48' rx='6' ry='8.5'/%3E%3Cpath d='M44 42.5c3 3 5 7 8 11'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}

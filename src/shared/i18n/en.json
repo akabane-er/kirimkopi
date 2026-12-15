@@ -11,6 +11,50 @@
 		"notAccepting": {
 			"title": "{{name}} isn't accepting tips yet",
 			"body": "Payments on this page haven't been set up yet. Check back soon."
+		},
+		"loadError": {
+			"title": "This page couldn't load",
+			"body": "Check your internet connection, then try again.",
+			"retry": "Try again"
+		},
+		"loading": "Loading page",
+		"avatarAlt": "{{name}}'s profile photo",
+		"sandbox": {
+			"badge": "Sandbox mode",
+			"note": "Test payments, no real money."
+		},
+		"tipBox": {
+			"title": "Send {{name}} a coffee",
+			"perCoffee": "1 coffee =",
+			"howMany": "How many coffees?",
+			"coffees_one": "{{count}} coffee",
+			"coffees_other": "{{count}} coffees",
+			"or": "or",
+			"custom": "Custom amount",
+			"customPlaceholder": "e.g. 20.000",
+			"customHint": "Min {{min}}, max {{max}}.",
+			"range": "Enter an amount between {{min}} and {{max}}.",
+			"name": "Your name",
+			"namePlaceholder": "e.g. Dewi",
+			"anonTitle": "Stay anonymous",
+			"anonDesc": "Your name is not saved.",
+			"message": "Message",
+			"messagePlaceholder": "Say something nice to {{name}}…",
+			"total": "Total",
+			"send_one": "Send {{count}} coffee · {{total}}",
+			"send_other": "Send {{count}} coffees · {{total}}",
+			"sendAmount": "Send {{total}}",
+			"pick": "Pick a coffee amount",
+			"submitting": "Opening payment…",
+			"secure": "Secure payment via Midtrans QRIS. The money goes straight to {{name}}'s own Midtrans account.",
+			"errorTitle": "Payment couldn't be opened",
+			"errorBody": "The payment service isn't responding. No money was taken. Try again in a moment.",
+			"rateLimited": "Too many payment attempts. Try again in a few minutes."
+		},
+		"footer": {
+			"terms": "Terms",
+			"madeWith": "Made with",
+			"openSource": "· open source"
 		}
 	},
 	"admin": {

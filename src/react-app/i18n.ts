@@ -7,12 +7,17 @@ import type { Lang } from "../shared/format";
 const COOKIE = "kk_lang";
 const isLang = (v: unknown): v is Lang => v === "id" || v === "en";
 
-// ?lang= → kk_lang cookie → default. shortcut: default is "id" until settings.default_locale comes from /api/page (AKA-38).
-function initialLang(): Lang {
+// ?lang= → kk_lang cookie → the creator's default (applyDefaultLang, once /api/page loads) → "id".
+function chosenLang(): Lang | null {
 	const q = new URLSearchParams(location.search).get("lang");
 	if (isLang(q)) return q;
 	const c = document.cookie.match(/(?:^|; )kk_lang=(id|en)/)?.[1];
-	return isLang(c) ? c : "id";
+	return isLang(c) ? c : null;
+}
+
+/** The creator's default language, unless the visitor picked one. */
+export function applyDefaultLang(lang: Lang) {
+	if (!chosenLang()) void i18n.changeLanguage(lang);
 }
 
 export function setLang(lang: Lang) {
@@ -26,7 +31,7 @@ i18n.on("languageChanged", (lng) => {
 
 void i18n.use(initReactI18next).init({
 	resources: { id: { translation: id }, en: { translation: en } },
-	lng: initialLang(),
+	lng: chosenLang() ?? "id",
 	fallbackLng: "id",
 	interpolation: { escapeValue: false },
 });

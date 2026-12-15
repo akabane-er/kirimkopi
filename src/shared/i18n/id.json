@@ -11,6 +11,50 @@
 		"notAccepting": {
 			"title": "{{name}} belum menerima tip",
 			"body": "Pembayaran di halaman ini belum disiapkan. Coba lagi nanti ya."
+		},
+		"loadError": {
+			"title": "Halaman ini gagal dimuat",
+			"body": "Periksa koneksi internetmu, lalu coba lagi.",
+			"retry": "Coba lagi"
+		},
+		"loading": "Memuat halaman",
+		"avatarAlt": "Foto profil {{name}}",
+		"sandbox": {
+			"badge": "Mode sandbox",
+			"note": "Pembayaran uji coba, bukan uang sungguhan."
+		},
+		"tipBox": {
+			"title": "Kirim kopi untuk {{name}}",
+			"perCoffee": "1 kopi =",
+			"howMany": "Berapa kopi?",
+			"coffees_one": "{{count}} kopi",
+			"coffees_other": "{{count}} kopi",
+			"or": "atau",
+			"custom": "Jumlah lain",
+			"customPlaceholder": "mis. 20.000",
+			"customHint": "Min. {{min}}, maks. {{max}}.",
+			"range": "Masukkan jumlah antara {{min}} dan {{max}}.",
+			"name": "Nama kamu",
+			"namePlaceholder": "mis. Dewi",
+			"anonTitle": "Kirim sebagai anonim",
+			"anonDesc": "Namamu tidak disimpan.",
+			"message": "Pesan",
+			"messagePlaceholder": "Tulis sesuatu untuk {{name}}…",
+			"total": "Total",
+			"send_one": "Kirim {{count}} kopi · {{total}}",
+			"send_other": "Kirim {{count}} kopi · {{total}}",
+			"sendAmount": "Kirim {{total}}",
+			"pick": "Pilih jumlah kopi",
+			"submitting": "Membuka pembayaran…",
+			"secure": "Pembayaran aman lewat QRIS Midtrans. Uang langsung masuk ke akun Midtrans milik {{name}}.",
+			"errorTitle": "Pembayaran tidak bisa dibuka",
+			"errorBody": "Layanan pembayaran sedang tidak merespons. Tidak ada uang yang terpotong. Coba lagi sebentar lagi.",
+			"rateLimited": "Terlalu banyak percobaan pembayaran. Coba lagi dalam beberapa menit."
+		},
+		"footer": {
+			"terms": "Ketentuan",
+			"madeWith": "Dibuat dengan",
+			"openSource": "· open source"
 		}
 	},
 	"admin": {

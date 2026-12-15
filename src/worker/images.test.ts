@@ -53,7 +53,7 @@ describe("POST /api/admin/uploads/:kind", () => {
 		expect(res.status).toBe(201);
 		const { url } = await res.json<{ url: string }>();
 		expect(url).toMatch(/^\/img\/avatar-[\w-]+$/);
-		expect(await page()).toEqual({ avatar: url, cover: null });
+		expect(await page()).toMatchObject({ avatar: url, cover: null });
 
 		const img = await call(url);
 		expect(img.status).toBe(200);
@@ -107,7 +107,7 @@ describe("DELETE /api/admin/uploads/:kind", () => {
 			headers: { cookie: `${SESSION_COOKIE}=${cookie}`, origin: "http://localhost" },
 		});
 		expect(res.status).toBe(204);
-		expect(await page()).toEqual({ avatar: null, cover: null });
+		expect(await page()).toMatchObject({ avatar: null, cover: null });
 		expect(await kvKeys()).toEqual([]);
 	});
 });
