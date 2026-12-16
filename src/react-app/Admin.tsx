@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Dashboard } from "./Dashboard";
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -134,22 +135,151 @@ export function AdminGate() {
 	}
 
 	if (!email) return null;
-	// shortcut: placeholder layout until the admin shell (AKA-42) adds the sidebar and dashboard.
 	return (
-		<main className="mx-auto grid max-w-form gap-4 p-gutter">
-			<nav className="flex flex-wrap items-center gap-4 font-semibold">
-				<Link to="/admin">Admin</Link>
-				<Link to="/admin/account">{t("admin.account.title")}</Link>
-				<button type="button" onClick={logout} className="ml-auto inline-flex items-center gap-2">
+		<div className="min-h-dvh lg:grid lg:grid-cols-[var(--kk-width-admin-nav)_minmax(0,1fr)]">
+			<header className="sticky top-0 z-(--kk-z-sticky) flex min-h-14 items-center gap-2 border-b border-border bg-bg/92 px-gutter py-2 backdrop-blur-[10px] lg:hidden">
+				<Link to="/admin" aria-label={t("admin.nav.overview")} className="mr-auto text-text no-underline">
+					<Logo />
+				</Link>
+				<a href="/" target="_blank" aria-label={t("admin.nav.viewPage")} className={ICON_BTN}>
+					<Icon name="external" />
+				</a>
+				<ThemeToggle />
+			</header>
+			<nav
+				aria-label={t("admin.nav.label")}
+				className="sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto border-r border-border bg-surface px-3 py-5 lg:flex"
+			>
+				<Link to="/admin" className="px-3 pb-4 text-text no-underline">
+					<Logo />
+				</Link>
+				<NavList onLogout={logout} />
+			</nav>
+			<main className="mx-auto grid w-full max-w-[72rem] min-w-0 content-start gap-5 px-gutter pt-5 pb-[calc(5rem+--spacing(6))] lg:gap-6 lg:px-10 lg:pt-8 lg:pb-16">
+				<Routes>
+					<Route index element={<Dashboard />} />
+					<Route path="account" element={<Account email={email} onSaved={setEmail} />} />
+					{/* shortcut: placeholders until AKA-43 (tips), AKA-44 (page) and AKA-45 (integrations) build them. */}
+					<Route path="tips" element={<Soon title={t("admin.nav.tips")} />} />
+					<Route path="page" element={<Soon title={t("admin.nav.page")} />} />
+					<Route path="integrations" element={<Soon title={t("admin.nav.integrations")} />} />
+					<Route path="*" element={<Soon title={t("common.notFound")} />} />
+				</Routes>
+			</main>
+			<BottomNav onLogout={logout} />
+		</div>
+	);
+}
+
+const ICON_BTN = "inline-grid size-tap place-items-center rounded-full text-text transition hover:bg-surface-sunken";
+
+const NAV_LINK =
+	"relative flex min-h-tap w-full items-center gap-3 rounded-md px-3 text-sm font-semibold text-muted no-underline transition hover:bg-surface-sunken hover:text-text hover:no-underline aria-[current=page]:bg-accent-soft aria-[current=page]:text-text aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0 aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-[3px] aria-[current=page]:before:bg-accent-ink [&[aria-current=page]>svg]:text-accent-ink";
+
+/** The full nav: sidebar on desktop, drawer on mobile. */
+function NavList({ onLogout, onNavigate }: { onLogout: () => void; onNavigate?: () => void }) {
+	const { t } = useTranslation();
+	const item = (to: string, icon: string, label: string) => (
+		<li>
+			<NavLink to={to} end onClick={onNavigate} className={NAV_LINK}>
+				<Icon name={icon} />
+				{t(label)}
+			</NavLink>
+		</li>
+	);
+	return (
+		<>
+			<ul role="list" className="grid gap-0.5">
+				{item("/admin", "grid", "admin.nav.overview")}
+				{item("/admin/tips", "receipt", "admin.nav.tips")}
+				<li>
+					<p className="mx-3 mt-4 mb-1 text-xs font-bold tracking-caps text-muted uppercase">{t("admin.nav.settings")}</p>
+				</li>
+				{item("/admin/page", "palette", "admin.nav.page")}
+				{item("/admin/integrations", "plug", "admin.nav.integrations")}
+				{item("/admin/account", "user", "admin.nav.account")}
+			</ul>
+			<div className="mt-auto grid gap-2 border-t border-border pt-4">
+				<a href="/" target="_blank" className={NAV_LINK}>
+					<Icon name="external" />
+					{t("admin.nav.viewPage")}
+				</a>
+				<button type="button" onClick={onLogout} className={NAV_LINK}>
 					<Icon name="logout" />
 					{t("admin.logout")}
 				</button>
+				<div className="flex items-center justify-between px-3">
+					<LangSwitch />
+					<ThemeToggle />
+				</div>
+			</div>
+		</>
+	);
+}
+
+const BN_ITEM =
+	"group grid min-h-14 content-center justify-items-center gap-0.5 rounded-md p-1 text-xs font-semibold text-muted no-underline hover:text-text hover:no-underline aria-[current=page]:text-text";
+const BN_PILL =
+	"grid h-7 w-14 place-items-center rounded-full group-aria-[current=page]:bg-accent-soft-strong group-aria-[current=page]:text-accent-ink";
+
+/** Mobile bottom nav: three shortcuts and a Menu button that opens the full nav in a drawer. */
+function BottomNav({ onLogout }: { onLogout: () => void }) {
+	const { t } = useTranslation();
+	const drawer = useRef<HTMLDialogElement>(null);
+	const close = () => drawer.current?.close();
+	const item = (to: string, icon: string, label: string) => (
+		<NavLink to={to} end className={BN_ITEM}>
+			<span className={BN_PILL}>
+				<Icon name={icon} />
+			</span>
+			<span className="max-w-full truncate">{t(label)}</span>
+		</NavLink>
+	);
+	return (
+		<>
+			<nav
+				aria-label={t("admin.nav.main")}
+				className="fixed inset-x-0 bottom-0 z-(--kk-z-sticky) grid grid-cols-4 border-t border-border bg-surface-raised p-1 pb-[calc(--spacing(1)+env(safe-area-inset-bottom))] shadow-md lg:hidden"
+			>
+				{item("/admin", "grid", "admin.nav.overview")}
+				{item("/admin/tips", "receipt", "admin.nav.history")}
+				{item("/admin/page", "palette", "admin.nav.pageShort")}
+				<button type="button" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()} className={BN_ITEM}>
+					<span className={BN_PILL}>
+						<Icon name="menu" />
+					</span>
+					<span>{t("admin.nav.menu")}</span>
+				</button>
 			</nav>
-			<Routes>
-				<Route path="account" element={<Account email={email} onSaved={setEmail} />} />
-				<Route path="*" element={<p className="text-muted">{email}</p>} />
-			</Routes>
-		</main>
+			{/* A click on the backdrop lands on the <dialog> itself; the inner div covers the rest. */}
+			<dialog
+				ref={drawer}
+				aria-label={t("admin.nav.label")}
+				onClick={(e) => e.target === e.currentTarget && close()}
+				className="m-0 ml-auto h-dvh max-h-none w-[min(20rem,88vw)] max-w-none rounded-l-xl border-0 bg-surface-raised p-0 text-text shadow-lg backdrop:bg-scrim"
+			>
+				<div className="flex h-full flex-col gap-1 px-3 pt-5 pb-6">
+					<div className="flex items-center justify-between pl-3">
+						<Logo />
+						<button type="button" onClick={close} aria-label={t("admin.nav.closeMenu")} className={ICON_BTN}>
+							<Icon name="x" />
+						</button>
+					</div>
+					<NavList onLogout={onLogout} onNavigate={close} />
+				</div>
+			</dialog>
+		</>
+	);
+}
+
+/** A page that a later ticket builds. */
+function Soon({ title }: { title: string }) {
+	const { t } = useTranslation();
+	return (
+		<header className="grid gap-1">
+			<h1 className="text-2xl lg:text-3xl">{title}</h1>
+			<p className="text-sm text-muted">{t("admin.nav.soon")}</p>
+		</header>
 	);
 }
 
@@ -221,7 +351,7 @@ function Account({ email, onSaved }: { email: string; onSaved: (email: string) =
 				<h1 className="text-2xl">{t("admin.account.title")}</h1>
 				<p className="text-muted">{t("admin.account.body")}</p>
 			</header>
-			<form onSubmit={save} noValidate className="grid gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+			<form onSubmit={save} noValidate className="grid max-w-prose gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
 				{alert?.kind === "wrong" && (
 					<Alert tone="danger" icon="x-circle" title={t("admin.account.wrongTitle")}>
 						{t("admin.account.nothingChanged")} {t("admin.login.attemptsLeft", { count: alert.left })}

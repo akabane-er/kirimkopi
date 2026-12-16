@@ -16,11 +16,13 @@ export function Alert({
 	icon,
 	title,
 	children,
+	action,
 }: {
 	tone: keyof typeof TONES;
 	icon: string;
 	title?: string;
 	children?: ReactNode;
+	action?: ReactNode;
 }) {
 	return (
 		<div
@@ -31,6 +33,7 @@ export function Alert({
 			<div className="grid gap-0.5">
 				{title && <p className="font-bold">{title}</p>}
 				{children && <p>{children}</p>}
+				{action && <div className="mt-2">{action}</div>}
 			</div>
 		</div>
 	);
@@ -159,6 +162,26 @@ export function Avatar({ name, src, className }: { name: string; src: string | n
 			className={`grid flex-none place-items-center overflow-hidden rounded-full bg-accent font-display font-heading text-on-accent ${className}`}
 		>
 			{src ? <img src={src} alt={alt} className="size-full object-cover" /> : initials}
+		</span>
+	);
+}
+
+export type TipState = "pending" | "paid" | "failed" | "expired" | "refunded";
+const BADGE: Record<TipState, string> = {
+	pending: "bg-warning-soft text-warning",
+	paid: "bg-success-soft text-success",
+	failed: "bg-danger-soft text-danger",
+	expired: "text-muted shadow-[inset_0_0_0_1px_var(--kk-color-border-strong)]",
+	refunded: "text-muted shadow-[inset_0_0_0_1px_var(--kk-color-border-strong)]",
+};
+
+export function StatusBadge({ status }: { status: TipState }) {
+	const { t } = useTranslation();
+	return (
+		<span
+			className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${BADGE[status]} ${status === "expired" || status === "refunded" ? "" : "before:size-1.5 before:rounded-full before:bg-current"}`}
+		>
+			{t(`status.badge.${status}`)}
 		</span>
 	);
 }

@@ -8,7 +8,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, SKELETON } from "./components/classes
 import { Icon } from "./components/Icon";
 import { LangSwitch } from "./components/LangSwitch";
 import { ThemeToggle } from "./components/ThemeToggle";
-import { Alert, Avatar, Spinner } from "./components/ui";
+import { Alert, Avatar, Spinner, StatusBadge } from "./components/ui";
 import { formatRupiah } from "../shared/format";
 
 interface Tip {
@@ -31,13 +31,6 @@ const HERO: Record<Exclude<View, "loading">, [icon: string, tone: string]> = {
 	expired: ["hourglass", "bg-surface-sunken text-muted"],
 	refunded: ["receipt", "bg-surface-sunken text-muted"],
 	"not-found": ["receipt", "bg-surface-sunken text-muted"],
-};
-const BADGE: Record<Tip["status"], string> = {
-	pending: "bg-warning-soft text-warning",
-	paid: "bg-success-soft text-success",
-	failed: "bg-danger-soft text-danger",
-	expired: "text-muted shadow-[inset_0_0_0_1px_var(--kk-color-border-strong)]",
-	refunded: "text-muted shadow-[inset_0_0_0_1px_var(--kk-color-border-strong)]",
 };
 
 export function TipStatus() {
@@ -173,11 +166,7 @@ export function TipStatus() {
 							<dd className="text-right font-semibold tabular-nums">{formatRupiah(tip.amount)}</dd>
 							<dt className="text-muted">{t("status.summary.status")}</dt>
 							<dd className="text-right">
-								<span
-									className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${BADGE[tip.status]} ${tip.status === "expired" || tip.status === "refunded" ? "" : "before:size-1.5 before:rounded-full before:bg-current"}`}
-								>
-									{t(`status.badge.${tip.status}`)}
-								</span>
+								<StatusBadge status={tip.status} />
 							</dd>
 							<dt className="text-muted">{t("status.summary.orderId")}</dt>
 							<dd className="text-right font-mono text-xs [overflow-wrap:anywhere]">{tip.orderId}</dd>

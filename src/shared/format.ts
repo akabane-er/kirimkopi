@@ -25,3 +25,11 @@ function jakarta(locale: string) {
 export function formatDateTime(date: Date | number, lang: Lang): string {
 	return dateFormats[lang].format(date) + " WIB";
 }
+
+const WIB = 7 * 3_600_000; // Jakarta has no DST
+
+/** Epoch ms where the WIB calendar month `offset` months from `now` starts. */
+export function wibMonthStart(now: number, offset = 0): number {
+	const d = new Date(now + WIB);
+	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + offset, 1) - WIB;
+}
