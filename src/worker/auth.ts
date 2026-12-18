@@ -3,6 +3,7 @@ import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { deriveKeys, hashPassword, sign, verify, verifyPassword, type Keys } from "./crypto";
 import { uploads } from "./images";
+import { history } from "./history";
 import { stats } from "./stats";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
@@ -144,3 +145,4 @@ auth.put("/account", async (c) => {
 });
 auth.route("/", uploads);
 auth.route("/", stats);
+auth.route("/", history);

@@ -149,8 +149,7 @@ export function CopyField({ labelId, value }: { labelId: string; value: string }
 export function Avatar({ name, src, className }: { name: string; src: string | null; className: string }) {
 	const { t } = useTranslation();
 	const alt = t("public.avatarAlt", { name });
-	const initials = name
-		.split(/\s+/)
+	const initials = (name.match(/[\p{L}\p{N}]+/gu) ?? [])
 		.slice(0, 2)
 		.map((w) => w[0])
 		.join("")

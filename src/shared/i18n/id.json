@@ -147,6 +147,37 @@
 				"sandbox": "Sandbox",
 				"production": "Produksi"
 			}
+		},
+		"history": {
+			"pageTitle": "Riwayat tip · Admin KirimKopi",
+			"lead": "Semua tip, termasuk yang menunggu atau gagal.",
+			"export": "Ekspor CSV",
+			"filterLabel": "Saring tip",
+			"status": "Status",
+			"allStatuses": "Semua status",
+			"from": "Dari",
+			"to": "Sampai",
+			"apply": "Terapkan",
+			"clear": "Hapus filter",
+			"caption": "Riwayat tip, terbaru dulu",
+			"supporter": "Pendukung",
+			"time": "Waktu (WIB)",
+			"message": "Pesan",
+			"amount": "Jumlah",
+			"showing": "Menampilkan {{shown}} dari {{count}} tip",
+			"loadMore": "Muat lebih banyak",
+			"loading": "Memuat riwayat tip",
+			"emptyTitle": "Belum ada tip",
+			"emptyBody": "Setiap tip yang masuk, dibayar atau belum, akan muncul di sini. Bagikan tautan halamanmu untuk menerima kopi pertama.",
+			"noMatchTitle": "Tidak ada tip yang cocok",
+			"noMatchBody": "Coba ubah atau hapus filter.",
+			"errorTitle": "Riwayat tip gagal dimuat",
+			"errorBody": "Server tidak merespons. Data tipmu aman. Coba lagi sebentar lagi.",
+			"exportTitle": "Ekspor tip ke CSV",
+			"exportBody": "Berisi tip Lunas dan Dikembalikan di rentang ini, lengkap dengan pesan dan ID transaksi Midtrans. Simpan juga sebagai cadangan. Judul kolom memakai bahasa Inggris supaya mudah dibuka di spreadsheet. Kosongkan tanggal untuk semua waktu.",
+			"fileName": "Nama file:",
+			"download": "Unduh CSV",
+			"cancel": "Batal"
 		}
 	},
 	"setup": {

@@ -149,6 +149,37 @@
 				"sandbox": "Sandbox",
 				"production": "Production"
 			}
+		},
+		"history": {
+			"pageTitle": "Tip history · KirimKopi admin",
+			"lead": "Every tip, including pending and failed ones.",
+			"export": "Export CSV",
+			"filterLabel": "Filter tips",
+			"status": "Status",
+			"allStatuses": "All statuses",
+			"from": "From",
+			"to": "To",
+			"apply": "Apply",
+			"clear": "Clear filters",
+			"caption": "Tip history, newest first",
+			"supporter": "Supporter",
+			"time": "Time (WIB)",
+			"message": "Message",
+			"amount": "Amount",
+			"showing": "Showing {{shown}} of {{count}} tips",
+			"loadMore": "Load more",
+			"loading": "Loading tip history",
+			"emptyTitle": "No tips yet",
+			"emptyBody": "Every tip, paid or not, shows up here. Share your page link to get your first coffee.",
+			"noMatchTitle": "No tips match",
+			"noMatchBody": "Try changing or clearing the filters.",
+			"errorTitle": "Couldn't load tip history",
+			"errorBody": "The server didn't respond. Your tip data is safe. Try again in a moment.",
+			"exportTitle": "Export tips to CSV",
+			"exportBody": "Contains Paid and Refunded tips in this range, with messages and Midtrans transaction IDs. Keep it as a backup too. Columns use English headers so spreadsheets open them easily. Leave a date empty for all time.",
+			"fileName": "File name:",
+			"download": "Download CSV",
+			"cancel": "Cancel"
 		}
 	},
 	"setup": {
