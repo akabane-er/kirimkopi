@@ -4,6 +4,7 @@ import app from "./index";
 import { keys, SESSION_COOKIE } from "./auth";
 import { decrypt } from "./crypto";
 import { getSetting, putSetting } from "./settings";
+import { DEFAULT_PROFILE } from "../shared/profile";
 
 const SECRET = env.KIRIMKOPI_SECRET;
 const GOOD = { secret: SECRET, email: " Sekar@Example.com ", password: "kopi-susu-gula-aren" };
@@ -188,6 +189,7 @@ describe("step 3: profile", () => {
 		const cookie = sessionFrom(await claim(GOOD));
 		expect((await put(cookie, PROFILE)).status).toBe(200);
 		expect(await getSetting(env.DB, "profile")).toEqual({
+			...DEFAULT_PROFILE,
 			name: "Sekar Ayu",
 			bio: "Ilustrator.",
 			accent: "#2f7a4f",

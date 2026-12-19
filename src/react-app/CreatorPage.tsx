@@ -10,8 +10,11 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import { Alert, Avatar, Field, Spinner } from "./components/ui";
 import { formatRupiah } from "../shared/format";
 import type { MidtransMode } from "../shared/midtrans";
-import type { Profile } from "../shared/profile";
+import { LINK_BRANDS, type Profile, type SocialLink } from "../shared/profile";
 import { COFFEE_OPTIONS, MESSAGE_MAX, SUPPORTER_NAME_MAX, TIP_MAX, TIP_MIN } from "../shared/tip";
+
+/** The brand name, or the host for a website or other link. */
+const linkLabel = (l: SocialLink) => LINK_BRANDS[l.type] ?? new URL(l.url).hostname.replace(/^www\./, "");
 
 const Controls = () => (
 	<div className="absolute top-3 right-3 z-20 flex items-center gap-2">
@@ -75,6 +78,22 @@ export function CreatorPage() {
 								{name}
 							</h1>
 							{data.profile?.bio && <p className="mt-2 max-w-prose whitespace-pre-line">{data.profile.bio}</p>}
+							{!!data.profile?.links.length && (
+								<ul aria-label={t("admin.page.links")} className="mt-4 flex flex-wrap gap-2">
+									{data.profile.links.map((l, i) => (
+										<li key={i}>
+											<a
+												href={l.url}
+												rel="noopener me"
+												className="inline-flex min-h-tap items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text no-underline transition hover:border-accent-ink hover:bg-accent-soft"
+											>
+												<Icon name={`s-${l.type}`} className="size-4 text-accent-ink" />
+												{linkLabel(l)}
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
 						</>
 					) : (
 						<div aria-busy="true" aria-label={t("public.loading")} className="grid gap-2">
@@ -120,22 +139,23 @@ export function CreatorPage() {
 			</main>
 
 			{data && (
-				// shortcut: the credit is always on; AKA-44 adds the page-settings switch that hides it.
 				<footer className="flex flex-wrap items-center justify-center gap-4 px-gutter pt-6 pb-10 text-sm">
 					<Link to="/ketentuan" className="text-muted no-underline hover:text-text">
 						{t("public.footer.terms")}
 					</Link>
-					<a
-						href="https://github.com/akabane-er/kirimkopi"
-						className="inline-flex items-center gap-1.5 text-muted no-underline hover:text-text"
-					>
-						{t("public.footer.madeWith")}
-						<Icon name="logo" className="size-5 text-text" />
-						<span className="font-display font-bold text-text">
-							Kirim<span className="text-accent-ink">Kopi</span>
-						</span>
-						{t("public.footer.openSource")}
-					</a>
+					{data.profile?.credit !== false && (
+						<a
+							href="https://github.com/akabane-er/kirimkopi"
+							className="inline-flex items-center gap-1.5 text-muted no-underline hover:text-text"
+						>
+							{t("public.footer.madeWith")}
+							<Icon name="logo" className="size-5 text-text" />
+							<span className="font-display font-bold text-text">
+								Kirim<span className="text-accent-ink">Kopi</span>
+							</span>
+							{t("public.footer.openSource")}
+						</a>
+					)}
 				</footer>
 			)}
 		</>
