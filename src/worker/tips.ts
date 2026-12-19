@@ -4,6 +4,7 @@ import { ipHash, keys } from "./auth";
 import { decrypt } from "./crypto";
 import { createSnap } from "./midtrans";
 import { checkLimit, LIMITS, recordAttempt } from "./rate-limit";
+import { acceptingTips } from "./page";
 import { getSetting } from "./settings";
 import { MESSAGE_MAX, SUPPORTER_NAME_MAX, tipAmount } from "../shared/tip";
 
@@ -21,8 +22,7 @@ export function ulid(now = Date.now()): string {
 tips.post("/", async (c) => {
 	const body = (await c.req.json().catch(() => null)) ?? {};
 	const [profile, midtrans] = await Promise.all([getSetting(c.env.DB, "profile"), getSetting(c.env.DB, "midtrans")]);
-	// shortcut: Production with empty contact fields should also refuse; AKA-47 adds that gate.
-	if (!profile || !midtrans) return c.json({ error: "not_accepting" }, 409);
+	if (!profile || !midtrans || !acceptingTips(profile, midtrans)) return c.json({ error: "not_accepting" }, 409);
 
 	const tip = tipAmount(body, profile.price);
 	const anonymous = body.anonymous === true;

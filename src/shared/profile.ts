@@ -72,6 +72,10 @@ export const ACCENT_PRESETS = [
 	["rosela", "#8f3b4f"],
 ] as const;
 
+export const CONTACT_FIELDS = ["legalName", "email", "whatsapp", "city"] as const;
+/** Contact fields still empty. Production mode takes no tips until there are none (the Ketentuan page needs them). */
+export const missingContact = (profile: Partial<Profile>) => CONTACT_FIELDS.filter((f) => !profile[f]);
+
 /** `links.3` is the fourth link's URL. */
 export type ProfileField = keyof Profile | `links.${number}`;
 

@@ -29,6 +29,37 @@ beforeEach(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+describe("production gate", () => {
+	const CONTACT = { legalName: "Sekar Ayu Pramesti", email: "halo@sekarayu.example", whatsapp: "+62 812-3456-7890", city: "Yogyakarta" };
+	const accepting = async () => (await (await app.request("/api/page", {}, env)).json<{ tipping: { acceptingTips: boolean } }>()).tipping.acceptingTips;
+
+	it("refuses tips in production until every contact field is filled, then takes them", async () => {
+		await putSetting(env.DB, "midtrans", {
+			mode: "production",
+			server_key_enc: await encrypt((await keys(env)).serverKey, "Mid-server-live"),
+			client_key: "Mid-client-live",
+		});
+		const fetch = snapAnswers(201, { token: "snap-token", redirect_url: "https://example.test" });
+		expect(await accepting()).toBe(false);
+		expect((await tip(TIER)).status).toBe(409);
+
+		await putSetting(env.DB, "profile", { ...DEFAULT_PROFILE, name: "Sekar Ayu", price: 7_000, ...CONTACT, city: "" });
+		expect(await accepting()).toBe(false); // one empty field is enough to refuse
+		expect((await tip(TIER)).status).toBe(409);
+		expect(fetch).not.toHaveBeenCalled();
+		expect(await rows()).toEqual([]);
+
+		await putSetting(env.DB, "profile", { ...DEFAULT_PROFILE, name: "Sekar Ayu", price: 7_000, ...CONTACT });
+		expect(await accepting()).toBe(true);
+		expect((await tip(TIER)).status).toBe(201);
+		expect(String(fetch.mock.calls[0][0])).toMatch(/^https:\/\/app\.midtrans\.com\//);
+	});
+
+	it("doesn't apply in sandbox", async () => {
+		expect(await accepting()).toBe(true); // the beforeEach profile has no contact fields
+	});
+});
+
 describe("POST /api/tips", () => {
 	it("creates a pending tip and a QRIS-only Snap transaction", async () => {
 		const fetch = snapAnswers(201, { token: "snap-token", redirect_url: "https://example.test" });

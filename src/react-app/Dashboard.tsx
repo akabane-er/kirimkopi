@@ -11,6 +11,7 @@ interface Stats {
 	price: number | null;
 	mode: "sandbox" | "production" | null;
 	acceptingTips: boolean;
+	missingContact: ("legalName" | "email" | "whatsapp" | "city")[];
 	paidTotal: number;
 	paidCount: number;
 	coffeesTotal: number;
@@ -53,6 +54,7 @@ export function Dashboard() {
 
 	const lang = i18n.language as Lang;
 	const off = stats !== null && !stats.acceptingTips;
+	const needsContact = off && stats.missingContact.length > 0;
 	const delta = stats && stats.lastMonth > 0 ? Math.round(((stats.thisMonth - stats.lastMonth) / stats.lastMonth) * 100) : null;
 
 	return (
@@ -65,7 +67,24 @@ export function Dashboard() {
 				<p className="max-w-prose text-sm text-muted">{t("admin.dashboard.lead")}</p>
 			</header>
 
-			{off && (
+			{needsContact && (
+				<Alert
+					tone="warning"
+					icon="alert"
+					title={t("admin.dashboard.contactTitle")}
+					action={
+						<Link to="/admin/page" className={`${BTN_SECONDARY_SM} text-text no-underline`}>
+							<Icon name="palette" className="size-4" />
+							{t("admin.dashboard.fillContact")}
+						</Link>
+					}
+				>
+					{t("admin.dashboard.contactBody", {
+						fields: stats.missingContact.map((f) => t(`admin.page.${f}`)).join(", "),
+					})}
+				</Alert>
+			)}
+			{off && !needsContact && (
 				<Alert
 					tone="warning"
 					icon="alert"
@@ -187,7 +206,7 @@ export function Dashboard() {
 									</span>
 									<h3 className="text-base">{t("admin.dashboard.emptyTitle")}</h3>
 									<p className="max-w-prose text-sm text-muted">
-										{t(off ? "admin.dashboard.emptyNotAccepting" : "admin.dashboard.emptyBody")}
+										{t(off && !needsContact ? "admin.dashboard.emptyNotAccepting" : "admin.dashboard.emptyBody")}
 									</p>
 								</div>
 							) : (

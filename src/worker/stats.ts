@@ -2,6 +2,7 @@
 import { Hono } from "hono";
 import { acceptingTips } from "./page";
 import { wibMonthStart } from "../shared/format";
+import { missingContact } from "../shared/profile";
 import { getSetting } from "./settings";
 import { TIP_EXPIRY_MS } from "./tips";
 
@@ -32,6 +33,8 @@ stats.get("/stats", async (c) => {
 		price: profile?.price ?? null,
 		mode,
 		acceptingTips: acceptingTips(profile, midtrans),
+		/** Only filled in production, where these block tips. */
+		missingContact: mode === "production" && profile ? missingContact(profile) : [],
 		...(totals.results[0] as object),
 		lastMonthStart,
 		recent: recent.results,

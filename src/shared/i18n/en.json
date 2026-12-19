@@ -196,7 +196,10 @@
 			"mode": {
 				"sandbox": "Sandbox",
 				"production": "Production"
-			}
+			},
+			"contactTitle": "Production mode: your page isn't accepting tips yet",
+			"contactBody": "Midtrans checks your Ketentuan page, so fill in your contact details on Creator page first. Missing: {{fields}}.",
+			"fillContact": "Fill in contact"
 		},
 		"history": {
 			"pageTitle": "Tip history · KirimKopi admin",

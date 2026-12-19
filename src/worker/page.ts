@@ -2,10 +2,11 @@
 import { Hono } from "hono";
 import { imageUrl } from "./images";
 import { getSetting, putSetting, type MidtransSettings } from "./settings";
-import { checkProfile, DEFAULT_PROFILE, type Profile } from "../shared/profile";
+import { checkProfile, DEFAULT_PROFILE, missingContact, type Profile } from "../shared/profile";
 
-// shortcut: Production with empty contact fields should also refuse; AKA-47 adds that gate.
-export const acceptingTips = (profile: Profile | null, midtrans: MidtransSettings | null) => profile !== null && midtrans !== null;
+/** Needs a profile and Midtrans keys; in production also every Ketentuan contact field. Used by the page and POST /api/tips. */
+export const acceptingTips = (profile: Profile | null, midtrans: MidtransSettings | null) =>
+	profile !== null && midtrans !== null && (midtrans.mode !== "production" || missingContact(profile).length === 0);
 
 export const page = new Hono<{ Bindings: Env }>();
 

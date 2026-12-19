@@ -194,7 +194,10 @@
 			"mode": {
 				"sandbox": "Sandbox",
 				"production": "Produksi"
-			}
+			},
+			"contactTitle": "Mode Produksi: halamanmu belum menerima tip",
+			"contactBody": "Midtrans memeriksa halaman Ketentuan, jadi isi dulu kontakmu di Halaman kreator. Belum diisi: {{fields}}.",
+			"fillContact": "Isi kontak"
 		},
 		"history": {
 			"pageTitle": "Riwayat tip · Admin KirimKopi",

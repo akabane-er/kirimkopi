@@ -93,6 +93,8 @@ describe("GET /api/admin/stats", () => {
 			paidCount: 1,
 			coffeesTotal: 5,
 			lastMonth: 0,
+			acceptingTips: false, // the profile has no contact fields yet
+			missingContact: ["legalName", "email", "whatsapp", "city"],
 		});
 		expect(body.recent.map((r) => r.name)).toEqual(["production-250000"]);
 	});
@@ -102,6 +104,7 @@ describe("GET /api/admin/stats", () => {
 		expect(body).toMatchObject({
 			mode: null,
 			acceptingTips: false,
+			missingContact: [],
 			paidTotal: 0,
 			paidCount: 0,
 			recent: [],
