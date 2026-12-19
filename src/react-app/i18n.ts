@@ -7,9 +7,12 @@ import type { Lang } from "../shared/format";
 const COOKIE = "kk_lang";
 const isLang = (v: unknown): v is Lang => v === "id" || v === "en";
 
+// ?lang= at load stays chosen after in-app navigation drops it from the URL (e.g. creator page → status page).
+const queryLang = new URLSearchParams(location.search).get("lang");
+
 // ?lang= → kk_lang cookie → the creator's default (applyDefaultLang, once /api/page loads) → "id".
 function chosenLang(): Lang | null {
-	const q = new URLSearchParams(location.search).get("lang");
+	const q = new URLSearchParams(location.search).get("lang") ?? queryLang;
 	if (isLang(q)) return q;
 	const c = document.cookie.match(/(?:^|; )kk_lang=(id|en)/)?.[1];
 	return isLang(c) ? c : null;

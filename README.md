@@ -32,6 +32,7 @@ npm run dev
 |---|---|
 | `npm run dev` | App and API on one local Worker |
 | `npm test` | Tests, inside the Workers runtime |
+| `npm run e2e` | Playwright smoke test (setup → tip → paid → history) against `wrangler dev`, Midtrans mocked. Run `npx playwright install chromium` once first |
 | `npm run typecheck` / `npm run lint` | Type and lint checks |
 | `npm run build` | Production build |
 | `npm run deploy` | Applies remote migrations, then deploys |

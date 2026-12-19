@@ -1,4 +1,5 @@
 // Plain fetch calls to Midtrans, no SDK. Basic auth: server key as the user, empty password.
+import { env } from "cloudflare:workers";
 import type { MidtransMode } from "../shared/midtrans";
 
 const API_HOST: Record<MidtransMode, string> = {
@@ -11,6 +12,11 @@ const SNAP_HOST: Record<MidtransMode, string> = {
 	production: "https://app.midtrans.com",
 };
 
+// Test hook: the Playwright smoke test (e2e/) points both hosts at a local mock. Never set it on a real deployment.
+const mock = () => (env as { MIDTRANS_MOCK_URL?: string }).MIDTRANS_MOCK_URL;
+const api = (mode: MidtransMode) => mock() ?? API_HOST[mode];
+const snap = (mode: MidtransMode) => mock() ?? SNAP_HOST[mode];
+
 const auth = (serverKey: string) => `Basic ${btoa(`${serverKey}:`)}`;
 
 export type TestResult = "ok" | "unauthorized" | "unreachable";
@@ -22,7 +28,7 @@ export type TestResult = "ok" | "unauthorized" | "unreachable";
 export async function testKeys(mode: MidtransMode, serverKey: string): Promise<TestResult> {
 	let res: Response;
 	try {
-		res = await fetch(`${API_HOST[mode]}/v2/kk-test-${crypto.randomUUID()}/status`, {
+		res = await fetch(`${api(mode)}/v2/kk-test-${crypto.randomUUID()}/status`, {
 			headers: { authorization: auth(serverKey), accept: "application/json" },
 			signal: AbortSignal.timeout(10_000),
 		});
@@ -49,7 +55,7 @@ export async function createSnap(
 	now = Date.now(),
 ): Promise<string | null> {
 	try {
-		const res = await fetch(`${SNAP_HOST[mode]}/snap/v1/transactions`, {
+		const res = await fetch(`${snap(mode)}/snap/v1/transactions`, {
 			method: "POST",
 			headers: { authorization: auth(serverKey), accept: "application/json", "content-type": "application/json" },
 			body: JSON.stringify({
@@ -76,7 +82,7 @@ export interface TxStatus {
 /** GET /v2/{order_id}/status. Null when Midtrans can't be reached or doesn't know the order. */
 export async function getStatus(mode: MidtransMode, serverKey: string, orderId: string): Promise<TxStatus | null> {
 	try {
-		const res = await fetch(`${API_HOST[mode]}/v2/${encodeURIComponent(orderId)}/status`, {
+		const res = await fetch(`${api(mode)}/v2/${encodeURIComponent(orderId)}/status`, {
 			headers: { authorization: auth(serverKey), accept: "application/json" },
 			signal: AbortSignal.timeout(10_000),
 		});
