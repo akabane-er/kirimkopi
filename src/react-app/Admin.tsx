@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Dashboard } from "./Dashboard";
+import { Integrations } from "./Integrations";
 import { PageSettings } from "./PageSettings";
 import { TipHistory } from "./TipHistory";
 import { Icon } from "./components/Icon";
@@ -163,8 +164,7 @@ export function AdminGate() {
 					<Route path="account" element={<Account email={email} onSaved={setEmail} />} />
 					<Route path="tips" element={<TipHistory />} />
 					<Route path="page" element={<PageSettings />} />
-					{/* shortcut: placeholder until AKA-45 builds integrations. */}
-					<Route path="integrations" element={<Soon title={t("admin.nav.integrations")} />} />
+					<Route path="integrations" element={<Integrations />} />
 					<Route path="*" element={<Soon title={t("common.notFound")} />} />
 				</Routes>
 			</main>

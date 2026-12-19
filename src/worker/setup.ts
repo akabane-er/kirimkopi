@@ -41,7 +41,7 @@ const duringSetup = createMiddleware<{ Bindings: Env }>(async (c, next) => {
 });
 
 /** Trimmed keys from the body, and the names of the fields that are wrong. */
-async function readKeys(req: Request, needClientKey: boolean) {
+export async function readKeys(req: Request, needClientKey: boolean) {
 	const b: Record<string, unknown> = (await req.json<Record<string, unknown> | null>().catch(() => null)) ?? {};
 	const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 	const mode = isMode(b.mode) ? b.mode : null;
@@ -62,12 +62,18 @@ setup.post("/midtrans/test", duringSetup, async (c) => {
 	return c.json({ result: await testKeys(mode, serverKey) });
 });
 
+/** Checks and stores the keys from the body. Shared with /api/admin/integrations/midtrans. */
+export async function saveKeys(env: Env, req: Request) {
+	const { mode, serverKey, clientKey, fields } = await readKeys(req, true);
+	if (!mode || fields.length) return { fields };
+	const server_key_enc = await encrypt((await keys(env)).serverKey, serverKey);
+	await putSetting(env.DB, "midtrans", { mode, server_key_enc, client_key: clientKey });
+	return { fields: [] };
+}
+
 setup.put("/midtrans", duringSetup, async (c) => {
-	const { mode, serverKey, clientKey, fields } = await readKeys(c.req.raw, true);
-	if (!mode || fields.length) return c.json({ error: "invalid", fields }, 400);
-	const server_key_enc = await encrypt((await keys(c.env)).serverKey, serverKey);
-	await putSetting(c.env.DB, "midtrans", { mode, server_key_enc, client_key: clientKey });
-	return c.json({ ok: true });
+	const { fields } = await saveKeys(c.env, c.req.raw);
+	return fields.length ? c.json({ error: "invalid", fields }, 400) : c.json({ ok: true });
 });
 
 setup.post("/admin", async (c) => {

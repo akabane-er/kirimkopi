@@ -7,6 +7,8 @@ export interface MidtransSettings {
 	/** encrypt() output under Keys.serverKey. Never leaves the Worker. */
 	server_key_enc: string;
 	client_key: string;
+	/** Epoch ms of the last successful test of these stored keys. */
+	tested_at?: number;
 }
 
 interface Settings {
@@ -25,6 +27,8 @@ export async function getSetting<K extends keyof Settings>(db: D1Database, key: 
 	const value = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(key).first<string>("value");
 	return value === null ? null : JSON.parse(value);
 }
+
+export const deleteSetting = (db: D1Database, key: keyof Settings) => db.prepare("DELETE FROM settings WHERE key = ?").bind(key).run();
 
 export const putSetting = <K extends keyof Settings>(db: D1Database, key: K, value: Settings[K]) =>
 	db

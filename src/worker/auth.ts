@@ -5,6 +5,7 @@ import { deriveKeys, hashPassword, sign, verify, verifyPassword, type Keys } fro
 import { uploads } from "./images";
 import { history } from "./history";
 import { pageSettings } from "./page";
+import { integrations } from "./integrations";
 import { stats } from "./stats";
 import { checkLimit, clearAttempts, LIMITS, recordAttempt } from "./rate-limit";
 import { EMAIL, MIN_PASSWORD } from "../shared/validate";
@@ -148,3 +149,4 @@ auth.route("/", uploads);
 auth.route("/", stats);
 auth.route("/", history);
 auth.route("/", pageSettings);
+auth.route("/", integrations);
