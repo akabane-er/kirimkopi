@@ -55,6 +55,54 @@
 			"terms": "Ketentuan",
 			"madeWith": "Dibuat dengan",
 			"openSource": "· open source"
+		},
+		"terms": {
+			"pageTitle": "Ketentuan · {{name}}",
+			"title": "Ketentuan",
+			"lead": "Ketentuan untuk mengirim tip lewat halaman {{name}}. Mohon dibaca sebelum membayar.",
+			"back": "Kembali ke halaman {{name}}",
+			"about": {
+				"title": "Tentang tip di halaman ini",
+				"p": [
+					"Halaman ini dikelola oleh {{legalName}}. Lewat halaman ini kamu bisa mentraktir {{name}} kopi: tip sukarela sebagai bentuk dukungan untuk karya {{name}} sendiri.",
+					"Tip bukan pembelian. Tidak ada barang atau jasa yang dikirim sebagai gantinya, dan tip tidak memberi hak atas apa pun.",
+					"Pembayaran hanya dalam Rupiah (IDR), lewat QRIS yang diproses Midtrans. Jumlahnya antara Rp5.000 dan Rp10.000.000 per tip. Uang masuk langsung ke akun Midtrans milik {{legalName}}."
+				]
+			},
+			"refunds": {
+				"title": "Pengembalian dana",
+				"p": [
+					"Karena tip bersifat sukarela, tip yang sudah dibayar tidak dikembalikan, kecuali karena kesalahan: misalnya jumlah yang salah ketik, atau pembayaran yang terpotong dua kali.",
+					"Untuk memintanya, hubungi {{name}} lewat email atau WhatsApp di bawah paling lambat 7 hari setelah membayar. Sebutkan nomor pesanan (diawali \"kk-\", ada di halaman status pembayaran), jumlah, dan waktu pembayaran.",
+					"Setelah dicek, dana dikembalikan lewat Midtrans ke metode pembayaran asal bila memungkinkan, atau ke rekening atau e-wallet yang kamu sebutkan."
+				]
+			},
+			"data": {
+				"title": "Data yang disimpan",
+				"p": [
+					"Saat kamu mengirim tip, halaman ini menyimpan nama yang kamu tulis (tidak disimpan bila kamu memilih anonim), pesanmu, jumlah dan waktu tip, serta status pembayarannya.",
+					"Untuk mencegah penyalahgunaan, alamat IP-mu disimpan sebagai kode acak satu arah (hash), bukan alamat aslinya.",
+					"Data kartu, rekening, atau akun e-wallet-mu tidak pernah sampai ke halaman ini; pembayaran ditangani Midtrans. Datamu hanya dipakai untuk menampilkan tip kepada {{name}} dan tidak dijual atau dibagikan."
+				]
+			},
+			"notAllowed": {
+				"title": "Yang tidak boleh",
+				"intro": "Halaman ini hanya untuk dukungan bagi karya kreator. Halaman ini tidak boleh dipakai untuk:",
+				"items": [
+					"penggalangan dana amal atau sosial",
+					"giveaway, undian, atau raffle",
+					"jasa joki atau rank boosting",
+					"konten dewasa"
+				]
+			},
+			"contact": {
+				"title": "Kontak",
+				"legalName": "Nama",
+				"email": "Email",
+				"whatsapp": "WhatsApp",
+				"city": "Kota",
+				"missing": "Belum diisi"
+			}
 		}
 	},
 	"admin": {

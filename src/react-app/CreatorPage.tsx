@@ -16,12 +16,37 @@ import { COFFEE_OPTIONS, MESSAGE_MAX, SUPPORTER_NAME_MAX, TIP_MAX, TIP_MIN } fro
 /** The brand name, or the host for a website or other link. */
 const linkLabel = (l: SocialLink) => LINK_BRANDS[l.type] ?? new URL(l.url).hostname.replace(/^www\./, "");
 
-const Controls = () => (
+export const Controls = () => (
 	<div className="absolute top-3 right-3 z-20 flex items-center gap-2">
 		<LangSwitch />
 		<ThemeToggle />
 	</div>
 );
+
+/** Terms link and the "Made with KirimKopi" credit, which page settings can switch off. */
+export function PublicFooter({ credit }: { credit: boolean }) {
+	const { t } = useTranslation();
+	return (
+		<footer className="flex flex-wrap items-center justify-center gap-4 px-gutter pt-6 pb-10 text-sm">
+			<Link to="/ketentuan" className="text-muted no-underline hover:text-text">
+				{t("public.footer.terms")}
+			</Link>
+			{credit && (
+				<a
+					href="https://github.com/akabane-er/kirimkopi"
+					className="inline-flex items-center gap-1.5 text-muted no-underline hover:text-text"
+				>
+					{t("public.footer.madeWith")}
+					<Icon name="logo" className="size-5 text-text" />
+					<span className="font-display font-bold text-text">
+						Kirim<span className="text-accent-ink">Kopi</span>
+					</span>
+					{t("public.footer.openSource")}
+				</a>
+			)}
+		</footer>
+	);
+}
 
 export function CreatorPage() {
 	const { t } = useTranslation();
@@ -138,26 +163,7 @@ export function CreatorPage() {
 				</section>
 			</main>
 
-			{data && (
-				<footer className="flex flex-wrap items-center justify-center gap-4 px-gutter pt-6 pb-10 text-sm">
-					<Link to="/ketentuan" className="text-muted no-underline hover:text-text">
-						{t("public.footer.terms")}
-					</Link>
-					{data.profile?.credit !== false && (
-						<a
-							href="https://github.com/akabane-er/kirimkopi"
-							className="inline-flex items-center gap-1.5 text-muted no-underline hover:text-text"
-						>
-							{t("public.footer.madeWith")}
-							<Icon name="logo" className="size-5 text-text" />
-							<span className="font-display font-bold text-text">
-								Kirim<span className="text-accent-ink">Kopi</span>
-							</span>
-							{t("public.footer.openSource")}
-						</a>
-					)}
-				</footer>
-			)}
+			{data && <PublicFooter credit={data.profile?.credit !== false} />}
 		</>
 	);
 }

@@ -2,10 +2,11 @@ import { Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AdminGate, Login } from "./Admin";
 import { CreatorPage } from "./CreatorPage";
+import { Ketentuan } from "./Ketentuan";
 import { Setup } from "./Setup";
 import { TipStatus } from "./TipStatus";
 
-// Placeholder pages; each one is built in its own ticket.
+// A bare page with just a title (not found).
 function Page({ title }: { title: string }) {
 	return (
 		<main className="mx-auto max-w-form p-gutter">
@@ -24,7 +25,7 @@ export default function App() {
 		<Routes>
 			<Route path="/" element={<CreatorPage />} />
 			<Route path="/tip/:orderId" element={<TipStatus />} />
-			<Route path="/ketentuan" element={<Page title="Ketentuan" />} />
+			<Route path="/ketentuan" element={<Ketentuan />} />
 			<Route path="/setup" element={<Setup />} />
 			<Route path="/admin/login" element={<Login />} />
 			<Route path="/admin/*" element={<AdminGate />} />

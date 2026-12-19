@@ -55,6 +55,54 @@
 			"terms": "Terms",
 			"madeWith": "Made with",
 			"openSource": "· open source"
+		},
+		"terms": {
+			"pageTitle": "Terms · {{name}}",
+			"title": "Terms",
+			"lead": "The terms for sending a tip through {{name}}'s page. Please read them before you pay.",
+			"back": "Back to {{name}}'s page",
+			"about": {
+				"title": "About tips on this page",
+				"p": [
+					"This page is run by {{legalName}}. Through it you can buy {{name}} a coffee: a voluntary tip to support {{name}}'s own work.",
+					"A tip isn't a purchase. No goods or services are delivered in return, and a tip doesn't entitle you to anything.",
+					"Payment is in Indonesian rupiah (IDR) only, by QRIS, processed by Midtrans. Each tip is between Rp5.000 and Rp10.000.000. The money goes straight to {{legalName}}'s own Midtrans account."
+				]
+			},
+			"refunds": {
+				"title": "Refunds",
+				"p": [
+					"Because tips are voluntary, a paid tip isn't refunded unless it was a mistake: for example a mistyped amount, or a payment taken twice.",
+					"To ask for one, contact {{name}} by email or WhatsApp below within 7 days of paying. Include the order number (it starts with \"kk-\" and is on the payment status page), the amount and the time you paid.",
+					"Once checked, the money is returned through Midtrans to the original payment method where possible, or to the bank account or e-wallet you name."
+				]
+			},
+			"data": {
+				"title": "What is stored",
+				"p": [
+					"When you send a tip, this page stores the name you entered (none if you chose to stay anonymous), your message, the amount and time of the tip, and its payment status.",
+					"To prevent abuse, your IP address is stored as a one-way scrambled code (a hash), not the address itself.",
+					"Your card, bank or e-wallet details never reach this page; Midtrans handles the payment. Your data is only used to show your tip to {{name}}, and is never sold or shared."
+				]
+			},
+			"notAllowed": {
+				"title": "Not allowed",
+				"intro": "This page is only for supporting the creator's work. It may not be used for:",
+				"items": [
+					"charity or social fundraising",
+					"giveaways, lotteries or raffles",
+					"joki or rank-boosting services",
+					"adult content"
+				]
+			},
+			"contact": {
+				"title": "Contact",
+				"legalName": "Name",
+				"email": "Email",
+				"whatsapp": "WhatsApp",
+				"city": "City",
+				"missing": "Not filled in yet"
+			}
 		}
 	},
 	"admin": {
