@@ -61,8 +61,17 @@ export function PageSettings() {
 				<SettingsForm saved={saved} onSaved={setSaved} />
 			) : (
 				<div aria-busy="true" className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-					<span aria-hidden="true" className={`${SKELETON} h-96 rounded-xl`} />
-					<span aria-hidden="true" className={`${SKELETON} h-64 rounded-xl`} />
+					<section aria-hidden="true" className={CARD}>
+						<span className={`${SKELETON} h-5 w-2/5 rounded-sm`} />
+						<span className={`${SKELETON} h-11 rounded-md`} />
+						<span className={`${SKELETON} h-24 rounded-md`} />
+						<span className={`${SKELETON} h-28 rounded-md`} />
+					</section>
+					<section aria-hidden="true" className={`${CARD} self-start`}>
+						<span className={`${SKELETON} h-5 w-2/5 rounded-sm`} />
+						<span className={`${SKELETON} h-11 w-4/5 rounded-md`} />
+						<span className={`${SKELETON} h-24 rounded-md`} />
+					</section>
 				</div>
 			)}
 		</section>

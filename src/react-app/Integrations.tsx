@@ -98,7 +98,17 @@ export function Integrations() {
 					</button>
 				</section>
 			) : !card ? (
-				<span aria-busy="true" className={`${SKELETON} h-80 max-w-3xl rounded-xl`} />
+				<section aria-busy="true" className={`${CARD} max-w-3xl`}>
+					<div aria-hidden="true" className="flex items-center gap-3">
+						<span className={`${SKELETON} size-11 flex-none rounded-md`} />
+						<span className="grid flex-1 gap-2">
+							<span className={`${SKELETON} h-5 w-2/5 rounded-sm`} />
+							<span className={`${SKELETON} h-3 w-3/5 rounded-sm`} />
+						</span>
+					</div>
+					<span aria-hidden="true" className={`${SKELETON} h-11 rounded-md`} />
+					<span aria-hidden="true" className={`${SKELETON} h-11 rounded-md`} />
+				</section>
 			) : editing ? (
 				<MidtransForm
 					endpoint={API}
