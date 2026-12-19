@@ -112,7 +112,7 @@ One Cloudflare Worker, on the Workers Free plan.
 | Database | **D1**, with SQL migrations in `migrations/` |
 | Images | **Workers KV**, binding `IMAGES`. The browser shrinks images before upload: cover up to 1600×600, avatar 400×400, each under 1 MB. They are served from `/img/:key` with long cache headers. No R2. |
 | Deploy | A **Deploy to Cloudflare** button. It copies the repo to the creator's GitHub, creates D1 and KV, asks for `KIRIMKOPI_SECRET`, and connects Workers Builds. The deploy script runs `wrangler d1 migrations apply DB --remote && wrangler deploy`. |
-| Updates | The creator clicks **Sync fork** on GitHub, and Workers Builds redeploys and migrates. |
+| Updates | The Deploy button clones the repo (not a fork), so there is no **Sync fork**. The creator pulls upstream with git and pushes, and Workers Builds redeploys and migrates. See [deploy.md](./deploy.md#updates). |
 | Domain | Sandbox can run on `*.workers.dev`. Production uses the creator's own domain, set as a Custom Domain on the Worker; HTTPS is automatic. Midtrans's merchant URL must be under 25 characters. |
 | Language | TypeScript throughout |
 | Tests | Vitest with `@cloudflare/vitest-plugin` for the API, with Midtrans mocked at `fetch`. Playwright smoke tests for the setup → tip → paid flow against `wrangler dev`. |

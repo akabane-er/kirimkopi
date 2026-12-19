@@ -6,18 +6,11 @@ A tip page for Indonesian creators, like Buy Me a Coffee or Ko-fi. Supporters pa
 
 ## Deploy
 
-1. Generate a secret of at least 32 characters and keep a copy:
+Follow the step-by-step guide: [English](docs/deploy.md) · [Bahasa Indonesia](docs/deploy.id.md). It covers Cloudflare, the secret, Midtrans sandbox, your own domain, going live, backups and updates.
 
-   ```sh
-   openssl rand -base64 32
-   ```
-
-2. Press **Deploy to Cloudflare**. It copies this repo to your GitHub, creates the database (`DB`) and image storage (`IMAGES`), and asks for `KIRIMKOPI_SECRET`. Paste the secret there.
-3. Open your Worker's URL and go to `/setup`. Step 1 asks for the same secret to prove the page is yours.
+In short: make a secret of at least 32 characters (`openssl rand -base64 32`), press **Deploy to Cloudflare** and paste it when asked, then open `/setup` on your Worker's URL.
 
 The Midtrans account you connect must be your own. Never run someone else's page on your merchant account.
-
-To update later, press **Sync fork** on your GitHub copy. Cloudflare rebuilds it and applies new database migrations.
 
 ## Develop
 
